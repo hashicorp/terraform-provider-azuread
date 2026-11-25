@@ -114,7 +114,7 @@ func servicePrincipalsDataSource() *pluginsdk.Resource {
 						},
 
 						"client_id": {
-							Description: "The application ID (client ID) for the associated application.",
+							Description: "The client ID of the application associated with this Service Principal.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
@@ -159,7 +159,7 @@ func servicePrincipalsDataSource() *pluginsdk.Resource {
 						},
 
 						"tags": {
-							Description: "A set of tags to apply to the Service Principal.",
+							Description: "A list of tags applied to the Service Principal",
 							Type:        pluginsdk.TypeList,
 							Computed:    true,
 							Elem: &pluginsdk.Schema{
