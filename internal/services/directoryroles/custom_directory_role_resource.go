@@ -90,7 +90,7 @@ func customDirectoryRoleResource() *pluginsdk.Resource {
 			},
 
 			"version": {
-				Description:  "The version of the role definition. This can be any arbitrary string.",
+				Description:  "The version of the role definition.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringLenBetween(1, 128),
