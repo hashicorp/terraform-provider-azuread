@@ -138,11 +138,12 @@ func servicePrincipalData() *pluginsdk.Resource {
 				},
 			},
 
+			// TODO: 4.0 remove
 			"features": {
 				Description: "Block of features configured for this Service Principal using tags.",
 				Type:        pluginsdk.TypeList,
 				Computed:    true,
-				Deprecated:  "This block has been renamed to `feature_tags` and will be removed in version 3.0 of the provider",
+				Deprecated:  "This block has been renamed to `feature_tags` and will be removed in version 4.0 of the provider",
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"custom_single_sign_on_app": {
