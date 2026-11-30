@@ -2,12 +2,12 @@
 page_title: "Resource: azuread_synchronization_secret"
 subcategory: "Synchronization"
 description: |-
-  Manages synchronization secrets associated with a service principal (enterprise application) within Azure Active Directory.
+  Manages synchronization secrets associated with a Service Principal (enterprise application) within Azure Active Directory.
 ---
 
 # Resource: azuread_synchronization_secret
 
-Manages synchronization secrets associated with a service principal (enterprise application) within Azure Active Directory.
+Manages synchronization secrets associated with a Service Principal (enterprise application) within Azure Active Directory.
 
 ## API Permissions
 
@@ -51,11 +51,11 @@ resource "azuread_synchronization_secret" "example" {
 
 The following arguments are supported:
 
-* `service_principal_id` - (Required) The ID of the service principal for which this synchronization secrets should be stored. Changing this value forces a new resource to be created.
+* `service_principal_id` - (Required) The ID of the Service Principal for which this synchronization secrets should be stored. Changing this value forces a new resource to be created.
 
 ---
 
-* `credential` - (Optional) The `credential` block as defined below. (see [nested schema](#schema-6e6573746564-696e707574-63726564656e7469616c))
+* `credential` - (Optional) One or more `credential` blocks, each holding the key and value of one secret. (see [nested schema](#schema-6e6573746564-696e707574-63726564656e7469616c))
 
 ---
 

@@ -2,12 +2,12 @@
 page_title: "Resource: azuread_service_principal_certificate"
 subcategory: "Service Principals"
 description: |-
-  Manages a certificate associated with a service principal within Azure Active Directory.
+  Manages a certificate associated with a Service Principal within Azure Active Directory.
 ---
 
 # Resource: azuread_service_principal_certificate
 
-Manages a certificate associated with a service principal within Azure Active Directory.
+Manages a certificate associated with a Service Principal within Azure Active Directory.
 
 ## API Permissions
 
@@ -64,16 +64,16 @@ resource "azuread_service_principal_certificate" "example" {
 
 The following arguments are supported:
 
-* `service_principal_id` - (Required) The ID of the service principal for which this certificate should be created. Changing this value forces a new resource to be created.
+* `service_principal_id` - (Required) The ID of the Service Principal for which this certificate should be created. Changing this value forces a new resource to be created.
 * `value` - (Required, Sensitive) The certificate data, which can be PEM encoded, base64 encoded DER or hexadecimal encoded DER. See also the `encoding` argument. Changing this value forces a new resource to be created.
 
 ---
 
-* `encoding` - (Optional) Specifies the encoding used for the supplied certificate data. Possible values include `base64`, `hex`, and `pem`. Defaults to `pem`. Changing this value forces a new resource to be created.
+* `encoding` - (Optional) The encoding used for the supplied certificate data. Possible values include `base64`, `hex`, and `pem`. Defaults to `pem`. Changing this value forces a new resource to be created.
 
 -> **Tip for Azure Key Vault** The `hex` encoding option is useful for consuming certificate data from the [azurerm_key_vault_certificate](https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/resources/key_vault_certificate) resource.
 * `end_date` - (Optional) The end date until which the certificate is valid, formatted as an RFC3339 date string (e.g. `2018-01-01T01:02:03Z`). Conflicts with `end_date_relative`. Changing this value forces a new resource to be created.
-* `end_date_relative` - (Optional) A relative duration for which the certificate is valid until, for example `240h` (10 days) or `2400h30m`. Valid time units are "ns", "us" (or "µs"), "ms", "s", "m", "h". Value must not be empty. Conflicts with `end_date`. Changing this value forces a new resource to be created.
+* `end_date_relative` - (Optional) A relative duration for which the certificate is valid until, for example `240h` (10 days) or `2400h30m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`. Value must not be empty. Conflicts with `end_date`. Changing this value forces a new resource to be created.
 * `key_id` - (Optional) A UUID used to uniquely identify this certificate. If not specified a UUID will be automatically generated. Changing this value forces a new resource to be created.
 * `start_date` - (Optional) The start date from which the certificate is valid, formatted as an RFC3339 date string (e.g. `2018-01-01T01:02:03Z`). If this isn't specified, the value is determined by Azure Active Directory and is usually the start date of the certificate for asymmetric keys, or the current timestamp for symmetric keys. Changing this value forces a new resource to be created.
 * `type` - (Optional) The type of key/certificate. Possible values include `AsymmetricX509Cert` and `X509CertAndPassword`. Changing this value forces a new resource to be created.

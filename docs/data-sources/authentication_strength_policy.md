@@ -79,7 +79,7 @@ The `combination_configurations` object exports the following:
 * `allowed_policy_oids` - A list of allowed certificate policy OIDs. Only populated when `type` is `x509CertificateCombinationConfiguration`.
 * `applies_to_combinations` - A list of authentication method combinations this configuration applies to, for example `fido2` or `x509CertificateSingleFactor`. This is distinct from `type`, which identifies the kind of combination configuration.
 * `object_id` - The object ID of this combination configuration.
-* `type` - The type of this combination configuration, either `fido2CombinationConfiguration` or `x509CertificateCombinationConfiguration`.
+* `type` - The type of this combination configuration.
 
 ## Timeouts
 

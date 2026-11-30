@@ -31,7 +31,7 @@ resource "azuread_service_principal_claims_mapping_policy_assignment" "app" {
 The following arguments are supported:
 
 * `claims_mapping_policy_id` - (Required) The ID of the claims mapping policy to assign. Changing this value forces a new resource to be created.
-* `service_principal_id` - (Required) The ID of the service principal for the policy assignment. Changing this value forces a new resource to be created.
+* `service_principal_id` - (Required) The ID of the Service Principal for the policy assignment. Changing this value forces a new resource to be created.
 
 ## Attributes Reference
 

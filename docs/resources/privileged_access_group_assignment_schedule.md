@@ -54,7 +54,7 @@ The following arguments are supported:
 * `duration` - (Optional) The duration of the assignment, formatted as an ISO8601 duration string (e.g. P3D for 3 days). Value must not be empty. Conflicts with `expiration_date`.
 * `expiration_date` - (Optional) The date that this assignment expires, formatted as an RFC3339 date string in UTC (e.g. 2018-01-01T01:02:03Z). Conflicts with `duration`.
 * `justification` - (Optional) The justification for the assignment. Value must not be empty.
-* `permanent_assignment` - (Optional) Is the assignment permanent.
+* `permanent_assignment` - (Optional) Whether the assignment is permanent.
 * `start_date` - (Optional) The date that this assignment starts, formatted as an RFC3339 date string in UTC (e.g. 2018-01-01T01:02:03Z).
 * `ticket_number` - (Optional) The ticket number authorising the assignment. Value must not be empty. Required when using `ticket_system`.
 * `ticket_system` - (Optional) The ticket system authorising the assignment. Value must not be empty. Required when using `ticket_number`.
@@ -64,7 +64,7 @@ The following arguments are supported:
 The following attributes are exported:
 
 * `id` - The ID of the Resource.
-* `status` - (String) The provisioning status of this request.
+* `status` - The provisioning status of this request.
 
 ## Timeouts
 

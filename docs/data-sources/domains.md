@@ -51,7 +51,7 @@ The following attributes are exported:
 The `domains` object exports the following:
 
 * `admin_managed` - Whether the DNS for the domain is managed by Microsoft 365.
-* `authentication_type` - The authentication type of the domain. Possible values include `Managed` or `Federated`.
+* `authentication_type` - The authentication type of the domain.
 * `default` - Whether this is the default domain that is used for user creation.
 * `domain_name` - The name of the domain.
 * `initial` - Whether this is the initial domain created by Azure Active Directory.

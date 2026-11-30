@@ -65,7 +65,7 @@ The following arguments are supported:
 
 ---
 
-* `message` - (Optional) A `message` block as documented below, which configures the message being sent to the invited user. If this block is omitted, no message will be sent. Changing this value forces a new resource to be created.
+* `message` - (Optional) A `message` block, which configures the message being sent to the invited user. If this block is omitted, no message will be sent. Changing this value forces a new resource to be created.
    (see [nested schema](#schema-6e6573746564-696e707574-6d657373616765))
 * `user_display_name` - (Optional) The display name of the user being invited. Value must not be empty. Changing this value forces a new resource to be created.
 * `user_type` - (Optional) The user type of the user being invited. Only Global Administrators can invite users as members. Possible values include `Guest` and `Member`. Defaults to `Guest`. Changing this value forces a new resource to be created.

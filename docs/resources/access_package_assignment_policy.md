@@ -90,8 +90,8 @@ The following arguments are supported:
 * `duration_in_days` - (Optional) How many days this assignment is valid for. Value must be between `0` and `3660` inclusive. Conflicts with `expiration_date`.
 * `expiration_date` - (Optional) The date that this assignment expires, formatted as an RFC3339 date string in UTC (e.g. 2018-01-01T01:02:03Z). Conflicts with `duration_in_days`.
 * `extension_enabled` - (Optional) Whether users will be able to request extension of their access to this package before their access expires.
-* `question` - (Optional) The `question` block as defined below. (see [nested schema](#schema-6e6573746564-696e707574-7175657374696f6e))
-* `requestor_settings` - (Optional) The users who can request access. (see [nested schema](#schema-6e6573746564-696e707574-726571756573746f725f73657474696e6773))
+* `question` - (Optional) One or more questions to the requestor. (see [nested schema](#schema-6e6573746564-696e707574-7175657374696f6e))
+* `requestor_settings` - (Optional) This block configures the users who can request access. (see [nested schema](#schema-6e6573746564-696e707574-726571756573746f725f73657474696e6773))
 
 ---
 
@@ -109,10 +109,10 @@ The `approval_settings` block supports the following:
 The `approval_settings.approval_stage` block supports the following:
 
 * `approval_timeout_in_days` - (Required) Maximum number of days within which a request must be approved. If a request is not approved within this time period after it is made, it will be automatically rejected.
-* `alternative_approval_enabled` - (Optional) Whether alternative approvers are enabled.
+* `alternative_approval_enabled` - (Optional) Whether to forward to alternate approvers if no action is taken.
 * `alternative_approver` - (Optional) The alternative approvers when escalation is enabled and the primary approvers do not respond before the escalation time. (see [nested schema](#schema-6e6573746564-696e707574-617070726f76616c5f73657474696e6773-617070726f76616c5f7374616765-616c7465726e61746976655f617070726f766572))
 * `approver_justification_required` - (Optional) Whether an approver must provide a justification for their decision. Justification is visible to other approvers and the requestor.
-* `enable_alternative_approval_in_days` - (Optional) Number of days before the request is forwarded to alternative approvers.
+* `enable_alternative_approval_in_days` - (Optional) Number of days before the request is forwarded to alternate approvers.
 * `primary_approver` - (Optional) The users who will be asked to approve requests. (see [nested schema](#schema-6e6573746564-696e707574-617070726f76616c5f73657474696e6773-617070726f76616c5f7374616765-7072696d6172795f617070726f766572))
 
 ---
@@ -120,7 +120,7 @@ The `approval_settings.approval_stage` block supports the following:
 <a id="schema-6e6573746564-696e707574-617070726f76616c5f73657474696e6773-617070726f76616c5f7374616765-616c7465726e61746976655f617070726f766572"></a>
 The `approval_settings.approval_stage.alternative_approver` block supports the following:
 
-* `subject_type` - (Required) Specifies the type of users. Possible values include `ConnectedOrganizationMembers`, `ExternalSponsors`, `GroupMembers`, `InternalSponsors`, `RequestorManager`, `SingleUser`, and `TargetUserSponsors`.
+* `subject_type` - (Required) Type of users. Possible values include `ConnectedOrganizationMembers`, `ExternalSponsors`, `GroupMembers`, `InternalSponsors`, `RequestorManager`, `SingleUser`, and `TargetUserSponsors`.
 * `backup` - (Optional) For a user in an approval stage, this property indicates whether the user is a backup fallback approver.
 * `object_id` - (Optional) The object ID of the subject.
 
@@ -129,7 +129,7 @@ The `approval_settings.approval_stage.alternative_approver` block supports the f
 <a id="schema-6e6573746564-696e707574-617070726f76616c5f73657474696e6773-617070726f76616c5f7374616765-7072696d6172795f617070726f766572"></a>
 The `approval_settings.approval_stage.primary_approver` block supports the following:
 
-* `subject_type` - (Required) Specifies the type of users. Possible values include `ConnectedOrganizationMembers`, `ExternalSponsors`, `GroupMembers`, `InternalSponsors`, `RequestorManager`, `SingleUser`, and `TargetUserSponsors`.
+* `subject_type` - (Required) Type of users. Possible values include `ConnectedOrganizationMembers`, `ExternalSponsors`, `GroupMembers`, `InternalSponsors`, `RequestorManager`, `SingleUser`, and `TargetUserSponsors`.
 * `backup` - (Optional) For a user in an approval stage, this property indicates whether the user is a backup fallback approver.
 * `object_id` - (Optional) The object ID of the subject.
 
@@ -139,21 +139,21 @@ The `approval_settings.approval_stage.primary_approver` block supports the follo
 The `assignment_review_settings` block supports the following:
 
 * `access_recommendation_enabled` - (Optional) Whether to show the reviewer decision helpers. If enabled, system recommendations based on users' access information will be shown to the reviewers. The reviewer will be recommended to approve the review if the user has signed-in at least once during the last 30 days. The reviewer will be recommended to deny the review if the user has not signed-in during the last 30 days.
-* `access_review_timeout_behavior` - (Optional) Specifies the actions the system takes if reviewers don't respond in time. Possible values include `acceptAccessRecommendation`, `keepAccess`, and `removeAccess`.
+* `access_review_timeout_behavior` - (Optional) What actions the system takes if reviewers don't respond in time. Possible values include `acceptAccessRecommendation`, `keepAccess`, and `removeAccess`.
 * `approver_justification_required` - (Optional) Whether a reviewer need provide a justification for their decision. Justification is visible to other reviewers and the requestor.
 * `duration_in_days` - (Optional) How many days each occurrence of the access review series will run.
 * `enabled` - (Optional) Whether to enable assignment review.
 * `review_frequency` - (Optional) This will determine how often the access review campaign runs. Possible values include `annual`, `halfyearly`, `monthly`, `quarterly`, and `weekly`.
 * `review_type` - (Optional) Self review or specific reviewers. Possible values include `Manager`, `Reviewers`, and `Self`.
 * `reviewer` - (Optional) the users who will be reviewers (when `review_type` is `Reviewers`). (see [nested schema](#schema-6e6573746564-696e707574-61737369676e6d656e745f7265766965775f73657474696e6773-7265766965776572))
-* `starting_on` - (Optional) This is the date the access review campaign will start on, formatted as an RFC3339 date string in UTC(e.g. 2018-01-01T01:02:03Z), default is now. Once an access review has been created, you cannot update its start date.
+* `starting_on` - (Optional) This is the date the access review campaign will start on, formatted as an RFC3339 date string in UTC (e.g. 2018-01-01T01:02:03Z), default is now. Once an access review has been created, you cannot update its start date.
 
 ---
 
 <a id="schema-6e6573746564-696e707574-61737369676e6d656e745f7265766965775f73657474696e6773-7265766965776572"></a>
 The `assignment_review_settings.reviewer` block supports the following:
 
-* `subject_type` - (Required) Specifies the type of users. Possible values include `ConnectedOrganizationMembers`, `ExternalSponsors`, `GroupMembers`, `InternalSponsors`, `RequestorManager`, `SingleUser`, and `TargetUserSponsors`.
+* `subject_type` - (Required) Type of users. Possible values include `ConnectedOrganizationMembers`, `ExternalSponsors`, `GroupMembers`, `InternalSponsors`, `RequestorManager`, `SingleUser`, and `TargetUserSponsors`.
 * `backup` - (Optional) For a user in an approval stage, this property indicates whether the user is a backup fallback approver.
 * `object_id` - (Optional) The object ID of the subject.
 
@@ -188,8 +188,8 @@ The `question.choice.display_value` block supports the following:
 <a id="schema-6e6573746564-696e707574-7175657374696f6e-63686f696365-646973706c61795f76616c7565-6c6f63616c697a65645f74657874"></a>
 The `question.choice.display_value.localized_text` block supports the following:
 
-* `content` - (Required) The localized content of this question choice.
-* `language_code` - (Required) The ISO 639 language code for this question choice content.
+* `content` - (Required) The localized content of this question.
+* `language_code` - (Required) The language code of this question content.
 
 ---
 
@@ -204,8 +204,8 @@ The `question.text` block supports the following:
 <a id="schema-6e6573746564-696e707574-7175657374696f6e-74657874-6c6f63616c697a65645f74657874"></a>
 The `question.text.localized_text` block supports the following:
 
-* `content` - (Required) The localized content of this question choice.
-* `language_code` - (Required) The ISO 639 language code for this question choice content.
+* `content` - (Required) The localized content of this question.
+* `language_code` - (Required) The language code of this question content.
 
 ---
 
@@ -214,14 +214,14 @@ The `requestor_settings` block supports the following:
 
 * `requestor` - (Optional) The users who are allowed to request on this policy. (see [nested schema](#schema-6e6573746564-696e707574-726571756573746f725f73657474696e6773-726571756573746f72))
 * `requests_accepted` - (Optional) Whether to accept requests using this policy. When false, no new requests can be made using this policy.
-* `scope_type` - (Optional) Specify the scopes of the requestors. Possible values include `AllConfiguredConnectedOrganizationSubjects`, `AllExistingConnectedOrganizationSubjects`, `AllExistingDirectoryMemberUsers`, `AllExistingDirectorySubjects`, `AllExternalSubjects`, `NoSubjects`, `SpecificConnectedOrganizationSubjects`, and `SpecificDirectorySubjects`.
+* `scope_type` - (Optional) The scopes of the requestors. Possible values include `AllConfiguredConnectedOrganizationSubjects`, `AllExistingConnectedOrganizationSubjects`, `AllExistingDirectoryMemberUsers`, `AllExistingDirectorySubjects`, `AllExternalSubjects`, `NoSubjects`, `SpecificConnectedOrganizationSubjects`, and `SpecificDirectorySubjects`.
 
 ---
 
 <a id="schema-6e6573746564-696e707574-726571756573746f725f73657474696e6773-726571756573746f72"></a>
 The `requestor_settings.requestor` block supports the following:
 
-* `subject_type` - (Required) Specifies the type of users. Possible values include `ConnectedOrganizationMembers`, `ExternalSponsors`, `GroupMembers`, `InternalSponsors`, `RequestorManager`, `SingleUser`, and `TargetUserSponsors`.
+* `subject_type` - (Required) Type of users. Possible values include `ConnectedOrganizationMembers`, `ExternalSponsors`, `GroupMembers`, `InternalSponsors`, `RequestorManager`, `SingleUser`, and `TargetUserSponsors`.
 * `backup` - (Optional) For a user in an approval stage, this property indicates whether the user is a backup fallback approver.
 * `object_id` - (Optional) The object ID of the subject.
 

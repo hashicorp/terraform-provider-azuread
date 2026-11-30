@@ -54,7 +54,7 @@ The `users` object exports the following:
 * `account_enabled` - Whether the account is enabled.
 * `display_name` - The display name of the user.
 * `employee_id` - The employee identifier assigned to the user by the organisation.
-* `mail` - The SMTP email address of the user.
+* `mail` - The primary email address of the user.
 * `mail_nickname` - The email alias of the user.
 * `object_id` - The object ID of the user.
 * `onpremises_immutable_id` - The value used to associate an on-premises Active Directory user account with their Azure AD user object.

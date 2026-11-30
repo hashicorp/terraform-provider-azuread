@@ -29,15 +29,15 @@ data "azuread_named_location" "example" {
 
 The following arguments are supported:
 
-* `display_name` - (Required) Specifies the display named of the named location to look up. Value must not be empty.
+* `display_name` - (Required) The display named of the named location to look up. Value must not be empty.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
 * `id` - The ID of the Data Source.
-* `country` - A list of `country` objects as defined below. (see [nested schema](#schema-6e6573746564-6f7574707574-636f756e747279))
-* `ip` - A list of `ip` objects as defined below. (see [nested schema](#schema-6e6573746564-6f7574707574-6970))
+* `country` - A `country` block, which describes a country-based named location. (see [nested schema](#schema-6e6573746564-6f7574707574-636f756e747279))
+* `ip` - An `ip` block, which describes an IP-based named location. (see [nested schema](#schema-6e6573746564-6f7574707574-6970))
 * `object_id` - The object ID of the named location.
 
 ---

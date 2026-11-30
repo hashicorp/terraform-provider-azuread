@@ -80,11 +80,11 @@ The `activation_rules` block supports the following:
 
 * `approval_stage` - (Optional) The approval stages for the activation. (see [nested schema](#schema-6e6573746564-696e707574-61637469766174696f6e5f72756c6573-617070726f76616c5f7374616765))
 * `maximum_duration` - (Optional) The maximum length of time an activated role can be valid, in an ISO8601 Duration format (e.g. `PT8H`). Possible values include `PT30M`, `PT1H`, `PT1H30M`, `PT2H`, `PT2H30M`, `PT3H`, `PT3H30M`, `PT4H`, `PT4H30M`, `PT5H`, `PT5H30M`, `PT6H`, `PT6H30M`, `PT7H`, `PT7H30M`, `PT8H`, `PT8H30M`, `PT9H`, `PT9H30M`, `PT10H`, `PT10H30M`, `PT11H`, `PT11H30M`, `PT12H`, `PT12H30M`, `PT13H`, `PT13H30M`, `PT14H`, `PT14H30M`, `PT15H`, `PT15H30M`, `PT16H`, `PT16H30M`, `PT17H`, `PT17H30M`, `PT18H`, `PT18H30M`, `PT19H`, `PT19H30M`, `PT20H`, `PT20H30M`, `PT21H`, `PT21H30M`, `PT22H`, `PT22H30M`, `PT23H`, `PT23H30M`, and `P1D`.
-* `require_approval` - (Optional) Is approval required for activation. If `true` an `approval_stage` block must be provided.
-* `require_justification` - (Optional) Is a justification required during activation of the role.
-* `require_multifactor_authentication` - (Optional) Is multi-factor authentication required to activate the role. Conflicts with `activation_rules.0.required_conditional_access_authentication_context`.
-* `require_ticket_info` - (Optional) Is ticket information required during activation of the role.
-* `required_conditional_access_authentication_context` - (Optional) The Entra ID Conditional Access context that must be present for activation (e.g `c1`). Value must not be empty. Conflicts with `activation_rules.0.require_multifactor_authentication`.
+* `require_approval` - (Optional) Whether approval is required for activation. If `true` an `approval_stage` block must be provided.
+* `require_justification` - (Optional) Whether a justification is required during activation of the role.
+* `require_multifactor_authentication` - (Optional) Whether multi-factor authentication is required to activate the role. Conflicts with `activation_rules.0.required_conditional_access_authentication_context`.
+* `require_ticket_info` - (Optional) Whether ticket information is required during activation of the role.
+* `required_conditional_access_authentication_context` - (Optional) The Entra ID Conditional Access context that must be present for activation (e.g. `c1`). Value must not be empty. Conflicts with `activation_rules.0.require_multifactor_authentication`.
 
 ---
 
@@ -106,18 +106,18 @@ The `activation_rules.approval_stage.primary_approver` block supports the follow
 <a id="schema-6e6573746564-696e707574-6163746976655f61737369676e6d656e745f72756c6573"></a>
 The `active_assignment_rules` block supports the following:
 
-* `expiration_required` - (Optional) Must an assignment have an expiry date. `false` allows permanent assignment.
+* `expiration_required` - (Optional) Whether an assignment must have an expiry date. `false` allows permanent assignment.
 * `expire_after` - (Optional) The maximum length of time an assignment can be valid, as an ISO8601 duration. Possible values include `P15D`, `P30D`, `P90D`, `P180D`, and `P365D`.
-* `require_justification` - (Optional) Is a justification required to create new assignments.
-* `require_multifactor_authentication` - (Optional) Is multi-factor authentication required to create new assignments.
-* `require_ticket_info` - (Optional) Is ticket information required to create new assignments.
+* `require_justification` - (Optional) Whether a justification is required to create new assignments.
+* `require_multifactor_authentication` - (Optional) Whether multi-factor authentication is required to create new assignments.
+* `require_ticket_info` - (Optional) Whether ticket information is required to create new assignments.
 
 ---
 
 <a id="schema-6e6573746564-696e707574-656c696769626c655f61737369676e6d656e745f72756c6573"></a>
 The `eligible_assignment_rules` block supports the following:
 
-* `expiration_required` - (Optional) Must an assignment have an expiry date. `false` allows permanent assignment.
+* `expiration_required` - (Optional) Whether an assignment must have an expiry date. `false` allows permanent assignment.
 * `expire_after` - (Optional) The maximum length of time an assignment can be valid, as an ISO8601 duration. Possible values include `P15D`, `P30D`, `P90D`, `P180D`, and `P365D`.
 
 ---
@@ -143,7 +143,7 @@ The `notification_rules.active_assignments` block supports the following:
 <a id="schema-6e6573746564-696e707574-6e6f74696669636174696f6e5f72756c6573-6163746976655f61737369676e6d656e7473-61646d696e5f6e6f74696669636174696f6e73"></a>
 The `notification_rules.active_assignments.admin_notifications` block supports the following:
 
-* `default_recipients` - (Required) Should the default recipients receive these notifications.
+* `default_recipients` - (Required) Whether the default recipients should receive these notifications.
 * `notification_level` - (Required) What level of notifications should be sent. Possible values include `All` and `Critical`.
 * `additional_recipients` - (Optional) A list of additional email addresses that will receive these notifications.
 
@@ -152,7 +152,7 @@ The `notification_rules.active_assignments.admin_notifications` block supports t
 <a id="schema-6e6573746564-696e707574-6e6f74696669636174696f6e5f72756c6573-6163746976655f61737369676e6d656e7473-617070726f7665725f6e6f74696669636174696f6e73"></a>
 The `notification_rules.active_assignments.approver_notifications` block supports the following:
 
-* `default_recipients` - (Required) Should the default recipients receive these notifications.
+* `default_recipients` - (Required) Whether the default recipients should receive these notifications.
 * `notification_level` - (Required) What level of notifications should be sent. Possible values include `All` and `Critical`.
 * `additional_recipients` - (Optional) A list of additional email addresses that will receive these notifications.
 
@@ -161,7 +161,7 @@ The `notification_rules.active_assignments.approver_notifications` block support
 <a id="schema-6e6573746564-696e707574-6e6f74696669636174696f6e5f72756c6573-6163746976655f61737369676e6d656e7473-61737369676e65655f6e6f74696669636174696f6e73"></a>
 The `notification_rules.active_assignments.assignee_notifications` block supports the following:
 
-* `default_recipients` - (Required) Should the default recipients receive these notifications.
+* `default_recipients` - (Required) Whether the default recipients should receive these notifications.
 * `notification_level` - (Required) What level of notifications should be sent. Possible values include `All` and `Critical`.
 * `additional_recipients` - (Optional) A list of additional email addresses that will receive these notifications.
 
@@ -179,7 +179,7 @@ The `notification_rules.eligible_activations` block supports the following:
 <a id="schema-6e6573746564-696e707574-6e6f74696669636174696f6e5f72756c6573-656c696769626c655f61637469766174696f6e73-61646d696e5f6e6f74696669636174696f6e73"></a>
 The `notification_rules.eligible_activations.admin_notifications` block supports the following:
 
-* `default_recipients` - (Required) Should the default recipients receive these notifications.
+* `default_recipients` - (Required) Whether the default recipients should receive these notifications.
 * `notification_level` - (Required) What level of notifications should be sent. Possible values include `All` and `Critical`.
 * `additional_recipients` - (Optional) A list of additional email addresses that will receive these notifications.
 
@@ -188,7 +188,7 @@ The `notification_rules.eligible_activations.admin_notifications` block supports
 <a id="schema-6e6573746564-696e707574-6e6f74696669636174696f6e5f72756c6573-656c696769626c655f61637469766174696f6e73-617070726f7665725f6e6f74696669636174696f6e73"></a>
 The `notification_rules.eligible_activations.approver_notifications` block supports the following:
 
-* `default_recipients` - (Required) Should the default recipients receive these notifications.
+* `default_recipients` - (Required) Whether the default recipients should receive these notifications.
 * `notification_level` - (Required) What level of notifications should be sent. Possible values include `All` and `Critical`.
 * `additional_recipients` - (Optional) A list of additional email addresses that will receive these notifications.
 
@@ -197,7 +197,7 @@ The `notification_rules.eligible_activations.approver_notifications` block suppo
 <a id="schema-6e6573746564-696e707574-6e6f74696669636174696f6e5f72756c6573-656c696769626c655f61637469766174696f6e73-61737369676e65655f6e6f74696669636174696f6e73"></a>
 The `notification_rules.eligible_activations.assignee_notifications` block supports the following:
 
-* `default_recipients` - (Required) Should the default recipients receive these notifications.
+* `default_recipients` - (Required) Whether the default recipients should receive these notifications.
 * `notification_level` - (Required) What level of notifications should be sent. Possible values include `All` and `Critical`.
 * `additional_recipients` - (Optional) A list of additional email addresses that will receive these notifications.
 
@@ -215,7 +215,7 @@ The `notification_rules.eligible_assignments` block supports the following:
 <a id="schema-6e6573746564-696e707574-6e6f74696669636174696f6e5f72756c6573-656c696769626c655f61737369676e6d656e7473-61646d696e5f6e6f74696669636174696f6e73"></a>
 The `notification_rules.eligible_assignments.admin_notifications` block supports the following:
 
-* `default_recipients` - (Required) Should the default recipients receive these notifications.
+* `default_recipients` - (Required) Whether the default recipients should receive these notifications.
 * `notification_level` - (Required) What level of notifications should be sent. Possible values include `All` and `Critical`.
 * `additional_recipients` - (Optional) A list of additional email addresses that will receive these notifications.
 
@@ -224,7 +224,7 @@ The `notification_rules.eligible_assignments.admin_notifications` block supports
 <a id="schema-6e6573746564-696e707574-6e6f74696669636174696f6e5f72756c6573-656c696769626c655f61737369676e6d656e7473-617070726f7665725f6e6f74696669636174696f6e73"></a>
 The `notification_rules.eligible_assignments.approver_notifications` block supports the following:
 
-* `default_recipients` - (Required) Should the default recipients receive these notifications.
+* `default_recipients` - (Required) Whether the default recipients should receive these notifications.
 * `notification_level` - (Required) What level of notifications should be sent. Possible values include `All` and `Critical`.
 * `additional_recipients` - (Optional) A list of additional email addresses that will receive these notifications.
 
@@ -233,7 +233,7 @@ The `notification_rules.eligible_assignments.approver_notifications` block suppo
 <a id="schema-6e6573746564-696e707574-6e6f74696669636174696f6e5f72756c6573-656c696769626c655f61737369676e6d656e7473-61737369676e65655f6e6f74696669636174696f6e73"></a>
 The `notification_rules.eligible_assignments.assignee_notifications` block supports the following:
 
-* `default_recipients` - (Required) Should the default recipients receive these notifications.
+* `default_recipients` - (Required) Whether the default recipients should receive these notifications.
 * `notification_level` - (Required) What level of notifications should be sent. Possible values include `All` and `Critical`.
 * `additional_recipients` - (Optional) A list of additional email addresses that will receive these notifications.
 
@@ -242,8 +242,8 @@ The `notification_rules.eligible_assignments.assignee_notifications` block suppo
 The following attributes are exported:
 
 * `id` - The ID of the Resource.
-* `description` - (String) The description of this policy.
-* `display_name` - (String) The display name of this policy.
+* `description` - The description of this policy.
+* `display_name` - The display name of this policy.
 
 ## Timeouts
 

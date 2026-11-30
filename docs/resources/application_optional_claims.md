@@ -61,11 +61,11 @@ The following arguments are supported:
 
 ---
 
-* `access_token` - (Optional) The `access_token` block as defined below. At least one of `access_token`, `id_token`, or `saml2_token` must be specified.
+* `access_token` - (Optional) One or more `access_token` blocks, each describing an optional claim for access tokens. At least one of `access_token`, `id_token`, or `saml2_token` must be specified.
    (see [nested schema](#schema-6e6573746564-696e707574-6163636573735f746f6b656e))
-* `id_token` - (Optional) The `id_token` block as defined below. At least one of `access_token`, `id_token`, or `saml2_token` must be specified.
+* `id_token` - (Optional) One or more `id_token` blocks, each describing an optional claim for ID tokens. At least one of `access_token`, `id_token`, or `saml2_token` must be specified.
    (see [nested schema](#schema-6e6573746564-696e707574-69645f746f6b656e))
-* `saml2_token` - (Optional) The `saml2_token` block as defined below. At least one of `access_token`, `id_token`, or `saml2_token` must be specified.
+* `saml2_token` - (Optional) One or more `saml2_token` blocks, each describing an optional claim for SAML tokens. At least one of `access_token`, `id_token`, or `saml2_token` must be specified.
    (see [nested schema](#schema-6e6573746564-696e707574-73616d6c325f746f6b656e))
 
 ---

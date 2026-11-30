@@ -55,7 +55,7 @@ The following arguments are supported:
 * `fax_number` - (Optional) The fax number of the user.
 * `force_password_change` - (Optional) Whether the user is forced to change the password during the next sign-in. Only takes effect when also changing the password. Defaults to `false`.
 * `given_name` - (Optional) The given name (first name) of the user.
-* `job_title` - (Optional) The user’s job title.
+* `job_title` - (Optional) The user's job title.
 * `mail` - (Optional) The SMTP address for the user. This property cannot be unset once specified.
 * `mail_nickname` - (Optional) The mail alias for the user.
 * `manager_id` - (Optional) The object ID of the user's manager.
@@ -63,7 +63,7 @@ The following arguments are supported:
 * `office_location` - (Optional) The office location in the user's place of business.
 * `onpremises_immutable_id` - (Optional) The value used to associate an on-premise Active Directory user account with their Azure AD user object. This must be specified if you are using a federated domain for the user's `user_principal_name` property when creating a new user account.
 * `other_mails` - (Optional) A list of additional email addresses for the user.
-* `password` - (Optional, Sensitive) The password for the user. The password must satisfy minimum requirements as specified by the password policy. The maximum length is 256 characters. This property is required when creating a new user. String length must be between `1` and `256` characters inclusive.
+* `password` - (Optional, Sensitive) The password for the user. The password must satisfy minimum requirements as specified by the password policy. This property is required when creating a new user. String length must be between `1` and `256` characters inclusive.
 
 -> **Passwords and importing users** Passwords can be changed but not cleared. Removing the `password` property for an existing user resource, or setting the password value to a blank string, will not remove the password. When importing a user, Terraform will not reset the password unless the value is subsequently changed in your configuration.
 * `postal_code` - (Optional) The postal code for the user's postal address. The postal code is specific to the user's country/region. In the United States of America, this attribute contains the ZIP code.
@@ -80,7 +80,7 @@ The following attributes are exported:
 
 * `id` - The ID of the Resource.
 * `about_me` - A free-form field for the user to describe themselves.
-* `creation_type` - Indicates whether the user account was created as a regular school or work account (`null`), an external account (`Invitation`), a local account for an Azure Active Directory B2C tenant (`LocalAccount`) or self-service sign-up using email verification (`EmailVerified`).
+* `creation_type` - Whether the user account was created as a regular school or work account (`null`), an external account (`Invitation`), a local account for an Azure Active Directory B2C tenant (`LocalAccount`) or self-service sign-up using email verification (`EmailVerified`).
 * `external_user_state` - For an external user invited to the tenant, this property represents the invited user's invitation status.
 * `im_addresses` - A list of instant message voice over IP (VOIP) session initiation protocol (SIP) addresses for the user.
 * `object_id` - The object ID of the user.

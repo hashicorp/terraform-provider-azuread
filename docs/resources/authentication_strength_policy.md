@@ -2,12 +2,12 @@
 page_title: "Resource: azuread_authentication_strength_policy"
 subcategory: "Policies"
 description: |-
-  Manages a Authentication Strength Policy within Azure Active Directory.
+  Manages an Authentication Strength Policy within Azure Active Directory.
 ---
 
 # Resource: azuread_authentication_strength_policy
 
-Manages a Authentication Strength Policy within Azure Active Directory.
+Manages an Authentication Strength Policy within Azure Active Directory.
 
 ## API Permissions
 

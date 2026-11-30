@@ -2,12 +2,12 @@
 page_title: "Resource: azuread_app_role_assignment"
 subcategory: "App Role Assignments"
 description: |-
-  Manages an app role assignment for a group, user or service principal. Can be used to grant admin consent for application permissions.
+  Manages an app role assignment for a group, user or Service Principal. Can be used to grant admin consent for application permissions.
 ---
 
 # Resource: azuread_app_role_assignment
 
-Manages an app role assignment for a group, user or service principal. Can be used to grant admin consent for application permissions.
+Manages an app role assignment for a group, user or Service Principal. Can be used to grant admin consent for application permissions.
 
 ## API Permissions
 
@@ -178,8 +178,8 @@ resource "azuread_app_role_assignment" "example" {
 The following arguments are supported:
 
 * `app_role_id` - (Required) The ID of the app role to be assigned, or the default role ID `00000000-0000-0000-0000-000000000000`. Changing this value forces a new resource to be created.
-* `principal_object_id` - (Required) The object ID of the user, group or service principal to be assigned this app role. Supported object types are Users, Groups or Service Principals. Changing this value forces a new resource to be created.
-* `resource_object_id` - (Required) The object ID of the service principal representing the resource. Changing this value forces a new resource to be created.
+* `principal_object_id` - (Required) The object ID of the user, group or Service Principal to be assigned this app role. Supported object types are Users, Groups or Service Principals. Changing this value forces a new resource to be created.
+* `resource_object_id` - (Required) The object ID of the Service Principal representing the resource. Changing this value forces a new resource to be created.
 
 ## Attributes Reference
 

@@ -35,7 +35,7 @@ output "object_type" {
 
 The following arguments are supported:
 
-* `object_id` - (Required) Specifies the Object ID of the directory object to look up.
+* `object_id` - (Required) The Object ID of the directory object to look up.
 
 ## Attributes Reference
 

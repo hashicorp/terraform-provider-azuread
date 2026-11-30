@@ -2,12 +2,12 @@
 page_title: "Data Source: azuread_service_principals"
 subcategory: "Service Principals"
 description: |-
-  Gets basic information for multiple Azure Active Directory service principals.
+  Gets basic information for multiple Azure Active Directory Service Principals.
 ---
 
 # Data Source: azuread_service_principals
 
-Gets basic information for multiple Azure Active Directory service principals.
+Gets basic information for multiple Azure Active Directory Service Principals.
 
 ## API Permissions
 
@@ -58,36 +58,36 @@ data "azuread_service_principals" "example" {
 
 The following arguments are supported:
 
-* `client_ids` - (Optional) A list of client IDs of the applications associated with the service principals. Exactly one of `client_ids`, `display_names`, `object_ids`, or `return_all` must be specified.
-* `display_names` - (Optional) A list of display names of the applications associated with the service principals. For each element: Value must not be empty. Exactly one of `client_ids`, `display_names`, `object_ids`, or `return_all` must be specified.
-* `ignore_missing` - (Optional) Ignore missing service principals and return all service principals that are found. The data source will still fail if no service principals are found. Defaults to `false`. Conflicts with `return_all`.
-* `object_ids` - (Optional) The object IDs of the service principals. Exactly one of `client_ids`, `display_names`, `object_ids`, or `return_all` must be specified.
-* `return_all` - (Optional) When `true`, the data source will return all service principals. Defaults to `false`. Conflicts with `ignore_missing`. Exactly one of `client_ids`, `display_names`, `object_ids`, or `return_all` must be specified.
+* `client_ids` - (Optional) A list of client IDs of the applications associated with the Service Principals. Exactly one of `client_ids`, `display_names`, `object_ids`, or `return_all` must be specified.
+* `display_names` - (Optional) A list of display names of the applications associated with the Service Principals. For each element: Value must not be empty. Exactly one of `client_ids`, `display_names`, `object_ids`, or `return_all` must be specified.
+* `ignore_missing` - (Optional) Ignore missing Service Principals and return all Service Principals that are found. The data source will still fail if no Service Principals are found. Defaults to `false`. Conflicts with `return_all`.
+* `object_ids` - (Optional) The object IDs of the Service Principals. Exactly one of `client_ids`, `display_names`, `object_ids`, or `return_all` must be specified.
+* `return_all` - (Optional) When `true`, the data source will return all Service Principals. Defaults to `false`. Conflicts with `ignore_missing`. Exactly one of `client_ids`, `display_names`, `object_ids`, or `return_all` must be specified.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
 * `id` - The ID of the Data Source.
-* `service_principals` - A list of service principals. (see [nested schema](#schema-6e6573746564-6f7574707574-736572766963655f7072696e636970616c73))
+* `service_principals` - A list of Service Principals. (see [nested schema](#schema-6e6573746564-6f7574707574-736572766963655f7072696e636970616c73))
 
 ---
 
 <a id="schema-6e6573746564-6f7574707574-736572766963655f7072696e636970616c73"></a>
 The `service_principals` object exports the following:
 
-* `account_enabled` - Whether the service principal account is enabled.
-* `app_role_assignment_required` - Whether this service principal requires an app role assignment to a user or group before Azure AD will issue a user or access token to the application.
+* `account_enabled` - Whether the Service Principal account is enabled.
+* `app_role_assignment_required` - Whether this Service Principal requires an app role assignment to a user or group before Azure AD will issue a user or access token to the application.
 * `application_tenant_id` - The tenant ID where the associated application is registered.
-* `client_id` - The client ID of the application associated with this service principal.
-* `display_name` - The display name of the application associated with this service principal.
-* `object_id` - The object ID of the service principal.
+* `client_id` - The client ID of the application associated with this Service Principal.
+* `display_name` - The display name of the application associated with this Service Principal.
+* `object_id` - The object ID of the Service Principal.
 * `preferred_single_sign_on_mode` - The single sign-on mode configured for this application. Azure AD uses the preferred single sign-on mode to launch the application from Microsoft 365 or the Azure AD My Apps.
 * `saml_metadata_url` - The URL where the service exposes SAML metadata for federation.
 * `service_principal_names` - A list of identifier URI(s), copied over from the associated application.
 * `sign_in_audience` - The Microsoft account types that are supported for the associated application.
-* `tags` - A list of tags applied to the service principal.
-* `type` - Identifies whether the service principal represents an application or a managed identity.
+* `tags` - A list of tags applied to the Service Principal.
+* `type` - Identifies whether the Service Principal represents an application or a Managed Identity.
 
 ## Timeouts
 

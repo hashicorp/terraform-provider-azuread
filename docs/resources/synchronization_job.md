@@ -2,12 +2,12 @@
 page_title: "Resource: azuread_synchronization_job"
 subcategory: "Synchronization"
 description: |-
-  Manages a synchronization job associated with a service principal (enterprise application) within Azure Active Directory.
+  Manages a synchronization job associated with a Service Principal (enterprise application) within Azure Active Directory.
 ---
 
 # Resource: azuread_synchronization_job
 
-Manages a synchronization job associated with a service principal (enterprise application) within Azure Active Directory.
+Manages a synchronization job associated with a Service Principal (enterprise application) within Azure Active Directory.
 
 ## API Permissions
 
@@ -57,7 +57,7 @@ resource "azuread_synchronization_job" "example" {
 
 The following arguments are supported:
 
-* `service_principal_id` - (Required) The ID of the service principal for which this synchronization job should be created. Changing this value forces a new resource to be created.
+* `service_principal_id` - (Required) The ID of the Service Principal for which this synchronization job should be created. Changing this value forces a new resource to be created.
 * `template_id` - (Required) Identifier of the synchronization template this job is based on. Changing this value forces a new resource to be created.
 
 ---
@@ -69,7 +69,7 @@ The following arguments are supported:
 The following attributes are exported:
 
 * `id` - The ID of the Resource.
-* `schedule` - A list of `schedule` objects as defined below. (see [nested schema](#schema-6e6573746564-6f7574707574-7363686564756c65))
+* `schedule` - A `schedule` block, which describes when the synchronization job runs. (see [nested schema](#schema-6e6573746564-6f7574707574-7363686564756c65))
 
 ---
 

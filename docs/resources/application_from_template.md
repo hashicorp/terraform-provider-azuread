@@ -2,13 +2,13 @@
 page_title: "Resource: azuread_application_from_template"
 subcategory: "Applications"
 description: |-
-  Creates an application registration and associated service principal from a gallery template.
+  Creates an application registration and associated Service Principal from a gallery template.
   -> The azuread_application application.html resource can also be used to instantiate a gallery application, however unlike the azuread_application resource, this resource does not attempt to manage any properties of the resulting application.
 ---
 
 # Resource: azuread_application_from_template
 
-Creates an application registration and associated service principal from a gallery template.
+Creates an application registration and associated Service Principal from a gallery template.
 
 -> The [azuread_application](application.html) resource can also be used to instantiate a gallery application, however unlike the `azuread_application` resource, this resource does not attempt to manage any properties of the resulting application.
 
@@ -55,8 +55,8 @@ The following attributes are exported:
 * `id` - The ID of the Resource.
 * `application_id` - The resource ID for the application.
 * `application_object_id` - The object ID for the application.
-* `service_principal_id` - The resource ID for the service principal.
-* `service_principal_object_id` - The object ID for the service principal.
+* `service_principal_id` - The resource ID for the Service Principal.
+* `service_principal_object_id` - The object ID for the Service Principal.
 
 ## Timeouts
 

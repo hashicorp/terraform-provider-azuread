@@ -43,8 +43,8 @@ The following arguments are supported:
 The following attributes are exported:
 
 * `id` - The ID of the Data Source.
-* `description` - (String) The description of this policy.
-* `display_name` - (String) The display name of this policy.
+* `description` - The description of this policy.
+* `display_name` - The display name of this policy.
 
 ## Timeouts
 

@@ -123,21 +123,21 @@ The following arguments are supported:
 * `administrative_unit_ids` - (Optional) The object IDs of administrative units in which the group is a member. If specified, new groups will be created in the scope of the first administrative unit and added to the others. If empty, new groups will be created at the tenant level.
 
 ~> **Caution** When using the [azuread_administrative_unit_member](https://registry.terraform.io/providers/hashicorp/azuread/latest/docs/resources/administrative_unit_member) resource, or the `members` property of the [azuread_administrative_unit](https://registry.terraform.io/providers/hashicorp/azuread/latest/docs/resources/administrative_unit#members) resource, to manage Administrative Unit membership for a group, you will need to use an `ignore_changes = [administrative_unit_ids]` lifecycle meta argument for the `azuread_group` resource, in order to avoid a persistent diff.
-* `assignable_to_role` - (Optional) Indicates whether this group can be assigned to an Azure Active Directory role. Can only be set to `true` for security-enabled groups. Changing this value forces a new resource to be created.
-* `auto_subscribe_new_members` - (Optional) Indicates whether new members added to the group will be auto-subscribed to receive email notifications. Can only be set for Unified groups.
+* `assignable_to_role` - (Optional) Whether this group can be assigned to an Azure Active Directory role. Can only be set to `true` for security-enabled groups. Changing this value forces a new resource to be created.
+* `auto_subscribe_new_members` - (Optional) Whether new members added to the group will be auto-subscribed to receive email notifications. Can only be set for Unified groups.
 
 ~> **Known Permissions Issue** The `auto_subscribe_new_members` property can only be set when authenticating as a Member user of the tenant and _not_ when authenticating as a Guest user or as a service principal. Please see the [Microsoft Graph Known Issues](https://docs.microsoft.com/en-us/graph/known-issues#groups) documentation.
-* `behaviors` - (Optional) A set of behaviors for a Microsoft 365 group. See [official documentation](https://docs.microsoft.com/en-us/graph/group-set-options) for more details. For each element: Possible values include `AllowOnlyMembersToPost`, `CalendarMemberReadOnly`, `ConnectorsDisabled`, `HideGroupInOutlook`, `SkipExchangeInstantOn`, `SubscribeMembersToCalendarEventsDisabled`, `SubscribeNewGroupMembers`, and `WelcomeEmailDisabled`. Changing this value forces a new resource to be created.
+* `behaviors` - (Optional) A set of behaviors for a Microsoft 365 group. See [official documentation](https://learn.microsoft.com/graph/group-set-options) for more details. For each element: Possible values include `AllowOnlyMembersToPost`, `CalendarMemberReadOnly`, `ConnectorsDisabled`, `HideGroupInOutlook`, `SkipExchangeInstantOn`, `SubscribeMembersToCalendarEventsDisabled`, `SubscribeNewGroupMembers`, and `WelcomeEmailDisabled`. Changing this value forces a new resource to be created.
 * `description` - (Optional) The description for the group.
 * `dynamic_membership` - (Optional) An optional block to configure dynamic membership for the group. Conflicts with `members`.
    (see [nested schema](#schema-6e6573746564-696e707574-64796e616d69635f6d656d62657273686970))
-* `external_senders_allowed` - (Optional) Indicates whether people external to the organization can send messages to the group. Can only be set for Unified groups.
+* `external_senders_allowed` - (Optional) Whether people external to the organization can send messages to the group. Can only be set for Unified groups.
 
 ~> **Known Permissions Issue** The `external_senders_allowed` property can only be set when authenticating as a Member user of the tenant and _not_ when authenticating as a Guest user or as a service principal. Please see the [Microsoft Graph Known Issues](https://docs.microsoft.com/en-us/graph/known-issues#groups) documentation.
-* `hide_from_address_lists` - (Optional) Indicates whether the group is displayed in certain parts of the Outlook user interface: in the Address Book, in address lists for selecting message recipients, and in the Browse Groups dialog for searching groups. Can only be set for Unified groups.
+* `hide_from_address_lists` - (Optional) Whether the group is displayed in certain parts of the Outlook user interface: in the Address Book, in address lists for selecting message recipients, and in the Browse Groups dialog for searching groups. Can only be set for Unified groups.
 
 ~> **Known Permissions Issue** The `hide_from_address_lists` property can only be set when authenticating as a Member user of the tenant and _not_ when authenticating as a Guest user or as a service principal. Please see the [Microsoft Graph Known Issues](https://docs.microsoft.com/en-us/graph/known-issues#groups) documentation.
-* `hide_from_outlook_clients` - (Optional) Indicates whether the group is displayed in Outlook clients, such as Outlook for Windows and Outlook on the web. Can only be set for Unified groups.
+* `hide_from_outlook_clients` - (Optional) Whether the group is displayed in Outlook clients, such as Outlook for Windows and Outlook on the web. Can only be set for Unified groups.
 
 ~> **Known Permissions Issue** The `hide_from_outlook_clients` property can only be set when authenticating as a Member user of the tenant and _not_ when authenticating as a Guest user or as a service principal. Please see the [Microsoft Graph Known Issues](https://docs.microsoft.com/en-us/graph/known-issues#groups) documentation.
 * `mail_enabled` - (Optional) Whether the group is a mail enabled, with a shared group mailbox. Only Microsoft 365 groups can be mail enabled (see the `types` property). At least one of `mail_enabled` or `security_enabled` must be specified.
@@ -146,11 +146,11 @@ The following arguments are supported:
 
 !> **Warning** Do not use the `members` property at the same time as the [azuread_group_member](https://registry.terraform.io/providers/hashicorp/azuread/latest/docs/resources/group_member) resource for the same group. Doing so will cause a conflict and group members will be removed.
 * `onpremises_group_type` - (Optional) The on-premises group type that the AAD group will be written as, when writeback is enabled. Possible values include `UniversalDistributionGroup`, `UniversalMailEnabledSecurityGroup`, and `UniversalSecurityGroup`.
-* `owners` - (Optional) A set of object IDs of principals that will be granted ownership of the group. Supported object types are users or service principals. By default, the principal being used to execute Terraform is assigned as the sole owner. Groups cannot be created with no owners or have all their owners removed.
+* `owners` - (Optional) A set of object IDs of principals that will be granted ownership of the group. Supported object types are users or Service Principals. By default, the principal being used to execute Terraform is assigned as the sole owner. Groups cannot be created with no owners or have all their owners removed.
 
 -> **Group Ownership**  It's recommended to always specify one or more group owners, including the principal being used to execute Terraform, such as in the example above. When removing group owners, if a user principal has been assigned ownership, the last user cannot be removed as an owner. Microsoft 365 groups are required to always have at least one owner which _must be a user_ (i.e. not a service principal).
 * `prevent_duplicate_names` - (Optional) If `true`, will return an error if an existing group is found with the same name. Defaults to `false`.
-* `provisioning_options` - (Optional) A set of provisioning options for a Microsoft 365 group. See [official documentation](https://docs.microsoft.com/en-us/graph/group-set-options) for details. For each element: The only possible value is `Team`. Changing this value forces a new resource to be created.
+* `provisioning_options` - (Optional) A set of provisioning options for a Microsoft 365 group. See [official documentation](https://learn.microsoft.com/graph/group-set-options) for details. For each element: The only possible value is `Team`. Changing this value forces a new resource to be created.
 * `security_enabled` - (Optional) Whether the group is a security group for controlling access to in-app resources. A Microsoft 365 group can be security enabled _and_ mail enabled (see the `types` property). At least one of `mail_enabled` or `security_enabled` must be specified.
 * `theme` - (Optional) The colour theme for a Microsoft 365 group. By default, no theme is set. Possible values include `""`, `Blue`, `Green`, `Orange`, `Pink`, `Purple`, `Red`, and `Teal`.
 * `types` - (Optional) A set of group types to configure for the group. For each element: Possible values include `DynamicMembership` and `Unified`. Changing this value forces a new resource to be created.
@@ -164,8 +164,8 @@ The following arguments are supported:
 <a id="schema-6e6573746564-696e707574-64796e616d69635f6d656d62657273686970"></a>
 The `dynamic_membership` block supports the following:
 
-* `enabled` - (Required) Whether rule processing is "On" (true) or "Paused" (false).
-* `rule` - (Required) The rule that determines membership of this group. For more information, see official documentation on [membership rules syntax](https://docs.microsoft.com/en-gb/azure/active-directory/enterprise-users/groups-dynamic-membership). String length must be between `0` and `3072` characters inclusive.
+* `enabled` - (Required) Whether rule processing is `On` (true) or `Paused` (false).
+* `rule` - (Required) The rule that determines membership of this group. For more information, see official documentation on [membership rules syntax](https://learn.microsoft.com/azure/active-directory/enterprise-users/groups-dynamic-membership). String length must be between `0` and `3072` characters inclusive.
 
 ~> **Dynamic Group Memberships** Remember to include `DynamicMembership` in the set of `types` for the group when configuring a dynamic membership rule. Dynamic membership is a premium feature which requires an Azure Active Directory P1 or P2 license.
 

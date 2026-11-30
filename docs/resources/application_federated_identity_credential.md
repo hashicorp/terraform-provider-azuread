@@ -2,12 +2,12 @@
 page_title: "Resource: azuread_application_federated_identity_credential"
 subcategory: "Applications"
 description: |-
-  Manages a federated identity credential associated with an application within Azure Active Directory.
+  Manages a Federated Identity Credential associated with an application within Azure Active Directory.
 ---
 
 # Resource: azuread_application_federated_identity_credential
 
-Manages a federated identity credential associated with an application within Azure Active Directory.
+Manages a Federated Identity Credential associated with an application within Azure Active Directory.
 
 ## API Permissions
 
@@ -40,22 +40,22 @@ resource "azuread_application_federated_identity_credential" "example" {
 
 The following arguments are supported:
 
-* `application_id` - (Required) The resource ID of the application for which this federated identity credential should be created. Changing this value forces a new resource to be created.
+* `application_id` - (Required) The resource ID of the application for which this Federated Identity Credential should be created. Changing this value forces a new resource to be created.
 * `audiences` - (Required) List of audiences that can appear in the external token. This specifies what should be accepted in the `aud` claim of incoming tokens. For each element: Value must not be empty.
-* `display_name` - (Required) A unique display name for the federated identity credential. String length must be between `1` and `120` characters inclusive. Changing this value forces a new resource to be created.
+* `display_name` - (Required) A unique display name for the Federated Identity Credential. String length must be between `1` and `120` characters inclusive. Changing this value forces a new resource to be created.
 * `issuer` - (Required) The URL of the external identity provider, which must match the issuer claim of the external token being exchanged. The combination of the values of issuer and subject must be unique on the app.
 * `subject` - (Required) The identifier of the external software workload within the external identity provider. The combination of issuer and subject must be unique on the app.
 
 ---
 
-* `description` - (Optional) A description for the federated identity credential.
+* `description` - (Optional) A description for the Federated Identity Credential.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
 * `id` - The ID of the Resource.
-* `credential_id` - A UUID used to uniquely identify this federated identity credential.
+* `credential_id` - A UUID used to uniquely identify this Federated Identity Credential.
 
 ## Timeouts
 

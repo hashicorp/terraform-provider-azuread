@@ -2,12 +2,12 @@
 page_title: "Resource: azuread_synchronization_job_provision_on_demand"
 subcategory: "Synchronization"
 description: |-
-  Manages synchronization job on demand provisioning associated with a service principal (enterprise application) within Azure Active Directory.
+  Manages synchronization job on demand provisioning associated with a Service Principal (enterprise application) within Azure Active Directory.
 ---
 
 # Resource: azuread_synchronization_job_provision_on_demand
 
-Manages synchronization job on demand provisioning associated with a service principal (enterprise application) within Azure Active Directory.
+Manages synchronization job on demand provisioning associated with a Service Principal (enterprise application) within Azure Active Directory.
 
 ## API Permissions
 
@@ -80,7 +80,7 @@ The following arguments are supported:
 
 * `parameter` - (Required) Represents the objects that will be provisioned and the synchronization rules executed. The resource is primarily used for on-demand provisioning. Changing this value forces a new resource to be created.
    (see [nested schema](#schema-6e6573746564-696e707574-706172616d65746572))
-* `service_principal_id` - (Required) The object ID of the service principal for which this synchronization job should be provisioned. Changing this value forces a new resource to be created.
+* `service_principal_id` - (Required) The object ID of the Service Principal for which this synchronization job should be provisioned. Changing this value forces a new resource to be created.
 * `synchronization_job_id` - (Required) The identifier for the synchronization jop. Changing this value forces a new resource to be created.
 
 ---

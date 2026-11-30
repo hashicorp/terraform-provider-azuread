@@ -2,12 +2,12 @@
 page_title: "Resource: azuread_service_principal_delegated_permission_grant"
 subcategory: "Delegated Permission Grants"
 description: |-
-  Manages a delegated permission grant for a service principal, on behalf of a single user, or all users.
+  Manages a delegated permission grant for a Service Principal, on behalf of a single user, or all users.
 ---
 
 # Resource: azuread_service_principal_delegated_permission_grant
 
-Manages a delegated permission grant for a service principal, on behalf of a single user, or all users.
+Manages a delegated permission grant for a Service Principal, on behalf of a single user, or all users.
 
 ## API Permissions
 
@@ -110,12 +110,12 @@ resource "azuread_service_principal_delegated_permission_grant" "example" {
 The following arguments are supported:
 
 * `claim_values` - (Required) A set of claim values for delegated permission scopes which should be included in access tokens for the resource. For each element: Value must not be empty.
-* `resource_service_principal_object_id` - (Required) The object ID of the service principal representing the resource to be accessed. Changing this value forces a new resource to be created.
-* `service_principal_object_id` - (Required) The object ID of the service principal for which this delegated permission grant should be created. Changing this value forces a new resource to be created.
+* `resource_service_principal_object_id` - (Required) The object ID of the Service Principal representing the resource to be accessed. Changing this value forces a new resource to be created.
+* `service_principal_object_id` - (Required) The object ID of the Service Principal for which this delegated permission grant should be created. Changing this value forces a new resource to be created.
 
 ---
 
-* `user_object_id` - (Optional) The object ID of the user on behalf of whom the service principal is authorized to access the resource. When omitted, the delegated permission grant will be consented for all users. Changing this value forces a new resource to be created.
+* `user_object_id` - (Optional) The object ID of the user on behalf of whom the Service Principal is authorized to access the resource. When omitted, the delegated permission grant will be consented for all users. Changing this value forces a new resource to be created.
 
 -> **Granting Admin Consent** To grant admin consent for the service principal to impersonate all users, just omit the `user_object_id` property.
 

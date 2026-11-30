@@ -54,9 +54,9 @@ The following arguments are supported:
 
 ---
 
-* `country` - (Optional) The `country` block as defined below. Exactly one of `ip` or `country` must be specified. Changing this value forces a new resource to be created.
+* `country` - (Optional) A `country` block, which configures a country-based named location. Exactly one of `ip` or `country` must be specified. Changing this value forces a new resource to be created.
    (see [nested schema](#schema-6e6573746564-696e707574-636f756e747279))
-* `ip` - (Optional) The `ip` block as defined below. Exactly one of `ip` or `country` must be specified. Changing this value forces a new resource to be created.
+* `ip` - (Optional) An `ip` block, which configures an IP-based named location. Exactly one of `ip` or `country` must be specified. Changing this value forces a new resource to be created.
    (see [nested schema](#schema-6e6573746564-696e707574-6970))
 
 ---

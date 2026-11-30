@@ -3,14 +3,14 @@ page_title: "Resource: azuread_application_registration"
 subcategory: "Applications"
 description: |-
   Manages an application registration within Azure Active Directory.
-  For a more comprehensive alternative, please see the azuread_application application.html resource. Please note that this resource should not be used together with the azuread_application resource when managing the same application.
+  For a more comprehensive alternative, see the azuread_application application.html resource. This resource should not be used together with the azuread_application resource when managing the same application.
 ---
 
 # Resource: azuread_application_registration
 
 Manages an application registration within Azure Active Directory.
 
-For a more comprehensive alternative, please see the [azuread_application](application.html) resource. Please note that this resource should not be used together with the `azuread_application` resource when managing the same application.
+For a more comprehensive alternative, see the [azuread_application](application.html) resource. This resource should not be used together with the `azuread_application` resource when managing the same application.
 
 ## API Permissions
 

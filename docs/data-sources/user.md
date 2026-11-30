@@ -40,7 +40,7 @@ The following arguments are supported:
 The following attributes are exported:
 
 * `id` - The ID of the Data Source.
-* `account_enabled` - Whether or not the account is enabled.
+* `account_enabled` - Whether the account is enabled.
 * `age_group` - The age group of the user.
 * `business_phones` - A list of telephone numbers for the user.
 * `city` - The city in which the user is located.
@@ -48,7 +48,7 @@ The following attributes are exported:
 * `consent_provided_for_minor` - Whether consent has been obtained for minors.
 * `cost_center` - The cost center associated with the user.
 * `country` - The country/region in which the user is located, e.g. `US` or `UK`.
-* `creation_type` - Indicates whether the user account was created as a regular school or work account (`null`), an external account (`Invitation`), a local account for an Azure Active Directory B2C tenant (`LocalAccount`) or self-service sign-up using email verification (`EmailVerified`).
+* `creation_type` - Whether the user account was created as a regular school or work account (`null`), an external account (`Invitation`), a local account for an Azure Active Directory B2C tenant (`LocalAccount`) or self-service sign-up using email verification (`EmailVerified`).
 * `department` - The name for the department in which the user works.
 * `display_name` - The display name of the user.
 * `division` - The name of the division in which the user works.
@@ -58,7 +58,7 @@ The following attributes are exported:
 * `fax_number` - The fax number of the user.
 * `given_name` - The given name (first name) of the user.
 * `im_addresses` - A list of instant message voice over IP (VOIP) session initiation protocol (SIP) addresses for the user.
-* `job_title` - The user’s job title.
+* `job_title` - The user's job title.
 * `manager_id` - The object ID of the user's manager.
 * `mobile_phone` - The primary cellular telephone number for the user.
 * `office_location` - The office location in the user's place of business.
@@ -73,7 +73,7 @@ The following attributes are exported:
 * `postal_code` - The postal code for the user's postal address. The postal code is specific to the user's country/region. In the United States of America, this attribute contains the ZIP code.
 * `preferred_language` - The user's preferred language, in ISO 639-1 notation.
 * `proxy_addresses` - List of email addresses for the user that direct to the same mailbox.
-* `show_in_address_list` - Whether or not the Outlook global address list should include this user.
+* `show_in_address_list` - Whether the Outlook global address list includes this user.
 * `state` - The state or province in the user's address.
 * `street_address` - The street address of the user's place of business.
 * `surname` - The user's surname (family name or last name).
