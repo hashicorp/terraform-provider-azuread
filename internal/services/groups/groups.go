@@ -81,9 +81,19 @@ func groupGetMember(ctx context.Context, client *memberBeta.MemberClient, id bet
 	if err != nil {
 		if response.WasNotFound(resp.HttpResponse) {
 			return nil, nil
-		} else {
+		}
+		if !response.WasForbidden(resp.HttpResponse) {
 			return nil, err
 		}
+
+		// Owner-only callers can receive 403 for filtered lookups of removed members.
+		fallback, fallbackErr := client.ListMembers(ctx, beta.NewGroupID(id.GroupId), memberBeta.ListMembersOperationOptions{
+			Select: &[]string{"id"},
+		})
+		if fallbackErr != nil {
+			return nil, err
+		}
+		resp = fallback
 	}
 
 	if resp.Model != nil {
