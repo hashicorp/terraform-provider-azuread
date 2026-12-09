@@ -152,8 +152,15 @@ func buildScheduleRequest(model *PrivilegedAccessGroupScheduleModel, metadata *s
 		}
 	}
 
+	// `expiration_date` is Optional + Computed, so on update the model carries the
+	// expiry read back from the API even when the configuration sets `duration` or
+	// `permanent_assignment` instead. Only honour it when it is set in the
+	// configuration, otherwise the stored expiry is re-sent and changes to
+	// `duration` or `permanent_assignment` are silently ignored.
+	expirationInConfig := model.ExpirationDate != "" && !pluginsdk.IsExplicitlyNullInConfig(metadata.ResourceData, "expiration_date")
+
 	switch {
-	case model.ExpirationDate != "":
+	case expirationInConfig:
 		var err error
 		expiryDate, err = time.Parse(time.RFC3339, model.ExpirationDate)
 		if err != nil {
