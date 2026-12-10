@@ -247,7 +247,7 @@ func groupDataSource() *pluginsdk.Resource {
 			},
 
 			"visibility": {
-				Description: "The group join policy and group content visibility. Only Microsoft 365 groups can have `Hiddenmembership` visibility.",
+				Description: "The group join policy and group content visibility.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
