@@ -28,7 +28,6 @@ class serviceDetails(name: String, displayName: String, environment: String, vcs
                 ConfigureGoEnv()
                 DownloadTerraformBinary()
                 RunAcceptanceTests(packageName)
-                PostTestResultsToGitHubPullRequest()
             }
 
             failureConditions {

@@ -29,7 +29,6 @@ class pullRequest(displayName: String, environment: String, vcsRootId : String) 
                 ConfigureGoEnv()
                 DownloadTerraformBinary()
                 RunAcceptanceTestsForPullRequest(packageName)
-                PostTestResultsToGitHubPullRequest()
             }
 
             failureConditions {
