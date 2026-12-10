@@ -20,6 +20,9 @@ fun AzureAD(environment: String, config : ClientConfiguration) : Project {
         buildConfigs.forEach { buildConfiguration ->
             buildType(buildConfiguration)
         }
+
+        var githubReporter = githubReporterBuildConfiguration(providerName, environment, config, listOf(pullRequestBuildConfig) + buildConfigs)
+        buildType(githubReporter)
     }
 }
 
@@ -36,7 +39,6 @@ fun buildConfigurationsForServices(services: Map<String, String>, providerName :
         var buildConfig = service.buildConfiguration(providerName, runNightly, testConfig.startHour, testConfig.parallelism)
 
         buildConfig.params.ConfigureAzureSpecificTestParameters(environment, config, locationsForEnv)
-        buildConfig.params.ConfigureGitHubCommentParameters(config)
 
         list.add(buildConfig)
     }
@@ -49,7 +51,6 @@ fun pullRequestBuildConfiguration(environment: String, config: ClientConfigurati
     var pullRequest = pullRequest("! Run Pull Request", environment, config.vcsRootId)
     var buildConfiguration = pullRequest.buildConfiguration(providerName)
     buildConfiguration.params.ConfigureAzureSpecificTestParameters(environment, config, locationsForEnv)
-    buildConfiguration.params.ConfigureGitHubCommentParameters(config)
     return buildConfiguration
 }
 
