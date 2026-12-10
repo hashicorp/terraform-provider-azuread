@@ -685,6 +685,7 @@ jobs:
           fi
 
   provider-tests:
+    environment: provider-tests
     permissions:
       contents: read
       id-token: write
