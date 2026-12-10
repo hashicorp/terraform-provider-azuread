@@ -46,6 +46,7 @@ jobs:
     outputs:
       docs: ${{ steps.filter.outputs.docs }}
       go: ${{ steps.filter.outputs.go }}
+      provider-tests: ${{ steps.filter.outputs.provider-tests }}
       vendor: ${{ steps.filter.outputs.vendor }}
       examples: ${{ steps.filter.outputs.examples }}
       scripts: ${{ steps.filter.outputs.scripts }}
@@ -64,6 +65,12 @@ jobs:
               - 'go.mod'
               - 'go.sum'
               - '.tools/**'
+            provider-tests:
+              - '.github/workflows/pr-checks-combined.yaml'
+              - 'internal/provider/**'
+              - 'internal/clients/builder.go'
+              - 'vendor/github.com/hashicorp/go-azure-sdk/sdk/auth/**'
+              - 'vendor/github.com/hashicorp/go-azure-sdk/sdk/environments/**'
             vendor:
               - 'vendor/**'
               - 'go.mod'
@@ -663,7 +670,7 @@ jobs:
     needs: [paths-filter, depscheck, quick-checks, docs-lint, shellcheck]
     if: |
       always() &&
-      needs.paths-filter.outputs.go == 'true' &&
+      needs.paths-filter.outputs.provider-tests == 'true' &&
       (needs.depscheck.result == 'success' || needs.depscheck.result == 'skipped') &&
       (needs.quick-checks.result == 'success' || needs.quick-checks.result == 'skipped') &&
       (needs.docs-lint.result == 'success' || needs.docs-lint.result == 'skipped') &&
