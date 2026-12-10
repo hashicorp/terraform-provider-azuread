@@ -95,7 +95,7 @@ commenting `/test [-f] [-s service] <TestPrefix>` on a PR. It dispatches via
 [katbyte/tctest](https://github.com/katbyte/tctest) with `POST_GITHUB_COMMENT=true`
 and the PR head SHA as `TRACKING_ID`, and the TeamCity build posts the results
 back as a PR comment (see `.teamcity/scripts/post_github_comment.sh`). Needs the
-`TCTEST_SERVER`, `TCTEST_TOKEN_TC` and `GH_MEMEBERSHIP_CHECK_TOKEN` secrets.
+`TCTEST_SERVER`, `TCTEST_TOKEN_TC` and `GH_MEMBERSHIP_CHECK_TOKEN` secrets.
 
 ## TeamCity labels
 
