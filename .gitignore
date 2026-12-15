@@ -49,5 +49,10 @@ terraform-provider-azuread
 .tools/npm/
 .tools/venv/
 
+# documentation generator ephemeral runner
+.pterodactyl/.runner
+.pterodactyl/go.runner.mod
+.pterodactyl/go.runner.sum
+
 # lychee link-checker cache (make linkcheck-external)
 .lycheecache
