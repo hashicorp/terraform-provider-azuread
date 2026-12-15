@@ -30,7 +30,7 @@ func ObjectSubResourceID(idString, expectedType string) (*ObjectSubResourceId, e
 	}
 
 	if _, err := uuid.ParseUUID(id.objectId); err != nil {
-		return nil, fmt.Errorf("object ID is not a valid UUID (%q): %+v", id.objectId, err)
+		return nil, fmt.Errorf("object ID isn't a valid UUID (%q): %+v", id.objectId, err)
 	}
 
 	if id.Type == "" {

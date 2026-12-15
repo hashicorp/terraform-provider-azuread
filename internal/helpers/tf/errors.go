@@ -29,7 +29,7 @@ func ErrorDiagPathF(err error, attr string, summary string, a ...any) diag.Diagn
 }
 
 func CheckDelegatedAuthDiagF(err error, format string, a ...any) diag.Diagnostics {
-	err = fmt.Errorf("%+v\n\n%s", err, "This error is known to occur when using an unsupported authentication mechanism. Please check that you are using delegated authentication, i.e. that you are authenticating as a user via Azure CLI, and try again.")
+	err = fmt.Errorf("%v\n\n%s", err, "This error is known to occur when using an unsupported authentication mechanism. Please check that you are using delegated authentication, i.e. that you are authenticating as a user via Azure CLI, and try again.")
 	return ErrorDiagF(err, format, a...)
 }
 

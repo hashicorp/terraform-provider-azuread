@@ -14,7 +14,7 @@ type AdministrativeUnitMemberId struct {
 func AdministrativeUnitMemberID(idString string) (*AdministrativeUnitMemberId, error) {
 	id, err := ObjectSubResourceID(idString, "member")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Member ID: %+v", err)
+		return nil, fmt.Errorf("unable to parse Member ID: %v", err)
 	}
 
 	return &AdministrativeUnitMemberId{

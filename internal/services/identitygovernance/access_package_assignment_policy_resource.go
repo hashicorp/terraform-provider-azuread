@@ -45,7 +45,7 @@ func accessPackageAssignmentPolicyResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, err := uuid.ParseUUID(id); err != nil {
-				return fmt.Errorf("specified ID (%q) is not valid: %+v", id, err)
+				return fmt.Errorf("specified ID (%q) is not valid: %s", id, err)
 			}
 			return nil
 		}),
@@ -486,7 +486,7 @@ func buildAssignmentPolicyResourceData(ctx context.Context, d *pluginsdk.Resourc
 			log.Printf("[DEBUG] %s was not found - removing from state!", id)
 		}
 
-		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
+		return nil, fmt.Errorf("retrieving %s: %v", id, err)
 	}
 
 	properties := beta.AccessPackageAssignmentPolicy{
@@ -501,19 +501,19 @@ func buildAssignmentPolicyResourceData(ctx context.Context, d *pluginsdk.Resourc
 
 	requestApprovalSettings, err := expandApprovalSettings(d.Get("approval_settings").([]any))
 	if err != nil {
-		return nil, fmt.Errorf("expanding `approval_settings`: %+v", err)
+		return nil, fmt.Errorf("expanding `approval_settings`: %v", err)
 	}
 	properties.RequestApprovalSettings = requestApprovalSettings
 
 	requestorSettings, err := expandRequestorSettings(d.Get("requestor_settings").([]any))
 	if err != nil {
-		return nil, fmt.Errorf("building `requestor_settings`: %+v", err)
+		return nil, fmt.Errorf("building `requestor_settings`: %v", err)
 	}
 	properties.RequestorSettings = requestorSettings
 
 	reviewSettings, err := expandAssignmentReviewSettings(d.Get("assignment_review_settings").([]any))
 	if err != nil {
-		return nil, fmt.Errorf("building `assignment_review_settings`: %+v", err)
+		return nil, fmt.Errorf("building `assignment_review_settings`: %v", err)
 	}
 	properties.AccessReviewSettings = reviewSettings
 

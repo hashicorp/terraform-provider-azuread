@@ -26,7 +26,7 @@ func GetAccessPackageResourcesRoleScope(ctx context.Context, client *entitlement
 	}
 	resp, err := client.GetEntitlementManagementAccessPackage(ctx, accessPackageId, options)
 	if err != nil {
-		return nil, fmt.Errorf("retrieving %s: %+v", accessPackageId, err)
+		return nil, fmt.Errorf("retrieving %s: %v", accessPackageId, err)
 	}
 
 	if resp.Model == nil {
@@ -60,7 +60,7 @@ func expandRequestorSettings(input []any) (*beta.RequestorSettings, error) {
 	if _, ok := in["requestor"]; ok {
 		allowedRequestors, err := expandUserSets(in["requestor"].([]any))
 		if err != nil {
-			return nil, fmt.Errorf("building `requestor`: %+v", err)
+			return nil, fmt.Errorf("building `requestor`: %v", err)
 		}
 		result.AllowedRequestors = allowedRequestors
 	}
@@ -108,7 +108,7 @@ func expandApprovalSettings(input []any) (*beta.ApprovalSettings, error) {
 			if _, ok := v["primary_approver"]; ok {
 				primaryApprovers, err := expandUserSets(v["primary_approver"].([]any))
 				if err != nil {
-					return nil, fmt.Errorf("building `primary_approver`: %+v", err)
+					return nil, fmt.Errorf("building `primary_approver`: %v", err)
 				}
 				stage.PrimaryApprovers = primaryApprovers
 			}
@@ -116,7 +116,7 @@ func expandApprovalSettings(input []any) (*beta.ApprovalSettings, error) {
 			if _, ok := v["alternative_approver"]; ok {
 				escalationApprovers, err := expandUserSets(v["alternative_approver"].([]any))
 				if err != nil {
-					return nil, fmt.Errorf("building `alternative_approver`: %+v", err)
+					return nil, fmt.Errorf("building `alternative_approver`: %v", err)
 				}
 				stage.EscalationApprovers = escalationApprovers
 			}
@@ -185,7 +185,7 @@ func expandAssignmentReviewSettings(input []any) (*beta.AssignmentReviewSettings
 	if _, ok := in["reviewer"]; ok {
 		reviewers, err := expandUserSets(in["reviewer"].([]any))
 		if err != nil {
-			return nil, fmt.Errorf("building `reviewer`: %+v", err)
+			return nil, fmt.Errorf("building `reviewer`: %v", err)
 		}
 		result.Reviewers = reviewers
 	}

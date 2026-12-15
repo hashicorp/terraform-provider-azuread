@@ -26,7 +26,7 @@ func (id UserLicenseId) ID() string {
 func UserLicenseID(idString string) (*UserLicenseId, error) {
 	id, err := ObjectSubResourceID(idString, "license")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse User License ID: %+v", err)
+		return nil, fmt.Errorf("unable to parse User License ID: %v", err)
 	}
 
 	return &UserLicenseId{

@@ -18,11 +18,11 @@ import (
 	"github.com/hashicorp/terraform-provider-azuread/internal/clients"
 )
 
-type DirectoryRoleEligibilityScheduleRequestResource struct{}
+type RoleEligibilityScheduleRequestResource struct{}
 
 func TestAccRoleEligibilityScheduleRequest_builtin(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azuread_directory_role_eligibility_schedule_request", "test")
-	r := DirectoryRoleEligibilityScheduleRequestResource{}
+	r := RoleEligibilityScheduleRequestResource{}
 
 	data.ResourceTestIgnoreDangling(t, r, []acceptance.TestStep{
 		{
@@ -34,7 +34,7 @@ func TestAccRoleEligibilityScheduleRequest_builtin(t *testing.T) {
 	})
 }
 
-func (r DirectoryRoleEligibilityScheduleRequestResource) Exists(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) (*bool, error) {
+func (r RoleEligibilityScheduleRequestResource) Exists(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) (*bool, error) {
 	client := clients.DirectoryRoles.DirectoryRoleEligibilityScheduleRequestClient
 	id := stable.NewRoleManagementDirectoryRoleEligibilityScheduleRequestID(state.ID)
 
@@ -49,7 +49,7 @@ func (r DirectoryRoleEligibilityScheduleRequestResource) Exists(ctx context.Cont
 	return pointer.To(true), nil
 }
 
-func (r DirectoryRoleEligibilityScheduleRequestResource) builtin(data acceptance.TestData) string {
+func (r RoleEligibilityScheduleRequestResource) builtin(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azuread" {}
 

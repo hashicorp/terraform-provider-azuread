@@ -78,7 +78,7 @@ func ResourceServicePrincipalPasswordInstanceStateUpgradeV0(_ context.Context, r
 	log.Println("[DEBUG] Migrating ID from v0 to v1 format")
 	newId, err := parse.OldPasswordID(rawState["id"].(string))
 	if err != nil {
-		return rawState, fmt.Errorf("generating new ID: %+v", err)
+		return rawState, fmt.Errorf("generating new ID: %s", err)
 	}
 
 	rawState["id"] = newId.String()

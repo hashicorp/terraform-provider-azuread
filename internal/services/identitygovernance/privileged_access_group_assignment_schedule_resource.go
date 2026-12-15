@@ -85,7 +85,7 @@ func (r PrivilegedAccessGroupAssignmentScheduleResource) Create() sdk.ResourceFu
 
 			resp, err := client.CreatePrivilegedAccessGroupAssignmentScheduleRequest(ctx, properties, privilegedaccessgroupassignmentschedulerequest.DefaultCreatePrivilegedAccessGroupAssignmentScheduleRequestOperationOptions())
 			if err != nil {
-				return fmt.Errorf("creating assignment schedule request: %+v", err)
+				return fmt.Errorf("creating assignment schedule request: %v", err)
 			}
 
 			request := resp.Model
@@ -165,7 +165,7 @@ func (r PrivilegedAccessGroupAssignmentScheduleResource) Read() sdk.ResourceFunc
 			}
 			requestsResp, err := requestsClient.ListPrivilegedAccessGroupAssignmentScheduleRequests(ctx, options)
 			if err != nil {
-				return fmt.Errorf("listing requests: %+v", err)
+				return fmt.Errorf("listing requests: %v", err)
 			}
 
 			var request *stable.PrivilegedAccessGroupAssignmentScheduleRequest
@@ -264,7 +264,7 @@ func (r PrivilegedAccessGroupAssignmentScheduleResource) Update() sdk.ResourceFu
 
 			resp, err := client.CreatePrivilegedAccessGroupAssignmentScheduleRequest(ctx, properties, privilegedaccessgroupassignmentschedulerequest.DefaultCreatePrivilegedAccessGroupAssignmentScheduleRequestOperationOptions())
 			if err != nil {
-				return fmt.Errorf("creating updated assignment schedule request: %+v", err)
+				return fmt.Errorf("creating updated assignment schedule request: %v", err)
 			}
 
 			request := resp.Model
@@ -349,7 +349,7 @@ func cancelAssignmentRequest(ctx context.Context, metadata sdk.ResourceMetaData,
 			return metadata.MarkAsGone(id)
 		}
 
-		return fmt.Errorf("canceling %s: %+v", id, err)
+		return fmt.Errorf("canceling %s: %v", id, err)
 	}
 
 	return nil
@@ -368,7 +368,7 @@ func revokeAssignmentRequest(ctx context.Context, metadata sdk.ResourceMetaData,
 			return metadata.MarkAsGone(&id)
 		}
 
-		return fmt.Errorf("creating schedule removal request: %+v", err)
+		return fmt.Errorf("creating schedule removal request: %v", err)
 	}
 
 	return nil

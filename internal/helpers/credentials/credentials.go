@@ -85,7 +85,7 @@ func KeyCredentialForResource(d *pluginsdk.ResourceData) (*stable.KeyCredential,
 	case "base64":
 		der, err := base64.StdEncoding.DecodeString(strings.TrimSpace(value))
 		if err != nil {
-			return nil, errors.New("decoding base64 certificate data")
+			return nil, errors.New("failed to decode base64 certificate data")
 		}
 		block := pem.Block{
 			Type:  "CERTIFICATE",
@@ -93,7 +93,7 @@ func KeyCredentialForResource(d *pluginsdk.ResourceData) (*stable.KeyCredential,
 		}
 		pemVal := pem.EncodeToMemory(&block)
 		if pemVal == nil {
-			return nil, errors.New("PEM-encoding certificate")
+			return nil, errors.New("failed to PEM-encode certificate")
 		}
 		encodedValue = base64.StdEncoding.EncodeToString(pemVal)
 	case "hex":
@@ -101,7 +101,7 @@ func KeyCredentialForResource(d *pluginsdk.ResourceData) (*stable.KeyCredential,
 		der := make([]byte, hex.DecodedLen(len(bytesVal)))
 		_, err := hex.Decode(der, bytesVal)
 		if err != nil {
-			return nil, fmt.Errorf("decoding hexadecimal certificate data: %+v", err)
+			return nil, fmt.Errorf("failed to decode hexadecimal certificate data: %+v", err)
 		}
 		block := pem.Block{
 			Type:  "CERTIFICATE",
@@ -109,7 +109,7 @@ func KeyCredentialForResource(d *pluginsdk.ResourceData) (*stable.KeyCredential,
 		}
 		pemVal := pem.EncodeToMemory(&block)
 		if pemVal == nil {
-			return nil, errors.New("PEM-encoding certificate")
+			return nil, errors.New("failed to PEM-encode certificate")
 		}
 		encodedValue = base64.StdEncoding.EncodeToString(pemVal)
 	case "pem":

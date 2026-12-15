@@ -14,7 +14,7 @@ type claimsMappingPolicyAssignmentId struct {
 func ClaimsMappingPolicyAssignmentID(idString string) (*claimsMappingPolicyAssignmentId, error) {
 	id, err := ObjectSubResourceID(idString, "claimsMappingPolicy")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Claims Mapping Policy Assignment ID: %+v", err)
+		return nil, fmt.Errorf("unable to parse Claims Mapping Policy Assignment ID: %v", err)
 	}
 
 	return &claimsMappingPolicyAssignmentId{

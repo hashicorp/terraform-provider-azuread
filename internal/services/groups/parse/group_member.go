@@ -22,7 +22,7 @@ func NewGroupMemberID(groupId, memberId string) GroupMemberId {
 func GroupMemberID(idString string) (*GroupMemberId, error) {
 	id, err := ObjectSubResourceID(idString, "member")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Member ID: %+v", err)
+		return nil, fmt.Errorf("unable to parse Member ID: %v", err)
 	}
 
 	return &GroupMemberId{

@@ -14,7 +14,7 @@ type DirectoryRoleMemberId struct {
 func DirectoryRoleMemberID(idString string) (*DirectoryRoleMemberId, error) {
 	id, err := ObjectSubResourceID(idString, "member")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Member ID: %+v", err)
+		return nil, fmt.Errorf("unable to parse Member ID: %v", err)
 	}
 
 	return &DirectoryRoleMemberId{

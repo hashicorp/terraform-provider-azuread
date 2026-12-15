@@ -71,60 +71,60 @@ func (client *Client) build(ctx context.Context, o *common.ClientOptions) error 
 	var err error
 
 	if client.AdministrativeUnits, err = administrativeunits.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for AdministrativeUnits: %+v", err)
+		return fmt.Errorf("building clients for AdministrativeUnits: %v", err)
 	}
 	if client.Applications, err = applications.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for Applications: %+v", err)
+		return fmt.Errorf("building clients for Applications: %v", err)
 	}
 	if client.AppRoleAssignments, err = approleassignments.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for AppRoleAssignments: %+v", err)
+		return fmt.Errorf("building clients for AppRoleAssignments: %v", err)
 	}
 	if client.ConditionalAccess, err = conditionalaccess.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for ConditionalAccess: %+v", err)
+		return fmt.Errorf("building clients for ConditionalAccess: %v", err)
 	}
 	if client.DirectoryObjects, err = directoryobjects.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for DirectoryObjects: %+v", err)
+		return fmt.Errorf("building clients for DirectoryObjects: %v", err)
 	}
 	if client.DirectoryRoles, err = directoryroles.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for DirectoryRoles: %+v", err)
+		return fmt.Errorf("building clients for DirectoryRoles: %v", err)
 	}
 	if client.Domains, err = domains.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for Domains: %+v", err)
+		return fmt.Errorf("building clients for Domains: %v", err)
 	}
 	if client.Groups, err = groups.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for Groups: %+v", err)
+		return fmt.Errorf("building clients for Groups: %v", err)
 	}
 	if client.IdentityGovernance, err = identitygovernance.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for IdentityGovernance: %+v", err)
+		return fmt.Errorf("building clients for IdentityGovernance: %v", err)
 	}
 	if client.Invitations, err = invitations.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for Invitations: %+v", err)
+		return fmt.Errorf("building clients for Invitations: %v", err)
 	}
 	if client.Policies, err = policies.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for Policies: %+v", err)
+		return fmt.Errorf("building clients for Policies: %v", err)
 	}
 	if client.ServicePrincipals, err = serviceprincipals.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for ServicePrincipals: %+v", err)
+		return fmt.Errorf("building clients for ServicePrincipals: %v", err)
 	}
 	if client.Synchronization, err = synchronization.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for Synchronization: %+v", err)
+		return fmt.Errorf("building clients for Synchronization: %v", err)
 	}
 	if client.UserFlows, err = userflows.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for UserFlows: %+v", err)
+		return fmt.Errorf("building clients for UserFlows: %v", err)
 	}
 	if client.Users, err = users.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for Users: %+v", err)
+		return fmt.Errorf("building clients for Users: %v", err)
 	}
 
 	// Acquire an access token upfront, so we can decode the JWT and populate the claims
 	token, err := o.Authorizer.Token(ctx, &http.Request{})
 	if err != nil {
-		return fmt.Errorf("unable to obtain access token: %+v", err)
+		return fmt.Errorf("unable to obtain access token: %v", err)
 	}
 
 	client.Claims, err = claims.ParseClaims(token)
 	if err != nil {
-		return fmt.Errorf("unable to parse claims in access token: %+v", err)
+		return fmt.Errorf("unable to parse claims in access token: %v", err)
 	}
 
 	// Log the claims for debugging

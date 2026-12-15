@@ -34,7 +34,7 @@ func AccessPackageResourceCatalogAssociationID(idString string) (*AccessPackageR
 
 	for i, p := range parts {
 		if _, err := uuid.ParseUUID(p); err != nil {
-			return nil, fmt.Errorf("specified ID segment #%d (%q) is not a valid UUID: %+v", i, p, err)
+			return nil, fmt.Errorf("specified ID segment #%d (%q) is not a valid UUID: %s", i, p, err)
 		}
 	}
 

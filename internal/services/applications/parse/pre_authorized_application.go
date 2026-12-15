@@ -24,7 +24,7 @@ func (id ApplicationPreAuthorizedId) String() string {
 func ApplicationPreAuthorizedID(idString string) (*ApplicationPreAuthorizedId, error) {
 	id, err := ObjectSubResourceID(idString, "preAuthorizedApplication")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Pre-Authorized Application ID: %+v", err)
+		return nil, fmt.Errorf("unable to parse Pre-Authorized Application ID: %v", err)
 	}
 
 	return &ApplicationPreAuthorizedId{

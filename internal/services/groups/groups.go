@@ -32,7 +32,7 @@ func groupFindByName(ctx context.Context, client *groupBeta.GroupClient, display
 
 	resp, err := client.ListGroups(ctx, options)
 	if err != nil {
-		return nil, fmt.Errorf("unable to list Groups with filter %q: %+v", *options.Filter, err)
+		return nil, fmt.Errorf("unable to list Groups with filter %q: %v", *options.Filter, err)
 	}
 
 	result := make([]beta.Group, 0)
