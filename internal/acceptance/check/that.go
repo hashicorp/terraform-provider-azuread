@@ -18,22 +18,6 @@ import (
 	"github.com/hashicorp/terraform-provider-azuread/internal/helpers/tf/pluginsdk"
 )
 
-type withTenantType struct {
-	tenantId string
-}
-
-func (w withTenantType) That(resourceName string) thatType {
-	that := That(resourceName)
-	that.tenantId = w.tenantId
-	return that
-}
-
-func WithTenant(tenantId string) withTenantType {
-	return withTenantType{
-		tenantId: tenantId,
-	}
-}
-
 type thatType struct {
 	// resourceName being the full resource name e.g. azurerm_foo.bar
 	resourceName string
@@ -90,20 +74,9 @@ type thatWithKeyType struct {
 	tenantId string
 }
 
-// DoesNotExist returns a TestCheckFunc which validates that the specific key
-// does not exist on the resource
-func (t thatWithKeyType) DoesNotExist() pluginsdk.TestCheckFunc {
-	return resource.TestCheckNoResourceAttr(t.resourceName, t.key)
-}
-
 // Exists returns a TestCheckFunc which validates that the specific key exists on the resource
 func (t thatWithKeyType) Exists() pluginsdk.TestCheckFunc {
 	return resource.TestCheckResourceAttrSet(t.resourceName, t.key)
-}
-
-// IsEmpty returns a TestCheckFunc which validates that the specific key is empty on the resource
-func (t thatWithKeyType) IsEmpty() pluginsdk.TestCheckFunc {
-	return resource.TestCheckResourceAttr(t.resourceName, t.key, "")
 }
 
 // IsUuid returns a TestCheckFunc which validates that the specific key value is a valid UUID
@@ -115,12 +88,6 @@ func (t thatWithKeyType) IsUuid() pluginsdk.TestCheckFunc {
 // specified value on the resource
 func (t thatWithKeyType) HasValue(value string) pluginsdk.TestCheckFunc {
 	return resource.TestCheckResourceAttr(t.resourceName, t.key, value)
-}
-
-// MatchesOtherKey returns a TestCheckFunc which validates that the key on this resource
-// matches another other key on another resource
-func (t thatWithKeyType) MatchesOtherKey(other thatWithKeyType) pluginsdk.TestCheckFunc {
-	return resource.TestCheckResourceAttrPair(t.resourceName, t.key, other.resourceName, other.key)
 }
 
 // MatchesRegex returns a TestCheckFunc which validates that the key on this resource matches
@@ -141,7 +108,7 @@ func (t thatWithKeyType) ValidatesWith(validationFunc KeyValidationFunc) plugins
 			return fmt.Errorf("no primary instance: %s in %s", t.resourceName, ms.Path)
 		}
 
-		var values []interface{}
+		var values []any
 		for attr, val := range is.Attributes {
 			if attrParts := strings.Split(attr, "."); len(attrParts) == 2 && attrParts[0] == t.key && attrParts[1] != "#" && attrParts[1] != "%" {
 				values = append(values, val)
@@ -157,4 +124,4 @@ func (t thatWithKeyType) ValidatesWith(validationFunc KeyValidationFunc) plugins
 	}
 }
 
-type KeyValidationFunc func(context.Context, *clients.Client, []interface{}) error
+type KeyValidationFunc func(context.Context, *clients.Client, []any) error

@@ -8,6 +8,12 @@
 version: "2"
 run:
   modules-download-mode: vendor
+
+issues:
+  uniq-by-line: false # show every report on a line: all azproviderlint rules count as one linter, so one rule's report would hide another's
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
 linters:
   default: none
   enable:
@@ -17,6 +23,7 @@ linters:
     - bidichk                   # checks for dangerous unicode character sequences
     - copyloopvar               # detects redundant x := x copies of loop variables (unnecessary since Go 1.22)
     - decorder                  # check declaration order and count of types, constants, variables and functions
+    - depguard                  # stops packages being imported where they should not be - see settings below
     - dupword                   # check for duplicated words in comments
     - durationcheck             # check for common mistakes when working with time.Duration
     - errcheck                  # checking for unchecked errors
@@ -32,9 +39,10 @@ linters:
     - modernize                 # suggests modern Go idioms (range-over-int, slices/maps/strings helpers), autofixable - see settings below
     - nilerr                    # finds code that returns nil after it checks that the error is not nil
     - nilnesserr                # finds code that checks one error but mistakenly returns a different nil error
-    - nolintlint                # checks nolint comments are well formed, name a linter and still suppress something - see settings below
     - noctx                     # finds http requests and exec commands made without a context.Context
+    - nolintlint                # checks nolint comments are well formed, name a linter and still suppress something - see settings below
     - nosprintfhostport         # checks for misuse of Sprintf to construct host:port in a URL
+    - perfsprint                # swaps fmt calls for the plain errors/strconv/string call that does the same job, autofixable - see settings below
     - predeclared               # find code that shadows one of Go's predeclared identifiers
     - reassign                  # checks that package variables are not reassigned
     - staticcheck               # checks rules from staticcheck (not the same thing as the staticcheck binary)
@@ -45,7 +53,44 @@ linters:
     - unused                    # checks Go code for unused constants, variables, functions and types
     - wastedassign              # finds wasted assignment statements
     - whitespace                # checks for unnecessary newlines at the start and end of functions, if, for, etc.
+
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    paths:
+      - internal/services/.*/.*_gen.go$
+    rules:
+      # the sdk's own tests build a throwaway resource the old way, with no descriptions, to check the encoder/decoder against it
+      - linters: [staticcheck]
+        path: internal/sdk/.*_test\.go$
+        text: '/(pluginsdk|schema)\.Resource\)\.(Create|Read|Update|Delete) is deprecated: Use'
+      - linters: [tfproviderlint]
+        path: internal/sdk/.*_test\.go$
+        text: '^(XR005|XS001):'
+      # the sdk's own tests use int model fields on purpose, to check the encoder/decoder still handles them
+      - linters: [azproviderlint]
+        path: internal/sdk/.*_test\.go$
+        text: '^AZS001:'
+      # the V* checks want custom SchemaValidateFuncs replaced with the helper/validation ones;
+      # this package *is* azuread's validation helpers (wrapping/extending those), so exempt it
+      - path: internal/helpers/tf/validation/
+        linters:
+          - tfproviderlint
+        text: '^V[0-9]+:'
+
   settings:
+    depguard:
+      rules:
+        services: # pluginsdk has the same types under one name, so services have one place to import them from
+          files:
+            - '**/internal/services/**'
+          deny:
+            - pkg: github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema
+              desc: use internal/helpers/tf/pluginsdk, adding the type there if it is missing
     errcheck:
       exclude-functions: # d.Set/SetNew/ForceNew only error on schema-key typos (caught by tests)
         - (*github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema.ResourceDiff).ForceNew
@@ -58,10 +103,11 @@ linters:
         - nilness # reports impossible/redundant nil comparisons and nil pointer dereferences
     modernize:
       disable:
-        - any # interface{} -> any: ~740 findings, to be flipped on in a dedicated mechanical pr
         - newexpr # flags pointer.To(x) -> new(x), azuread standardises on pointer.To
     nolintlint:
       require-specific: true # a nolint that names no linter switches off every linter for the code below it
+    perfsprint:
+      err-error: true # fmt.Sprintf("%s", err) -> err.Error(), off by default as the two differ when err is nil
     predeclared:
       ignore: # widely used as ordinary variable/parameter names across the provider (old/new in diffs, min/max in validation)
         - new
@@ -73,17 +119,25 @@ linters:
         - json
         - tfschema
         - computed
+
     custom:
       azproviderlint:
         type: module
         settings:
           disable: # rules with findings left to fix, each to be switched on once they are
+            - AZM001 # state migration schemas keep fields old state does not need - 130 findings, to fix in its own pr
             - AZP002 # resources with no data source - 48 findings, to decide if they should have one
             - AZP003 # data sources missing their resource's properties - 6 findings
             - AZR007 # StateChangeConf rather than a custom poller - 13 findings, to migrate over time
+            - AZR012 # the overwrite-on-create provider feature this asks about is azurerm's, azuread has none
+            - AZR024 # creates that never check the resource already exists - 37 findings, each changes behaviour so needs its own test run
             - AZS003 # blocks that can be empty - 16 findings
             - AZS007 # Optional+Computed fields with no '// Note: O+C because ...' comment - 123 findings
+            - AZS024 # strings with no validation - 75 findings, to fix with the next major version as azurerm does
+            - AZS025 # numbers with no validation - 4 findings, to fix with the next major version as azurerm does
+            - AZS035 # provider properties named for a secret that are not sensitive - 4 findings, to fix with the next major version as azurerm does
             - AZT002 # tests reading credentials with os.Getenv - 3 findings
+            - AZT012 # test steps with no exists check or import step - 49 findings, each needs an acceptance test run
           AZG002:
             use: pointer.To # rather than the go1.26 new(<expr>) builtin
           AZG006:
@@ -92,6 +146,8 @@ linters:
             only-when-literals: true
           AZG010:
             allow-pattern: ['Beta$'] # groupBeta, ownerBeta: aliases that mark an import as the beta Graph API, kept so its use shows at every call
+          AZP008:
+            quoted-error: none # disabled as the check cannot tell a value (%q) from a name (backticks) - todo improve linter and turn back on
           AZS005:
             state-migrations: false # a state migration's schema is a copy of what old state looked like, so it is left as written
           AZS004:
@@ -122,31 +178,7 @@ linters:
             - check: AT001 # TestCases should define CheckDestroy, check only ignores the data_source_ prefix by default and azuread suffixes their tests
               flag: ignored-filename-suffixes
               value: _data_source_test.go
-  exclusions:
-    generated: lax
-    presets:
-      - comments
-      - common-false-positives
-      - legacy
-      - std-error-handling
-    paths:
-      - vendor$
-      - internal/services/.*/.*_gen.go$
-      - /sdk/
-      - third_party$
-      - builtin$
-      - examples$
-    rules:
-      # the V* checks want custom SchemaValidateFuncs replaced with the helper/validation ones;
-      # this package *is* azuread's validation helpers (wrapping/extending those), so exempt it
-      - path: internal/helpers/tf/validation/
-        linters:
-          - tfproviderlint
-        text: '^V[0-9]+:'
-issues:
-  uniq-by-line: false # show every report on a line: all azproviderlint rules count as one linter, so one rule's report would hide another's
-  max-issues-per-linter: 0
-  max-same-issues: 0
+
 formatters:
   enable:
     - gci
@@ -163,9 +195,4 @@ formatters:
   exclusions:
     generated: lax
     paths:
-      - vendor$
       - internal/services/.*/.*_gen.go$
-      - /sdk/
-      - third_party$
-      - builtin$
-      - examples$

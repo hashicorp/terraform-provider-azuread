@@ -18,6 +18,8 @@ on:
       - '.github/lychee.toml'
       - '.github/workflows/pr-check-links-local.yaml'
       - 'GNUmakefile'
+      - '.tools/checksums.txt'
+      - 'scripts/tool-download.sh'
 
 concurrency:
   group: 'pr-check-links-local-${{ github.head_ref || github.ref }}'
@@ -25,11 +27,12 @@ concurrency:
 
 jobs:
   linkcheck:
+    name: linkcheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # make downloads the lychee version pinned in GNUmakefile into .tools/bin
+      # make downloads the lychee version pinned in GNUmakefile into .tools
       - name: Check internal links and anchors
         run: make linkcheck-local

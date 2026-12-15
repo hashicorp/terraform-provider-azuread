@@ -394,7 +394,7 @@ func userResource() *pluginsdk.Resource {
 	}
 }
 
-func userResourceCustomizeDiff(_ context.Context, diff *pluginsdk.ResourceDiff, _ interface{}) error {
+func userResourceCustomizeDiff(_ context.Context, diff *pluginsdk.ResourceDiff, _ any) error {
 	ageGroup := diff.Get("age_group").(string)
 	consentRequired := diff.Get("consent_provided_for_minor").(string)
 
@@ -405,7 +405,7 @@ func userResourceCustomizeDiff(_ context.Context, diff *pluginsdk.ResourceDiff, 
 	return nil
 }
 
-func userResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func userResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Users.UserClient
 	clientBeta := meta.(*clients.Client).Users.UserClientBeta
 	managerClient := meta.(*clients.Client).Users.ManagerClient
@@ -475,7 +475,7 @@ func userResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta int
 	}
 
 	if v, ok := d.GetOk("business_phones"); ok {
-		properties.BusinessPhones = tf.ExpandStringSlicePtr(v.([]interface{}))
+		properties.BusinessPhones = tf.ExpandStringSlicePtr(v.([]any))
 	}
 
 	if v, ok := d.GetOk("onpremises_immutable_id"); ok {
@@ -550,7 +550,7 @@ func userResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta int
 	return userResourceRead(ctx, d, meta)
 }
 
-func userResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func userResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Users.UserClient
 	clientBeta := meta.(*clients.Client).Users.UserClientBeta
 	managerClient := meta.(*clients.Client).Users.ManagerClient
@@ -608,7 +608,7 @@ func userResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta int
 	}
 
 	if d.HasChange("business_phones") {
-		properties.BusinessPhones = tf.ExpandStringSlicePtr(d.Get("business_phones").([]interface{}))
+		properties.BusinessPhones = tf.ExpandStringSlicePtr(d.Get("business_phones").([]any))
 	}
 
 	if d.HasChange("mail") {
@@ -670,7 +670,7 @@ func userResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta int
 	return userResourceRead(ctx, d, meta)
 }
 
-func userResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func userResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Users.UserClient
 	clientBeta := meta.(*clients.Client).Users.UserClientBeta
 	managerClient := meta.(*clients.Client).Users.ManagerClient
@@ -829,7 +829,7 @@ func userResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta inter
 	return nil
 }
 
-func userResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func userResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Users.UserClient
 
 	id, err := stable.ParseUserID(d.Id())

@@ -40,14 +40,14 @@ func GetOwner(ctx context.Context, client *owner.OwnerClient, id stable.Applicat
 	return nil, nil
 }
 
-func ExpandFeatures(in []interface{}) []string {
+func ExpandFeatures(in []any) []string {
 	out := make([]string, 0)
 
 	if len(in) == 0 || in[0] == nil {
 		return out
 	}
 
-	features := in[0].(map[string]interface{})
+	features := in[0].(map[string]any)
 
 	if v, ok := features["custom_single_sign_on"]; ok && v.(bool) {
 		out = append(out, "WindowsAzureActiveDirectoryCustomSingleSignOnApplication")
@@ -88,15 +88,15 @@ func FlattenAppRoleIDs(in *[]stable.AppRole) map[string]string {
 	return result
 }
 
-func FlattenAppRoles(in *[]stable.AppRole) (result []map[string]interface{}) {
+func FlattenAppRoles(in *[]stable.AppRole) (result []map[string]any) {
 	if in == nil {
-		return []map[string]interface{}{}
+		return []map[string]any{}
 	}
 
 	for _, role := range *in {
 		roleId := pointer.From(role.Id)
 
-		allowedMemberTypes := make([]interface{}, 0)
+		allowedMemberTypes := make([]any, 0)
 		if v := role.AllowedMemberTypes; v != nil {
 			for _, m := range *v {
 				allowedMemberTypes = append(allowedMemberTypes, m)
@@ -108,7 +108,7 @@ func FlattenAppRoles(in *[]stable.AppRole) (result []map[string]interface{}) {
 			enabled = true
 		}
 
-		result = append(result, map[string]interface{}{
+		result = append(result, map[string]any{
 			"id":                   roleId,
 			"allowed_member_types": allowedMemberTypes,
 			"description":          role.Description.GetOrZero(),
@@ -121,7 +121,7 @@ func FlattenAppRoles(in *[]stable.AppRole) (result []map[string]interface{}) {
 	return //nolint:nakedret
 }
 
-func FlattenFeatures(tags *[]string, deprecated bool) []interface{} {
+func FlattenFeatures(tags *[]string, deprecated bool) []any {
 	// TODO: remove this in v3.0
 	if deprecated {
 		result := map[string]bool{
@@ -132,7 +132,7 @@ func FlattenFeatures(tags *[]string, deprecated bool) []interface{} {
 		}
 
 		if tags == nil || len(*tags) == 0 {
-			return []interface{}{result}
+			return []any{result}
 		}
 
 		for _, tag := range *tags {
@@ -150,7 +150,7 @@ func FlattenFeatures(tags *[]string, deprecated bool) []interface{} {
 			}
 		}
 
-		return []interface{}{result}
+		return []any{result}
 	}
 
 	result := map[string]bool{
@@ -161,7 +161,7 @@ func FlattenFeatures(tags *[]string, deprecated bool) []interface{} {
 	}
 
 	if tags == nil || len(*tags) == 0 {
-		return []interface{}{result}
+		return []any{result}
 	}
 
 	for _, tag := range *tags {
@@ -177,7 +177,7 @@ func FlattenFeatures(tags *[]string, deprecated bool) []interface{} {
 		}
 	}
 
-	return []interface{}{result}
+	return []any{result}
 }
 
 func FlattenOAuth2PermissionScopeIDs(in *[]stable.PermissionScope) map[string]string {
@@ -192,13 +192,13 @@ func FlattenOAuth2PermissionScopeIDs(in *[]stable.PermissionScope) map[string]st
 	return result
 }
 
-func FlattenOAuth2PermissionScopes(in *[]stable.PermissionScope) (result []map[string]interface{}) {
+func FlattenOAuth2PermissionScopes(in *[]stable.PermissionScope) (result []map[string]any) {
 	if in == nil {
-		return []map[string]interface{}{}
+		return []map[string]any{}
 	}
 
 	for _, p := range *in {
-		result = append(result, map[string]interface{}{
+		result = append(result, map[string]any{
 			"admin_consent_description":  p.AdminConsentDescription.GetOrZero(),
 			"admin_consent_display_name": p.AdminConsentDisplayName.GetOrZero(),
 			"id":                         pointer.From(p.Id),

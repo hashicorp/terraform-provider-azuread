@@ -4,6 +4,7 @@
 package identitygovernance
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -161,11 +162,11 @@ func buildScheduleRequest(model *PrivilegedAccessGroupScheduleModel, metadata *s
 		}
 
 		if model.StartDate != "" && expiryDate.Before(startDate.Add(5*time.Minute)) {
-			return nil, fmt.Errorf("`expiration_date` must be at least 5 minutes after `start_date`")
+			return nil, errors.New("`expiration_date` must be at least 5 minutes after `start_date`")
 		}
 
 		if metadata.ResourceData.HasChange("expiry_date") && expiryDate.Before(time.Now().Add(5*time.Minute)) {
-			return nil, fmt.Errorf("`expiration_date` must be at least 5 minutes in the future")
+			return nil, errors.New("`expiration_date` must be at least 5 minutes in the future")
 		}
 
 		schedule.Expiration.EndDateTime = nullable.Value(model.ExpirationDate)
@@ -179,7 +180,7 @@ func buildScheduleRequest(model *PrivilegedAccessGroupScheduleModel, metadata *s
 		schedule.Expiration.Type = pointer.To(stable.ExpirationPatternType_NoExpiration)
 
 	default:
-		return nil, fmt.Errorf("either `expiration_date` or `duration` must be set, or `permanent_assignment` must be true")
+		return nil, errors.New("either `expiration_date` or `duration` must be set, or `permanent_assignment` must be true")
 	}
 
 	return &schedule, nil

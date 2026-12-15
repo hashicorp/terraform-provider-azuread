@@ -100,7 +100,7 @@ func namedLocationDataSource() *pluginsdk.Resource {
 	}
 }
 
-func namedLocationDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func namedLocationDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ConditionalAccess.NamedLocationClient
 
 	displayName := d.Get("display_name").(string)

@@ -325,7 +325,7 @@ func userDataSource() *pluginsdk.Resource {
 	}
 }
 
-func userDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func userDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Users.UserClient
 	managerClient := meta.(*clients.Client).Users.ManagerClient
 

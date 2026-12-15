@@ -10,7 +10,7 @@ import (
 	"golang.org/x/text/language"
 )
 
-func ISO639Language(i interface{}, k string) (warnings []string, errors []error) {
+func ISO639Language(i any, k string) (warnings []string, errors []error) {
 	v, ok := i.(string)
 	if !ok {
 		return nil, []error{fmt.Errorf("expected a string value for %q", k)}

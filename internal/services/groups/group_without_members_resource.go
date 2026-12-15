@@ -311,7 +311,7 @@ func groupWithoutMembersResource() *pluginsdk.Resource {
 	}
 }
 
-func groupWithoutMembersResourceCustomizeDiff(ctx context.Context, diff *pluginsdk.ResourceDiff, meta interface{}) error {
+func groupWithoutMembersResourceCustomizeDiff(ctx context.Context, diff *pluginsdk.ResourceDiff, meta any) error {
 	client := meta.(*clients.Client).Groups.GroupClientBeta
 	ctx, cancel := context.WithTimeout(ctx, time.Minute*5)
 	defer cancel()
@@ -327,7 +327,7 @@ func groupWithoutMembersResourceCustomizeDiff(ctx context.Context, diff *plugins
 		if result != nil && len(*result) > 0 {
 			for _, existingGroup := range *result {
 				if existingGroup.Id == nil {
-					return fmt.Errorf("API error: group returned with nil object ID during duplicate name check")
+					return errors.New("API error: group returned with nil object ID during duplicate name check")
 				}
 				if diff.Id() == "" || diff.Id() == *existingGroup.Id {
 					return tf.ImportAsDuplicateError("azuread_group", *existingGroup.Id, newDisplayName.(string))
@@ -352,46 +352,46 @@ func groupWithoutMembersResourceCustomizeDiff(ctx context.Context, diff *plugins
 	}
 
 	if !mailEnabled && slices.Contains(groupTypes, GroupTypeUnified) {
-		return fmt.Errorf("`mail_enabled` must be true for unified groups")
+		return errors.New("`mail_enabled` must be true for unified groups")
 	}
 
 	if mailNickname := diff.Get("mail_nickname").(string); mailEnabled && mailNickname == "" {
-		return fmt.Errorf("`mail_nickname` is required for mail-enabled groups")
+		return errors.New("`mail_nickname` is required for mail-enabled groups")
 	}
 
 	if diff.Get("assignable_to_role").(bool) && !securityEnabled {
-		return fmt.Errorf("`assignable_to_role` can only be `true` for security-enabled groups")
+		return errors.New("`assignable_to_role` can only be `true` for security-enabled groups")
 	}
 
 	visibilityOld, visibilityNew := diff.GetChange("visibility")
 
 	if !slices.Contains(groupTypes, GroupTypeUnified) {
 		if autoSubscribeNewMembers, ok := diff.GetOk("auto_subscribe_new_members"); ok && autoSubscribeNewMembers.(bool) {
-			return fmt.Errorf("`auto_subscribe_new_members` is only supported for unified groups")
+			return errors.New("`auto_subscribe_new_members` is only supported for unified groups")
 		}
 
 		if behaviors, ok := diff.GetOk("behaviors"); ok && len(behaviors.(*pluginsdk.Set).List()) > 0 {
-			return fmt.Errorf("`behaviors` is only supported for unified groups")
+			return errors.New("`behaviors` is only supported for unified groups")
 		}
 
 		if allowExternalSenders, ok := diff.GetOk("external_senders_allowed"); ok && allowExternalSenders.(bool) {
-			return fmt.Errorf("`external_senders_allowed` is only supported for unified groups")
+			return errors.New("`external_senders_allowed` is only supported for unified groups")
 		}
 
 		if hideFromAddressLists, ok := diff.GetOk("hide_from_address_lists"); ok && hideFromAddressLists.(bool) {
-			return fmt.Errorf("`hide_from_address_lists` is only supported for unified groups")
+			return errors.New("`hide_from_address_lists` is only supported for unified groups")
 		}
 
 		if hideFromOutlookClients, ok := diff.GetOk("hide_from_outlook_clients"); ok && hideFromOutlookClients.(bool) {
-			return fmt.Errorf("`hide_from_outlook_clients` is only supported for unified groups")
+			return errors.New("`hide_from_outlook_clients` is only supported for unified groups")
 		}
 
 		if provisioning, ok := diff.GetOk("provisioning_options"); ok && len(provisioning.(*pluginsdk.Set).List()) > 0 {
-			return fmt.Errorf("`provisioning_options` is only supported for unified groups")
+			return errors.New("`provisioning_options` is only supported for unified groups")
 		}
 
 		if theme := diff.Get("theme"); theme.(string) != "" {
-			return fmt.Errorf("`theme` is only supported for unified groups")
+			return errors.New("`theme` is only supported for unified groups")
 		}
 
 		if visibilityNew.(string) == GroupVisibilityHiddenMembership {
@@ -407,7 +407,7 @@ func groupWithoutMembersResourceCustomizeDiff(ctx context.Context, diff *plugins
 	return nil
 }
 
-func groupWithoutMembersResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func groupWithoutMembersResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Groups.GroupClientBeta
 	ownerClient := meta.(*clients.Client).Groups.GroupOwnerClientBeta
 	directoryObjectClient := meta.(*clients.Client).Groups.DirectoryObjectClient
@@ -484,7 +484,7 @@ func groupWithoutMembersResourceCreate(ctx context.Context, d *pluginsdk.Resourc
 		WritebackConfiguration:      writebackConfiguration,
 	}
 
-	if v, ok := d.GetOk("dynamic_membership"); ok && len(v.([]interface{})) > 0 {
+	if v, ok := d.GetOk("dynamic_membership"); ok && len(v.([]any)) > 0 {
 		if d.Get("dynamic_membership.0.enabled").(bool) {
 			properties.MembershipRuleProcessingState = nullable.Value("On")
 		} else {
@@ -700,7 +700,7 @@ func groupWithoutMembersResourceCreate(ctx context.Context, d *pluginsdk.Resourc
 	if err != nil {
 		return tf.ErrorDiagF(err, "Failed to generate a UUID")
 	}
-	tempDisplayName := fmt.Sprintf("TERRAFORM_UPDATE_%s", uid)
+	tempDisplayName := "TERRAFORM_UPDATE_" + uid
 	for _, displayNameToSet := range []string{tempDisplayName, displayName} {
 		updateOptions := groupBeta.UpdateGroupOperationOptions{
 			RetryFunc: func(resp *http.Response, o *odata.OData) (bool, error) {
@@ -878,7 +878,7 @@ func groupWithoutMembersResourceCreate(ctx context.Context, d *pluginsdk.Resourc
 	return groupWithoutMembersResourceReadFunc(enableRetries)(ctx, d, meta)
 }
 
-func groupWithoutMembersResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func groupWithoutMembersResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Groups.GroupClientBeta
 	ownerClient := meta.(*clients.Client).Groups.GroupOwnerClientBeta
 	memberOfClient := meta.(*clients.Client).Groups.GroupMemberOfClientBeta
@@ -932,7 +932,7 @@ func groupWithoutMembersResourceUpdate(ctx context.Context, d *pluginsdk.Resourc
 		}
 	}
 
-	if v, ok := d.GetOk("dynamic_membership"); ok && len(v.([]interface{})) > 0 {
+	if v, ok := d.GetOk("dynamic_membership"); ok && len(v.([]any)) > 0 {
 		if d.Get("dynamic_membership.0.enabled").(bool) {
 			group.MembershipRuleProcessingState = nullable.Value("On")
 		} else {
@@ -1143,7 +1143,7 @@ func groupWithoutMembersResourceUpdate(ctx context.Context, d *pluginsdk.Resourc
 // within administrative units, since some GET requests return a 404 for up to ~11 minutes after the group is created,
 // even if that group has been updated several times.
 func groupWithoutMembersResourceReadFunc(enableRetries bool) pluginsdk.ReadContextFunc {
-	return func(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+	return func(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 		client := meta.(*clients.Client).Groups.GroupClientBeta
 		ownerClient := meta.(*clients.Client).Groups.GroupOwnerClientBeta
 		memberOfClient := meta.(*clients.Client).Groups.GroupMemberOfClientBeta
@@ -1201,13 +1201,13 @@ func groupWithoutMembersResourceReadFunc(enableRetries bool) pluginsdk.ReadConte
 		tf.Set(d, "types", tf.FlattenStringSlicePtr(group.GroupTypes))
 		tf.Set(d, "visibility", group.Visibility.GetOrZero())
 
-		dynamicMembership := make([]interface{}, 0)
+		dynamicMembership := make([]any, 0)
 		if !group.MembershipRule.IsNull() {
 			enabled := true
 			if group.MembershipRuleProcessingState.GetOrZero() == "Paused" {
 				enabled = false
 			}
-			dynamicMembership = append(dynamicMembership, map[string]interface{}{
+			dynamicMembership = append(dynamicMembership, map[string]any{
 				"enabled": enabled,
 				"rule":    group.MembershipRule.GetOrZero(),
 			})
@@ -1272,7 +1272,7 @@ func groupWithoutMembersResourceReadFunc(enableRetries bool) pluginsdk.ReadConte
 	}
 }
 
-func groupWithoutMembersResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func groupWithoutMembersResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Groups.GroupClientBeta
 
 	id, err := beta.ParseGroupID(d.Id())

@@ -5,6 +5,7 @@ package directoryroles
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -51,7 +52,7 @@ func (r DirectoryRoleResource) Description() string {
 		"Once activated, directory roles cannot be deactivated and so this resource does not perform any actions on destroy."
 }
 
-func (r DirectoryRoleResource) ModelObject() interface{} {
+func (r DirectoryRoleResource) ModelObject() any {
 	return &DirectoryRoleModel{}
 }
 
@@ -127,7 +128,7 @@ func (r DirectoryRoleResource) Create() sdk.ResourceFunc {
 
 				templates := resp.Model
 				if templates == nil {
-					return fmt.Errorf("listing directory role templates: API error, result was nil")
+					return errors.New("listing directory role templates: API error, result was nil")
 				}
 
 				for _, t := range *templates {
@@ -149,10 +150,10 @@ func (r DirectoryRoleResource) Create() sdk.ResourceFunc {
 			}
 
 			if template == nil {
-				return fmt.Errorf("no directory role template found")
+				return errors.New("no directory role template found")
 			}
 			if template.Id == nil {
-				return fmt.Errorf("received directory role template with nil ID (API error)")
+				return errors.New("received directory role template with nil ID (API error)")
 			}
 
 			templateId := *template.Id
@@ -169,7 +170,7 @@ func (r DirectoryRoleResource) Create() sdk.ResourceFunc {
 					RoleTemplateId: nullable.Value(templateId),
 				}
 				if resp, err := client.CreateDirectoryRole(ctx, properties, directoryrole.DefaultCreateDirectoryRoleOperationOptions()); err != nil {
-					return fmt.Errorf("activating directory role for template ID %q: %v", templateId, err)
+					return fmt.Errorf("activating directory role for template ID %q: %+v", templateId, err)
 				} else {
 					directoryRole = resp.Model
 				}
@@ -179,7 +180,11 @@ func (r DirectoryRoleResource) Create() sdk.ResourceFunc {
 					break
 				}
 			} else {
-				return fmt.Errorf("retrieving directory role with template ID %q: %v", templateId, err)
+				if err == nil {
+					err = errors.New("the response had no roles")
+				}
+
+				return fmt.Errorf("retrieving directory role with template ID %q: %+v", templateId, err)
 			}
 
 			if directoryRole == nil {

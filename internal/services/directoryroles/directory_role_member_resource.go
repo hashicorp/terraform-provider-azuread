@@ -6,7 +6,6 @@ package directoryroles
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"strings"
 	"time"
@@ -81,7 +80,7 @@ func directoryRoleMemberResource() *pluginsdk.Resource {
 	}
 }
 
-func directoryRoleMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func directoryRoleMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleMemberClient
 	directoryRoleClient := meta.(*clients.Client).DirectoryRoles.DirectoryRoleClient
 
@@ -118,7 +117,7 @@ func directoryRoleMemberResourceCreate(ctx context.Context, d *pluginsdk.Resourc
 	// Wait for role membership to reflect
 	if err = consistency.WaitForUpdate(ctx, func(ctx context.Context) (*bool, error) {
 		if member, err := directoryRoleGetMember(ctx, client, id); err != nil {
-			return nil, fmt.Errorf("retrieving member")
+			return nil, errors.New("retrieving member")
 		} else if member == nil {
 			return pointer.To(false), nil
 		}
@@ -132,7 +131,7 @@ func directoryRoleMemberResourceCreate(ctx context.Context, d *pluginsdk.Resourc
 	return directoryRoleMemberResourceRead(ctx, d, meta)
 }
 
-func directoryRoleMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func directoryRoleMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleMemberClient
 
 	id, err := stable.ParseDirectoryRoleIdMemberID(d.Id())
@@ -154,7 +153,7 @@ func directoryRoleMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceD
 	return nil
 }
 
-func directoryRoleMemberResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func directoryRoleMemberResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleMemberClient
 
 	id, err := stable.ParseDirectoryRoleIdMemberID(d.Id())

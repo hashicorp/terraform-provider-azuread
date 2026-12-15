@@ -98,7 +98,7 @@ func servicePrincipalTokenSigningCertificateResource() *pluginsdk.Resource {
 	}
 }
 
-func servicePrincipalTokenSigningCertificateResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalTokenSigningCertificateResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
 	servicePrincipalId, err := stable.ParseServicePrincipalID(d.Get("service_principal_id").(string))
@@ -137,7 +137,7 @@ func servicePrincipalTokenSigningCertificateResourceCreate(ctx context.Context, 
 		Timeout:                   time.Until(timeout),
 		MinTimeout:                1 * time.Second,
 		ContinuousTargetOccurence: 5,
-		Refresh: func() (interface{}, string, error) {
+		Refresh: func() (any, string, error) {
 			resp, err := client.GetServicePrincipal(ctx, *servicePrincipalId, serviceprincipal.DefaultGetServicePrincipalOperationOptions())
 			if err != nil {
 				return nil, "Error", err
@@ -189,7 +189,7 @@ func servicePrincipalTokenSigningCertificateResourceCreate(ctx context.Context, 
 	return servicePrincipalTokenSigningCertificateResourceRead(ctx, d, meta)
 }
 
-func servicePrincipalTokenSigningCertificateResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalTokenSigningCertificateResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
 	id, err := parse.SigningCertificateID(d.Id())
@@ -245,7 +245,7 @@ func servicePrincipalTokenSigningCertificateResourceRead(ctx context.Context, d 
 	return nil
 }
 
-func servicePrincipalTokenSigningCertificateResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalTokenSigningCertificateResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
 	id, err := parse.SigningCertificateID(d.Id())

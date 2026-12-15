@@ -15,16 +15,6 @@ type SynchronizationSecretId struct {
 	ServicePrincipalId string
 }
 
-func NewSynchronizationSecretID(servicePrincipalId string) SynchronizationSecretId {
-	return SynchronizationSecretId{
-		ServicePrincipalId: servicePrincipalId,
-	}
-}
-
-func (id SynchronizationSecretId) String() string {
-	return id.ServicePrincipalId + "/secrets"
-}
-
 func SynchronizationSecretID(idString string) (*SynchronizationSecretId, error) {
 	parts := strings.Split(idString, "/")
 	if len(parts) != 2 {
@@ -36,7 +26,7 @@ func SynchronizationSecretID(idString string) (*SynchronizationSecretId, error) 
 	}
 
 	if _, err := uuid.ParseUUID(id.ServicePrincipalId); err != nil {
-		return nil, fmt.Errorf("servicePrincipalId isn't a valid UUID (%q): %+v", id.ServicePrincipalId, err)
+		return nil, fmt.Errorf("servicePrincipalId is not a valid UUID (%q): %+v", id.ServicePrincipalId, err)
 	}
 
 	if parts[1] == "" {

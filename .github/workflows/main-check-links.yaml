@@ -23,12 +23,13 @@ concurrency:
 
 jobs:
   linkcheck-external:
+    name: linkcheck-external
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # make downloads the lychee version pinned in GNUmakefile into .tools/bin
+      # make downloads the lychee version pinned in GNUmakefile into .tools
       - name: Restore link cache
         id: cache-restore
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

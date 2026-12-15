@@ -43,7 +43,7 @@ func (r ApplicationRedirectUrisResource) Description() string {
 		"~> This resource is incompatible with the `azuread_application` resource, instead use this with the `azuread_application_registration` resource."
 }
 
-func (r ApplicationRedirectUrisResource) ModelObject() interface{} {
+func (r ApplicationRedirectUrisResource) ModelObject() any {
 	return &ApplicationRedirectUrisModel{}
 }
 

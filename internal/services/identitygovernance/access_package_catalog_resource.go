@@ -43,7 +43,7 @@ func accessPackageCatalogResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, err := uuid.ParseUUID(id); err != nil {
-				return fmt.Errorf("specified ID (%q) is not valid: %s", id, err)
+				return fmt.Errorf("specified ID (%q) is not valid: %+v", id, err)
 			}
 			return nil
 		}),
@@ -80,7 +80,7 @@ func accessPackageCatalogResource() *pluginsdk.Resource {
 	}
 }
 
-func accessPackageCatalogResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageCatalogClient
 
 	status := CatalogStatusUnpublished
@@ -114,7 +114,7 @@ func accessPackageCatalogResourceCreate(ctx context.Context, d *pluginsdk.Resour
 	return accessPackageCatalogResourceRead(ctx, d, meta)
 }
 
-func accessPackageCatalogResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageCatalogClient
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageCatalogID(d.Id())
@@ -141,7 +141,7 @@ func accessPackageCatalogResourceUpdate(ctx context.Context, d *pluginsdk.Resour
 	return accessPackageCatalogResourceRead(ctx, d, meta)
 }
 
-func accessPackageCatalogResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageCatalogClient
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageCatalogID(d.Id())
@@ -172,7 +172,7 @@ func accessPackageCatalogResourceRead(ctx context.Context, d *pluginsdk.Resource
 	return nil
 }
 
-func accessPackageCatalogResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageCatalogClient
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageCatalogID(d.Id())

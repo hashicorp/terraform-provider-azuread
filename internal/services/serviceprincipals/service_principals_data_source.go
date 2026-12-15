@@ -179,7 +179,7 @@ func servicePrincipalsDataSource() *pluginsdk.Resource {
 	}
 }
 
-func servicePrincipalsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 	clientBeta := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClientBeta
 
@@ -202,7 +202,7 @@ func servicePrincipalsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceD
 		"tags",
 	}
 
-	clientIdsToSearch := tf.ExpandStringSlice(d.Get("client_ids").([]interface{}))
+	clientIdsToSearch := tf.ExpandStringSlice(d.Get("client_ids").([]any))
 	if returnAll {
 		resp, err := client.ListServicePrincipals(ctx, serviceprincipal.ListServicePrincipalsOperationOptions{Select: &fieldsToSelect})
 		if err != nil {
@@ -243,7 +243,7 @@ func servicePrincipalsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceD
 
 			servicePrincipals = append(servicePrincipals, (*resp.Model)[0])
 		}
-	} else if displayNames, ok := d.Get("display_names").([]interface{}); ok && len(displayNames) > 0 {
+	} else if displayNames, ok := d.Get("display_names").([]any); ok && len(displayNames) > 0 {
 		expectedCount = len(displayNames)
 		for _, v := range tf.ExpandStringSlice(displayNames) {
 			options := serviceprincipal.ListServicePrincipalsOperationOptions{
@@ -268,7 +268,7 @@ func servicePrincipalsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceD
 
 			servicePrincipals = append(servicePrincipals, (*resp.Model)[0])
 		}
-	} else if objectIds, ok := d.Get("object_ids").([]interface{}); ok && len(objectIds) > 0 {
+	} else if objectIds, ok := d.Get("object_ids").([]any); ok && len(objectIds) > 0 {
 		expectedCount = len(objectIds)
 		for _, v := range objectIds {
 			resp, err := client.GetServicePrincipal(ctx, stable.NewServicePrincipalID(v.(string)), serviceprincipal.GetServicePrincipalOperationOptions{Select: &fieldsToSelect})
@@ -297,7 +297,7 @@ func servicePrincipalsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceD
 	clientIds := make([]string, 0)
 	displayNames := make([]string, 0)
 	objectIds := make([]string, 0)
-	spList := make([]map[string]interface{}, 0)
+	spList := make([]map[string]any, 0)
 	for _, s := range servicePrincipals {
 		if s.Id == nil || s.DisplayName == nil {
 			return tf.ErrorDiagF(errors.New("API returned service principal with nil object ID or displayName"), "Bad API Response")
@@ -332,7 +332,7 @@ func servicePrincipalsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceD
 			servicePrincipalBeta = *resp.Model
 		}
 
-		sp := make(map[string]interface{})
+		sp := make(map[string]any)
 		sp["account_enabled"] = s.AccountEnabled.GetOrZero()
 		sp["display_name"] = s.DisplayName.GetOrZero()
 		sp["app_role_assignment_required"] = pointer.From(s.AppRoleAssignmentRequired)

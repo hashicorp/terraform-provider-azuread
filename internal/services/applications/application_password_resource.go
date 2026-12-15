@@ -119,7 +119,7 @@ func applicationPasswordResource() *pluginsdk.Resource {
 	}
 }
 
-func applicationPasswordResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationPasswordResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 
 	applicationId, err := stable.ParseApplicationID(d.Get("application_id").(string))
@@ -186,7 +186,7 @@ func applicationPasswordResourceCreate(ctx context.Context, d *pluginsdk.Resourc
 		Timeout:                   time.Until(timeout),
 		MinTimeout:                1 * time.Second,
 		ContinuousTargetOccurence: 5,
-		Refresh: func() (interface{}, string, error) {
+		Refresh: func() (any, string, error) {
 			resp, err := client.GetApplication(ctx, *applicationId, application.DefaultGetApplicationOperationOptions())
 			if err != nil {
 				return nil, "Error", err
@@ -216,7 +216,7 @@ func applicationPasswordResourceCreate(ctx context.Context, d *pluginsdk.Resourc
 	return applicationPasswordResourceRead(ctx, d, meta)
 }
 
-func applicationPasswordResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationPasswordResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 
 	id, err := parse.PasswordID(d.Id())
@@ -267,7 +267,7 @@ func applicationPasswordResourceRead(ctx context.Context, d *pluginsdk.ResourceD
 	return nil
 }
 
-func applicationPasswordResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationPasswordResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 
 	id, err := parse.PasswordID(d.Id())

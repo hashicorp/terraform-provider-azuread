@@ -188,7 +188,7 @@ func usersData() *pluginsdk.Resource {
 	}
 }
 
-func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Users.UserClient
 
 	foundUsers := make([]stable.User, 0)
@@ -225,7 +225,7 @@ func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 		}
 
 		foundUsers = append(foundUsers, *resp.Model...)
-	} else if upns, ok := d.Get("user_principal_names").([]interface{}); ok && len(upns) > 0 {
+	} else if upns, ok := d.Get("user_principal_names").([]any); ok && len(upns) > 0 {
 		expectedCount = len(upns)
 		for _, v := range upns {
 			options := user.ListUsersOperationOptions{
@@ -252,7 +252,7 @@ func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 			foundUsers = append(foundUsers, (*resp.Model)[0])
 		}
 	} else {
-		if objectIds, ok := d.Get("object_ids").([]interface{}); ok && len(objectIds) > 0 {
+		if objectIds, ok := d.Get("object_ids").([]any); ok && len(objectIds) > 0 {
 			expectedCount = len(objectIds)
 			for _, v := range objectIds {
 				resp, err := client.GetUser(ctx, stable.NewUserID(v.(string)), user.GetUserOperationOptions{Select: &fieldsToSelect})
@@ -271,7 +271,7 @@ func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 
 				foundUsers = append(foundUsers, *resp.Model)
 			}
-		} else if mailNicknames, ok := d.Get("mail_nicknames").([]interface{}); ok && len(mailNicknames) > 0 {
+		} else if mailNicknames, ok := d.Get("mail_nicknames").([]any); ok && len(mailNicknames) > 0 {
 			expectedCount = len(mailNicknames)
 			for _, v := range mailNicknames {
 				options := user.ListUsersOperationOptions{
@@ -294,7 +294,7 @@ func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 
 				foundUsers = append(foundUsers, *resp.Model...)
 			}
-		} else if mails, ok := d.Get("mails").([]interface{}); ok && len(mails) > 0 {
+		} else if mails, ok := d.Get("mails").([]any); ok && len(mails) > 0 {
 			expectedCount = len(mails)
 			for _, v := range mails {
 				options := user.ListUsersOperationOptions{
@@ -321,7 +321,7 @@ func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 
 				foundUsers = append(foundUsers, (*resp.Model)[0])
 			}
-		} else if employeeIds, ok := d.Get("employee_ids").([]interface{}); ok && len(employeeIds) > 0 {
+		} else if employeeIds, ok := d.Get("employee_ids").([]any); ok && len(employeeIds) > 0 {
 			expectedCount = len(employeeIds)
 			for _, v := range employeeIds {
 				options := user.ListUsersOperationOptions{
@@ -362,7 +362,7 @@ func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 	mailNicknames := make([]string, 0)
 	mails := make([]string, 0)
 	employeeIds := make([]string, 0)
-	userList := make([]map[string]interface{}, 0)
+	userList := make([]map[string]any, 0)
 
 	for _, u := range foundUsers {
 		if u.Id == nil || u.UserPrincipalName == nil {
@@ -381,7 +381,7 @@ func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 			employeeIds = append(employeeIds, u.EmployeeId.GetOrZero())
 		}
 
-		user := make(map[string]interface{})
+		user := make(map[string]any)
 		user["account_enabled"] = u.AccountEnabled.GetOrZero()
 		user["display_name"] = u.DisplayName.GetOrZero()
 		user["employee_id"] = u.EmployeeId.GetOrZero()

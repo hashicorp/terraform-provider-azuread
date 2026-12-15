@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -261,7 +262,7 @@ func groupDataSource() *pluginsdk.Resource {
 	}
 }
 
-func groupDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func groupDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Groups.GroupClientBeta
 	memberClient := meta.(*clients.Client).Groups.GroupMemberClientBeta
 	ownerClient := meta.(*clients.Client).Groups.GroupOwnerClientBeta
@@ -366,7 +367,7 @@ func groupDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 			if groupResult.MailEnabled == nil {
 				actual = "nil"
 			} else {
-				actual = fmt.Sprintf("%t", groupResult.MailEnabled.GetOrZero())
+				actual = strconv.FormatBool(groupResult.MailEnabled.GetOrZero())
 			}
 			return tf.ErrorDiagPathF(nil, "mail_enabled", "Group with object ID %q does not have the specified mail_enabled setting (expected: %t, actual: %s)", objectId, *mailEnabled, actual)
 		}
@@ -376,7 +377,7 @@ func groupDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 			if groupResult.SecurityEnabled == nil {
 				actual = "nil"
 			} else {
-				actual = fmt.Sprintf("%t", groupResult.SecurityEnabled.GetOrZero())
+				actual = strconv.FormatBool(groupResult.SecurityEnabled.GetOrZero())
 			}
 			return tf.ErrorDiagPathF(nil, "security_enabled", "Group with object ID %q does not have the specified security_enabled setting (expected: %t, actual: %s)", objectId, *securityEnabled, actual)
 		}
@@ -412,13 +413,13 @@ func groupDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 	tf.Set(d, "types", pointer.From(foundGroup.GroupTypes))
 	tf.Set(d, "visibility", foundGroup.Visibility.GetOrZero())
 
-	dynamicMembership := make([]interface{}, 0)
+	dynamicMembership := make([]any, 0)
 	if foundGroup.MembershipRule != nil {
 		enabled := true
 		if foundGroup.MembershipRuleProcessingState != nil && foundGroup.MembershipRuleProcessingState.GetOrZero() == "Paused" {
 			enabled = false
 		}
-		dynamicMembership = append(dynamicMembership, map[string]interface{}{
+		dynamicMembership = append(dynamicMembership, map[string]any{
 			"enabled": enabled,
 			"rule":    foundGroup.MembershipRule.GetOrZero(),
 		})

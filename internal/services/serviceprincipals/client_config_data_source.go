@@ -44,7 +44,7 @@ func (r ClientConfigDataSource) Description() string {
 	return "Use this data source to access the configuration of the AzureAD provider."
 }
 
-func (r ClientConfigDataSource) ModelObject() interface{} {
+func (r ClientConfigDataSource) ModelObject() any {
 	return &ClientConfigDataSourceModel{}
 }
 

@@ -2,7 +2,6 @@
 # Copyright IBM Corp. 2019, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-
 DIR="$(cd "$(dirname "$0")"/../.. && pwd)"
 
 echo "==> Checking documentation terraform blocks are formatted..."

@@ -42,7 +42,7 @@ func (r ApplicationKnownClientsResource) Description() string {
 		"~> This resource is incompatible with the `azuread_application` resource, instead use this with the `azuread_application_registration` resource."
 }
 
-func (r ApplicationKnownClientsResource) ModelObject() interface{} {
+func (r ApplicationKnownClientsResource) ModelObject() any {
 	return &ApplicationKnownClientsModel{}
 }
 

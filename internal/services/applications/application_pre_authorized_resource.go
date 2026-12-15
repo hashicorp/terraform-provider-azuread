@@ -72,7 +72,7 @@ func applicationPreAuthorizedResource() *pluginsdk.Resource {
 	}
 }
 
-func applicationPreAuthorizedResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationPreAuthorizedResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 
 	applicationId, err := stable.ParseApplicationID(d.Get("application_id").(string))
@@ -128,7 +128,7 @@ func applicationPreAuthorizedResourceCreate(ctx context.Context, d *pluginsdk.Re
 	return applicationPreAuthorizedResourceRead(ctx, d, meta)
 }
 
-func applicationPreAuthorizedResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationPreAuthorizedResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 	id, err := parse.ApplicationPreAuthorizedID(d.Id())
 	if err != nil {
@@ -181,7 +181,7 @@ func applicationPreAuthorizedResourceUpdate(ctx context.Context, d *pluginsdk.Re
 	return applicationPreAuthorizedResourceRead(ctx, d, meta)
 }
 
-func applicationPreAuthorizedResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationPreAuthorizedResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 
 	id, err := parse.ApplicationPreAuthorizedID(d.Id())
@@ -228,7 +228,7 @@ func applicationPreAuthorizedResourceRead(ctx context.Context, d *pluginsdk.Reso
 	return nil
 }
 
-func applicationPreAuthorizedResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationPreAuthorizedResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 	id, err := parse.ApplicationPreAuthorizedID(d.Id())
 	if err != nil {

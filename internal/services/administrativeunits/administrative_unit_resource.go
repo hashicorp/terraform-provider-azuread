@@ -116,7 +116,7 @@ func administrativeUnitResource() *pluginsdk.Resource {
 	}
 }
 
-func administrativeUnitResourceCustomizeDiff(ctx context.Context, diff *pluginsdk.ResourceDiff, meta interface{}) error {
+func administrativeUnitResourceCustomizeDiff(ctx context.Context, diff *pluginsdk.ResourceDiff, meta any) error {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClient
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
@@ -132,7 +132,7 @@ func administrativeUnitResourceCustomizeDiff(ctx context.Context, diff *pluginsd
 		if result != nil && len(*result) > 0 {
 			for _, existingAu := range *result {
 				if existingAu.Id == nil {
-					return fmt.Errorf("API error: administrative unit returned with nil object ID during duplicate name check")
+					return errors.New("API error: administrative unit returned with nil object ID during duplicate name check")
 				}
 				if diff.Id() == "" || diff.Id() == *existingAu.Id {
 					return tf.ImportAsDuplicateError("azuread_administrative_unit", *existingAu.Id, newDisplayName.(string))
@@ -144,7 +144,7 @@ func administrativeUnitResourceCustomizeDiff(ctx context.Context, diff *pluginsd
 	return nil
 }
 
-func administrativeUnitResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClient
 	memberClient := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitMemberClient
 
@@ -199,7 +199,7 @@ func administrativeUnitResourceCreate(ctx context.Context, d *pluginsdk.Resource
 	if err != nil {
 		return tf.ErrorDiagF(err, "Failed to generate a UUID")
 	}
-	tempDisplayName := fmt.Sprintf("TERRAFORM_UPDATE_%s", uid)
+	tempDisplayName := "TERRAFORM_UPDATE_" + uid
 
 	// Attempt to patch the newly created administrative unit with a temporary name, which will tell us whether it
 	// exists yet. After, reset the name back to the correct name.
@@ -251,7 +251,7 @@ func administrativeUnitResourceCreate(ctx context.Context, d *pluginsdk.Resource
 	return administrativeUnitResourceRead(ctx, d, meta)
 }
 
-func administrativeUnitResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClient
 	memberClient := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitMemberClient
 
@@ -334,7 +334,7 @@ func administrativeUnitResourceUpdate(ctx context.Context, d *pluginsdk.Resource
 	return administrativeUnitResourceRead(ctx, d, meta)
 }
 
-func administrativeUnitResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClient
 	memberClient := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitMemberClient
 
@@ -381,7 +381,7 @@ func administrativeUnitResourceRead(ctx context.Context, d *pluginsdk.ResourceDa
 	return nil
 }
 
-func administrativeUnitResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClient
 	clientBeta := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClientBeta
 

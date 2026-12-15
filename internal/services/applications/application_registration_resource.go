@@ -60,7 +60,7 @@ func (r ApplicationRegistrationResource) Description() string {
 		"For a more comprehensive alternative, see the [azuread_application](application.html) resource. This resource should not be used together with the `azuread_application` resource when managing the same application."
 }
 
-func (r ApplicationRegistrationResource) ModelObject() interface{} {
+func (r ApplicationRegistrationResource) ModelObject() any {
 	return &ApplicationRegistrationModel{}
 }
 

@@ -351,10 +351,10 @@ func servicePrincipalDiffSuppress(k, old, new string, d *pluginsdk.ResourceData)
 	suppress := false
 
 	if k == "saml_single_sign_on.#" && old == "1" && new == "0" {
-		samlSingleSignOnRaw := d.Get("saml_single_sign_on").([]interface{})
+		samlSingleSignOnRaw := d.Get("saml_single_sign_on").([]any)
 		if len(samlSingleSignOnRaw) == 1 {
 			suppress = true
-			samlSingleSignOn := samlSingleSignOnRaw[0].(map[string]interface{})
+			samlSingleSignOn := samlSingleSignOnRaw[0].(map[string]any)
 			if v, ok := samlSingleSignOn["relay_state"]; ok && v.(string) != "" {
 				suppress = false
 			}
@@ -364,7 +364,7 @@ func servicePrincipalDiffSuppress(k, old, new string, d *pluginsdk.ResourceData)
 	return suppress
 }
 
-func servicePrincipalResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 	ownerClient := meta.(*clients.Client).ServicePrincipals.ServicePrincipalOwnerClient
 
@@ -390,7 +390,7 @@ func servicePrincipalResourceCreate(ctx context.Context, d *pluginsdk.ResourceDa
 		servicePrincipal := (*listResp.Model)[0]
 
 		if servicePrincipal.Id == nil || *servicePrincipal.Id == "" {
-			return tf.ErrorDiagF(fmt.Errorf("service principal returned with nil or empty object ID"), "API error")
+			return tf.ErrorDiagF(errors.New("service principal returned with nil or empty object ID"), "API error")
 		}
 
 		if d.Get("use_existing").(bool) {
@@ -404,9 +404,9 @@ func servicePrincipalResourceCreate(ctx context.Context, d *pluginsdk.ResourceDa
 
 	var tags []string
 	if v, ok := d.GetOk("feature_tags"); ok {
-		tags = applications.ExpandFeatures(v.([]interface{}))
+		tags = applications.ExpandFeatures(v.([]any))
 	} else if v, ok := d.GetOk("features"); ok {
-		tags = applications.ExpandFeatures(v.([]interface{}))
+		tags = applications.ExpandFeatures(v.([]any))
 	} else {
 		tags = tf.ExpandStringSlice(d.Get("tags").(*pluginsdk.Set).List())
 	}
@@ -416,7 +416,7 @@ func servicePrincipalResourceCreate(ctx context.Context, d *pluginsdk.ResourceDa
 	if err != nil {
 		return tf.ErrorDiagF(err, "Failed to generate a UUID")
 	}
-	tempDescription := fmt.Sprintf("TERRAFORM_UPDATE_%s", uid)
+	tempDescription := "TERRAFORM_UPDATE_" + uid
 
 	properties := stable.ServicePrincipal{
 		AccountEnabled:             nullable.Value(d.Get("account_enabled").(bool)),
@@ -428,7 +428,7 @@ func servicePrincipalResourceCreate(ctx context.Context, d *pluginsdk.ResourceDa
 		Notes:                      nullable.NoZero(d.Get("notes").(string)),
 		NotificationEmailAddresses: tf.ExpandStringSlicePtr(d.Get("notification_email_addresses").(*pluginsdk.Set).List()),
 		PreferredSingleSignOnMode:  nullable.NoZero(d.Get("preferred_single_sign_on_mode").(string)),
-		SamlSingleSignOnSettings:   expandSamlSingleSignOn(d.Get("saml_single_sign_on").([]interface{})),
+		SamlSingleSignOnSettings:   expandSamlSingleSignOn(d.Get("saml_single_sign_on").([]any)),
 		Tags:                       &tags,
 	}
 
@@ -527,7 +527,7 @@ func servicePrincipalResourceCreate(ctx context.Context, d *pluginsdk.ResourceDa
 	return servicePrincipalResourceRead(ctx, d, meta)
 }
 
-func servicePrincipalResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 	ownerClient := meta.(*clients.Client).ServicePrincipals.ServicePrincipalOwnerClient
 
@@ -537,10 +537,10 @@ func servicePrincipalResourceUpdate(ctx context.Context, d *pluginsdk.ResourceDa
 	}
 
 	var tags []string
-	if v, ok := d.GetOk("feature_tags"); ok && len(v.([]interface{})) > 0 && d.HasChange("feature_tags") {
-		tags = applications.ExpandFeatures(v.([]interface{}))
-	} else if v, ok := d.GetOk("features"); ok && len(v.([]interface{})) > 0 && d.HasChange("features") {
-		tags = applications.ExpandFeatures(v.([]interface{}))
+	if v, ok := d.GetOk("feature_tags"); ok && len(v.([]any)) > 0 && d.HasChange("feature_tags") {
+		tags = applications.ExpandFeatures(v.([]any))
+	} else if v, ok := d.GetOk("features"); ok && len(v.([]any)) > 0 && d.HasChange("features") {
+		tags = applications.ExpandFeatures(v.([]any))
 	} else {
 		tags = tf.ExpandStringSlice(d.Get("tags").(*pluginsdk.Set).List())
 	}
@@ -554,7 +554,7 @@ func servicePrincipalResourceUpdate(ctx context.Context, d *pluginsdk.ResourceDa
 		Notes:                      nullable.NoZero(d.Get("notes").(string)),
 		NotificationEmailAddresses: tf.ExpandStringSlicePtr(d.Get("notification_email_addresses").(*pluginsdk.Set).List()),
 		PreferredSingleSignOnMode:  nullable.NoZero(d.Get("preferred_single_sign_on_mode").(string)),
-		SamlSingleSignOnSettings:   expandSamlSingleSignOn(d.Get("saml_single_sign_on").([]interface{})),
+		SamlSingleSignOnSettings:   expandSamlSingleSignOn(d.Get("saml_single_sign_on").([]any)),
 		Tags:                       &tags,
 	}
 
@@ -598,7 +598,7 @@ func servicePrincipalResourceUpdate(ctx context.Context, d *pluginsdk.ResourceDa
 	return servicePrincipalResourceRead(ctx, d, meta)
 }
 
-func servicePrincipalResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 	clientBeta := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClientBeta
 	ownerClient := meta.(*clients.Client).ServicePrincipals.ServicePrincipalOwnerClient
@@ -676,7 +676,7 @@ func servicePrincipalResourceRead(ctx context.Context, d *pluginsdk.ResourceData
 	tf.Set(d, "tags", pointer.From(servicePrincipal.Tags))
 	tf.Set(d, "type", servicePrincipal.ServicePrincipalType.GetOrZero())
 
-	owners := make([]interface{}, 0)
+	owners := make([]any, 0)
 	if resp, err := ownerClient.ListOwners(ctx, *id, owner.DefaultListOwnersOperationOptions()); err != nil {
 		return tf.ErrorDiagPathF(err, "owners", "Could not retrieve owners for %s", id)
 	} else if resp.Model != nil {
@@ -689,7 +689,7 @@ func servicePrincipalResourceRead(ctx context.Context, d *pluginsdk.ResourceData
 	return nil
 }
 
-func servicePrincipalResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
 	id, err := stable.ParseServicePrincipalID(d.Id())

@@ -43,7 +43,7 @@ func (r AuthenticationStrengthPolicyFido2CombinationConfigurationResource) Descr
 		"A FIDO2 combination configuration restricts which security keys, identified by their Authenticator Attestation GUID (AAGUID), satisfy the `fido2` authentication method combination. A policy supports at most one FIDO2 combination configuration."
 }
 
-func (r AuthenticationStrengthPolicyFido2CombinationConfigurationResource) ModelObject() interface{} {
+func (r AuthenticationStrengthPolicyFido2CombinationConfigurationResource) ModelObject() any {
 	return &AuthenticationStrengthPolicyFido2CombinationConfigurationResourceModel{}
 }
 

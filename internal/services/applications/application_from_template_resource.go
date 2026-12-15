@@ -50,7 +50,7 @@ func (r ApplicationFromTemplateResource) Description() string {
 		"-> The [azuread_application](application.html) resource can also be used to instantiate a gallery application, however unlike the `azuread_application` resource, this resource does not attempt to manage any properties of the resulting application."
 }
 
-func (r ApplicationFromTemplateResource) ModelObject() interface{} {
+func (r ApplicationFromTemplateResource) ModelObject() any {
 	return &ApplicationFromTemplateModel{}
 }
 

@@ -99,7 +99,7 @@ func applicationFederatedIdentityCredentialResource() *pluginsdk.Resource {
 	}
 }
 
-func applicationFederatedIdentityCredentialResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationFederatedIdentityCredentialResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 	federatedIdentityCredentialClient := meta.(*clients.Client).Applications.ApplicationFederatedIdentityCredential
 
@@ -122,7 +122,7 @@ func applicationFederatedIdentityCredentialResourceCreate(ctx context.Context, d
 	}
 
 	credential := stable.FederatedIdentityCredential{
-		Audiences:   tf.ExpandStringSlice(d.Get("audiences").([]interface{})),
+		Audiences:   tf.ExpandStringSlice(d.Get("audiences").([]any)),
 		Description: nullable.Value(d.Get("description").(string)),
 		Issuer:      d.Get("issuer").(string),
 		Name:        d.Get("display_name").(string),
@@ -152,7 +152,7 @@ func applicationFederatedIdentityCredentialResourceCreate(ctx context.Context, d
 		Timeout:                   time.Until(timeout),
 		MinTimeout:                1 * time.Second,
 		ContinuousTargetOccurence: 5,
-		Refresh: func() (interface{}, string, error) {
+		Refresh: func() (any, string, error) {
 			resp, err := federatedIdentityCredentialClient.GetFederatedIdentityCredential(ctx, id, federatedidentitycredential.DefaultGetFederatedIdentityCredentialOperationOptions())
 			if err != nil {
 				if response.WasNotFound(resp.HttpResponse) {
@@ -182,7 +182,7 @@ func applicationFederatedIdentityCredentialResourceCreate(ctx context.Context, d
 	return applicationFederatedIdentityCredentialResourceRead(ctx, d, meta)
 }
 
-func applicationFederatedIdentityCredentialResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationFederatedIdentityCredentialResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	federatedIdentityCredentialClient := meta.(*clients.Client).Applications.ApplicationFederatedIdentityCredential
 
 	id, err := parse.FederatedIdentityCredentialID(d.Id())
@@ -195,7 +195,7 @@ func applicationFederatedIdentityCredentialResourceUpdate(ctx context.Context, d
 
 	credential := stable.FederatedIdentityCredential{
 		Id:          pointer.To(id.KeyId),
-		Audiences:   tf.ExpandStringSlice(d.Get("audiences").([]interface{})),
+		Audiences:   tf.ExpandStringSlice(d.Get("audiences").([]any)),
 		Description: nullable.Value(d.Get("description").(string)),
 		Issuer:      d.Get("issuer").(string),
 		Subject:     d.Get("subject").(string),
@@ -213,7 +213,7 @@ func applicationFederatedIdentityCredentialResourceUpdate(ctx context.Context, d
 	return applicationFederatedIdentityCredentialResourceRead(ctx, d, meta)
 }
 
-func applicationFederatedIdentityCredentialResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationFederatedIdentityCredentialResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	federatedIdentityCredentialClient := meta.(*clients.Client).Applications.ApplicationFederatedIdentityCredential
 
 	id, err := parse.FederatedIdentityCredentialID(d.Id())
@@ -251,7 +251,7 @@ func applicationFederatedIdentityCredentialResourceRead(ctx context.Context, d *
 	return nil
 }
 
-func applicationFederatedIdentityCredentialResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationFederatedIdentityCredentialResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	federatedIdentityCredentialClient := meta.(*clients.Client).Applications.ApplicationFederatedIdentityCredential
 
 	id, err := parse.FederatedIdentityCredentialID(d.Id())

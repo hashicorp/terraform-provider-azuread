@@ -29,15 +29,14 @@ const (
 )
 
 type (
-	SchemaDiffSuppressFunc = schema.SchemaDiffSuppressFunc
-	SchemaDefaultFunc      = schema.SchemaDefaultFunc
+	SchemaDefaultFunc = schema.SchemaDefaultFunc
 )
 
 // EnvDefaultFunc is a helper function that returns the value of the
 // given environment variable, if one exists, or the default value
 // otherwise.
-func EnvDefaultFunc(k string, dv interface{}) SchemaDefaultFunc {
-	return func() (interface{}, error) {
+func EnvDefaultFunc(k string, dv any) SchemaDefaultFunc {
+	return func() (any, error) {
 		if v := os.Getenv(k); v != "" {
 			return v, nil
 		}
@@ -50,8 +49,8 @@ func EnvDefaultFunc(k string, dv interface{}) SchemaDefaultFunc {
 // environment variable in the given list that returns a non-empty value. If
 // none of the environment variables return a value, the default value is
 // returned.
-func MultiEnvDefaultFunc(ks []string, dv interface{}) SchemaDefaultFunc {
-	return func() (interface{}, error) {
+func MultiEnvDefaultFunc(ks []string, dv any) SchemaDefaultFunc {
+	return func() (any, error) {
 		for _, k := range ks {
 			if v := os.Getenv(k); v != "" {
 				return v, nil

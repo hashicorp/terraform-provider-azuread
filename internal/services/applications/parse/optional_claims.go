@@ -38,7 +38,7 @@ func ParseOptionalClaimsID(input string) (*OptionalClaimsId, error) {
 }
 
 // ValidateOptionalClaimsID checks that 'input' can be parsed as an Application ID
-func ValidateOptionalClaimsID(input interface{}, key string) (warnings []string, errors []error) {
+func ValidateOptionalClaimsID(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
 		errors = append(errors, fmt.Errorf("expected %q to be a string", key))

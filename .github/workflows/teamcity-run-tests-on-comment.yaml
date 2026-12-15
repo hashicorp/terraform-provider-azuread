@@ -21,6 +21,8 @@ permissions:
 
 jobs:
   check-team-membership:
+    name: check-team-membership
+    environment: teamcity-chatops
     runs-on: ubuntu-latest
     # Only run on pull request comments that starts with /test
     if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/test')
@@ -36,7 +38,7 @@ jobs:
         with:
           github-token: ${{ secrets.GH_MEMBERSHIP_CHECK_TOKEN }}
           script: |
-            const teamSlug = "${{ env.AUTHORIZED_TEAM }}";
+            const teamSlug = process.env.AUTHORIZED_TEAM;
             const org = context.repo.owner;
             const username = context.actor;
 
@@ -52,8 +54,6 @@ jobs:
 
               if (isMember) {
                 core.info(`User ${username} is a member of team ${teamSlug}`);
-              } else {
-                core.warning(`User ${username} is not an active member of team ${teamSlug}`);
               }
 
               return isMember;
@@ -87,16 +87,16 @@ jobs:
 
             if (isAllowedUser) {
               core.info(`User ${username} is in the allowed users list`);
-            } else {
-              core.warning(`User ${username} is not in the allowed users list`);
             }
 
             return isAllowedUser;
 
   run-tests:
+    name: run-tests
+    environment: teamcity-chatops
     permissions:
-      pull-requests: write
-      issues: write
+      pull-requests: write # reacts to the comment and reports the builds on the PR
+      issues: write # reacts to the comment and reports the builds on the PR
     runs-on: ubuntu-latest
     needs: check-team-membership
     if: needs.check-team-membership.outputs.is-team-member == 'true' || needs.check-team-membership.outputs.is-allowed-user == 'true'
@@ -165,8 +165,9 @@ jobs:
           # discovery runs unauthenticated (60 req/hr per runner IP) and hits 403s
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           STEPS_GET_PR_SHA_OUTPUTS_SHA: ${{ steps.get-pr-sha.outputs.sha }}
+          GITHUB_EVENT_ISSUE_NUMBER: ${{ github.event.issue.number }}
         run: |
-          PR_NUMBER=${{ github.event.issue.number }}
+          PR_NUMBER="${GITHUB_EVENT_ISSUE_NUMBER}"
           PR_SHA="${STEPS_GET_PR_SHA_OUTPUTS_SHA}"
 
           # Parse flags from comment
@@ -363,9 +364,10 @@ jobs:
             });
 
   unauthorized-comment:
+    name: unauthorized-comment
     permissions:
-      pull-requests: write
-      issues: write
+      pull-requests: write # replies on the PR
+      issues: write # replies on the PR
     runs-on: ubuntu-latest
     needs: check-team-membership
     if: needs.check-team-membership.outputs.is-team-member == 'false' && needs.check-team-membership.outputs.is-allowed-user == 'false'

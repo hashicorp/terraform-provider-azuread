@@ -82,7 +82,7 @@ func directoryRolesDataSource() *pluginsdk.Resource {
 	}
 }
 
-func directoryRolesDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func directoryRolesDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleClient
 
 	resp, err := client.ListDirectoryRoles(ctx, directoryrole.DefaultListDirectoryRolesOperationOptions())
@@ -97,13 +97,13 @@ func directoryRolesDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData
 
 	objectIds := make([]string, 0)
 	templateIds := make([]string, 0)
-	roleList := make([]map[string]interface{}, 0)
+	roleList := make([]map[string]any, 0)
 
 	for _, r := range *directoryRoles {
 		objectIds = append(objectIds, pointer.From(r.Id))
 		templateIds = append(templateIds, r.RoleTemplateId.GetOrZero())
 
-		role := make(map[string]interface{})
+		role := make(map[string]any)
 		role["description"] = r.Description.GetOrZero()
 		role["display_name"] = r.DisplayName.GetOrZero()
 		role["object_id"] = pointer.From(r.Id)

@@ -49,7 +49,7 @@ func (r UserLicenseResource) Description() string {
 		"-> **Usage location required** Microsoft Graph rejects license assignment for users that do not have a usage location set, due to legal requirements to check for the availability of services in a given country. Ensure `usage_location` is set on the `azuread_user` resource (or the user object) before assigning licenses."
 }
 
-func (r UserLicenseResource) ModelObject() interface{} {
+func (r UserLicenseResource) ModelObject() any {
 	return &UserLicenseResourceModel{}
 }
 

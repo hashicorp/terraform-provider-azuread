@@ -45,7 +45,7 @@ func accessPackageAssignmentPolicyResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, err := uuid.ParseUUID(id); err != nil {
-				return fmt.Errorf("specified ID (%q) is not valid: %s", id, err)
+				return fmt.Errorf("specified ID (%q) is not valid: %+v", id, err)
 			}
 			return nil
 		}),
@@ -356,21 +356,21 @@ func assignmentPolicyDiffSuppress(k, old, new string, d *pluginsdk.ResourceData)
 	return false
 }
 
-func assignmentPolicyCustomizeDiff(ctx context.Context, diff *pluginsdk.ResourceDiff, meta interface{}) error {
-	if reviewSettings := diff.Get("assignment_review_settings").([]interface{}); len(reviewSettings) > 0 {
-		reviewSetting := reviewSettings[0].(map[string]interface{})
+func assignmentPolicyCustomizeDiff(ctx context.Context, diff *pluginsdk.ResourceDiff, meta any) error {
+	if reviewSettings := diff.Get("assignment_review_settings").([]any); len(reviewSettings) > 0 {
+		reviewSetting := reviewSettings[0].(map[string]any)
 		if reviewSetting["enabled"].(bool) &&
 			(reviewSetting["duration_in_days"] == 0 ||
 				len(reviewSetting["review_frequency"].(string)) == 0 ||
 				len(reviewSetting["access_review_timeout_behavior"].(string)) == 0) {
-			return fmt.Errorf("`duration_in_days`, `review_frequency`, `access_review_timeout_behavior` must be set when review is enabled")
+			return errors.New("`duration_in_days`, `review_frequency`, `access_review_timeout_behavior` must be set when review is enabled")
 		}
 	}
 
 	return nil
 }
 
-func accessPackageAssignmentPolicyResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageAssignmentPolicyResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageAssignmentPolicyClient
 
 	properties, err := buildAssignmentPolicyResourceData(ctx, d, meta)
@@ -396,7 +396,7 @@ func accessPackageAssignmentPolicyResourceCreate(ctx context.Context, d *plugins
 	return accessPackageAssignmentPolicyResourceRead(ctx, d, meta)
 }
 
-func accessPackageAssignmentPolicyResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageAssignmentPolicyResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageAssignmentPolicyClient
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageAssignmentPolicyID(d.Id())
@@ -416,7 +416,7 @@ func accessPackageAssignmentPolicyResourceUpdate(ctx context.Context, d *plugins
 	return accessPackageAssignmentPolicyResourceRead(ctx, d, meta)
 }
 
-func accessPackageAssignmentPolicyResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageAssignmentPolicyResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageAssignmentPolicyClient
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageAssignmentPolicyID(d.Id())
@@ -451,7 +451,7 @@ func accessPackageAssignmentPolicyResourceRead(ctx context.Context, d *pluginsdk
 	return nil
 }
 
-func accessPackageAssignmentPolicyResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageAssignmentPolicyResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageAssignmentPolicyClient
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageAssignmentPolicyID(d.Id())
@@ -476,7 +476,7 @@ func accessPackageAssignmentPolicyResourceDelete(ctx context.Context, d *plugins
 	return nil
 }
 
-func buildAssignmentPolicyResourceData(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) (*beta.AccessPackageAssignmentPolicy, error) {
+func buildAssignmentPolicyResourceData(ctx context.Context, d *pluginsdk.ResourceData, meta any) (*beta.AccessPackageAssignmentPolicy, error) {
 	accessPackageClient := meta.(*clients.Client).IdentityGovernance.AccessPackageClient
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageID(d.Get("access_package_id").(string))
 
@@ -486,7 +486,7 @@ func buildAssignmentPolicyResourceData(ctx context.Context, d *pluginsdk.Resourc
 			log.Printf("[DEBUG] %s was not found - removing from state!", id)
 		}
 
-		return nil, fmt.Errorf("retrieving %s: %v", id, err)
+		return nil, fmt.Errorf("retrieving %s: %+v", id, err)
 	}
 
 	properties := beta.AccessPackageAssignmentPolicy{
@@ -496,24 +496,24 @@ func buildAssignmentPolicyResourceData(ctx context.Context, d *pluginsdk.Resourc
 		DisplayName:        nullable.NoZero(d.Get("display_name").(string)),
 		DurationInDays:     nullable.Value(int64(d.Get("duration_in_days").(int))),
 		ExpirationDateTime: nullable.NoZero(d.Get("expiration_date").(string)),
-		Questions:          expandAccessPackageQuestions(d.Get("question").([]interface{})),
+		Questions:          expandAccessPackageQuestions(d.Get("question").([]any)),
 	}
 
-	requestApprovalSettings, err := expandApprovalSettings(d.Get("approval_settings").([]interface{}))
+	requestApprovalSettings, err := expandApprovalSettings(d.Get("approval_settings").([]any))
 	if err != nil {
-		return nil, fmt.Errorf("expanding `approval_settings`: %v", err)
+		return nil, fmt.Errorf("expanding `approval_settings`: %+v", err)
 	}
 	properties.RequestApprovalSettings = requestApprovalSettings
 
-	requestorSettings, err := expandRequestorSettings(d.Get("requestor_settings").([]interface{}))
+	requestorSettings, err := expandRequestorSettings(d.Get("requestor_settings").([]any))
 	if err != nil {
-		return nil, fmt.Errorf("building `requestor_settings`: %v", err)
+		return nil, fmt.Errorf("building `requestor_settings`: %+v", err)
 	}
 	properties.RequestorSettings = requestorSettings
 
-	reviewSettings, err := expandAssignmentReviewSettings(d.Get("assignment_review_settings").([]interface{}))
+	reviewSettings, err := expandAssignmentReviewSettings(d.Get("assignment_review_settings").([]any))
 	if err != nil {
-		return nil, fmt.Errorf("building `assignment_review_settings`: %v", err)
+		return nil, fmt.Errorf("building `assignment_review_settings`: %+v", err)
 	}
 	properties.AccessReviewSettings = reviewSettings
 

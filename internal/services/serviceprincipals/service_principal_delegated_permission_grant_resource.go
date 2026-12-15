@@ -98,7 +98,7 @@ func servicePrincipalDelegatedPermissionGrantResource() *pluginsdk.Resource {
 	}
 }
 
-func servicePrincipalDelegatedPermissionGrantResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalDelegatedPermissionGrantResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.OAuth2PermissionGrantClient
 	servicePrincipalClient := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
@@ -162,7 +162,7 @@ func servicePrincipalDelegatedPermissionGrantResourceCreate(ctx context.Context,
 	return servicePrincipalDelegatedPermissionGrantResourceRead(ctx, d, meta)
 }
 
-func servicePrincipalDelegatedPermissionGrantResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalDelegatedPermissionGrantResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.OAuth2PermissionGrantClient
 
 	id, err := stable.ParseOAuth2PermissionGrantID(d.Id())
@@ -181,7 +181,7 @@ func servicePrincipalDelegatedPermissionGrantResourceUpdate(ctx context.Context,
 	return servicePrincipalDelegatedPermissionGrantResourceRead(ctx, d, meta)
 }
 
-func servicePrincipalDelegatedPermissionGrantResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalDelegatedPermissionGrantResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.OAuth2PermissionGrantClient
 
 	id, err := stable.ParseOAuth2PermissionGrantID(d.Id())
@@ -212,7 +212,7 @@ func servicePrincipalDelegatedPermissionGrantResourceRead(ctx context.Context, d
 	return nil
 }
 
-func servicePrincipalDelegatedPermissionGrantResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalDelegatedPermissionGrantResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.OAuth2PermissionGrantClient
 
 	id, err := stable.ParseOAuth2PermissionGrantID(d.Id())

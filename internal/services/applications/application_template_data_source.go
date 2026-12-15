@@ -5,6 +5,7 @@ package applications
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -96,7 +97,7 @@ func applicationTemplateDataSource() *pluginsdk.Resource {
 	}
 }
 
-func applicationTemplateDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationTemplateDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationTemplateClient
 
 	var template *stable.ApplicationTemplate
@@ -138,11 +139,11 @@ func applicationTemplateDataSourceRead(ctx context.Context, d *pluginsdk.Resourc
 	}
 
 	if template == nil {
-		return tf.ErrorDiagF(fmt.Errorf("app was unexpectedly nil"), "Application template not found")
+		return tf.ErrorDiagF(errors.New("app was unexpectedly nil"), "Application template not found")
 	}
 
 	if template.Id == nil {
-		return tf.ErrorDiagF(fmt.Errorf("ID returned for application template is nil"), "Bad API Response")
+		return tf.ErrorDiagF(errors.New("ID returned for application template is nil"), "Bad API Response")
 	}
 
 	d.SetId(*template.Id) // azignore:AZR001 - the data source ID is the bare template ID and is relied upon by users

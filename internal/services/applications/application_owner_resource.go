@@ -44,7 +44,7 @@ func (r ApplicationOwnerResource) Description() string {
 		"~> This resource is incompatible with the `azuread_application` resource, instead use this with the `azuread_application_registration` resource."
 }
 
-func (r ApplicationOwnerResource) ModelObject() interface{} {
+func (r ApplicationOwnerResource) ModelObject() any {
 	return &ApplicationOwnerModel{}
 }
 

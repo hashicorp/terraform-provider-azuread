@@ -96,7 +96,7 @@ func (f flexibleFederatedIdentityCredentialResource) Attributes() map[string]*pl
 	}
 }
 
-func (f flexibleFederatedIdentityCredentialResource) ModelObject() interface{} {
+func (f flexibleFederatedIdentityCredentialResource) ModelObject() any {
 	return &flexibleFederatedIdentityCredentialModel{}
 }
 

@@ -33,7 +33,7 @@ func DiagFromErr(err error) Diagnostics {
 }
 
 // DiagErrorf is a wrapper around the DiagErrorf function in the Plugin SDK diag package
-func DiagErrorf(format string, a ...interface{}) Diagnostics {
+func DiagErrorf(format string, a ...any) Diagnostics {
 	return Diagnostics{
 		Diagnostic{
 			Severity: DiagError,

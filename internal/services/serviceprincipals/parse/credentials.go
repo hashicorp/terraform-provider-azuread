@@ -29,7 +29,7 @@ func (id CredentialId) String() string {
 func SigningCertificateID(idString string) (*CredentialId, error) {
 	id, err := ObjectSubResourceID(idString, "tokenSigningCertificate")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse signing certificate ID: %v", err)
+		return nil, fmt.Errorf("unable to parse signing certificate ID: %+v", err)
 	}
 
 	return &CredentialId{
@@ -42,7 +42,7 @@ func SigningCertificateID(idString string) (*CredentialId, error) {
 func CertificateID(idString string) (*CredentialId, error) {
 	id, err := ObjectSubResourceID(idString, "certificate")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Certificate ID: %v", err)
+		return nil, fmt.Errorf("unable to parse Certificate ID: %+v", err)
 	}
 
 	return &CredentialId{
@@ -55,7 +55,7 @@ func CertificateID(idString string) (*CredentialId, error) {
 func PasswordID(idString string) (*CredentialId, error) {
 	id, err := ObjectSubResourceID(idString, "password")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Password ID: %v", err)
+		return nil, fmt.Errorf("unable to parse Password ID: %+v", err)
 	}
 
 	return &CredentialId{

@@ -34,7 +34,7 @@ func ResourceAdministrativeUnitRoleMemberInstanceResourceV0() *pluginsdk.Resourc
 	}
 }
 
-func ResourceAdministrativeUnitRoleMemberInstanceStateUpgradeV0(_ context.Context, rawState map[string]interface{}, _ interface{}) (map[string]interface{}, error) {
+func ResourceAdministrativeUnitRoleMemberInstanceStateUpgradeV0(_ context.Context, rawState map[string]any, _ any) (map[string]any, error) {
 	log.Println("[DEBUG] Migrating ID from v0 to v1 format")
 	oldId, err := parse.AdministrativeUnitRoleMemberID(rawState["id"].(string))
 	if err != nil {

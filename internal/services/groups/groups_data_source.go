@@ -134,7 +134,7 @@ func groupsDataSource() *pluginsdk.Resource {
 	}
 }
 
-func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Groups.GroupClientBeta
 
 	var groups []beta.Group
@@ -143,9 +143,9 @@ func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta i
 	returnAll := d.Get("return_all").(bool)
 	displayNamePrefix := d.Get("display_name_prefix").(string)
 
-	var displayNames []interface{}
+	var displayNames []any
 	if v, ok := d.GetOk("display_names"); ok {
-		displayNames = v.([]interface{})
+		displayNames = v.([]any)
 	}
 
 	var filter []string
@@ -216,7 +216,7 @@ func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta i
 
 			groups = append(groups, (*resp.Model)[0])
 		}
-	} else if objectIds, ok := d.Get("object_ids").([]interface{}); ok && len(objectIds) > 0 {
+	} else if objectIds, ok := d.Get("object_ids").([]any); ok && len(objectIds) > 0 {
 		expectedCount = len(objectIds)
 		for _, v := range objectIds {
 			id := beta.NewGroupID(v.(string))
@@ -244,7 +244,7 @@ func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta i
 
 	newDisplayNames := make([]string, 0)
 	newObjectIds := make([]string, 0)
-	groupList := make([]map[string]interface{}, 0)
+	groupList := make([]map[string]any, 0)
 
 	for _, group := range groups {
 		if group.Id == nil {
@@ -257,7 +257,7 @@ func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta i
 		newObjectIds = append(newObjectIds, *group.Id)
 		newDisplayNames = append(newDisplayNames, group.DisplayName.GetOrZero())
 
-		g := make(map[string]interface{})
+		g := make(map[string]any)
 		g["display_name"] = group.DisplayName.GetOrZero()
 		g["mail_enabled"] = group.MailEnabled.GetOrZero()
 		g["object_id"] = group.Id

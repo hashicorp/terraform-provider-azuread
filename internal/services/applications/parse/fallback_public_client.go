@@ -39,7 +39,7 @@ func ParseFallbackPublicClientID(input string) (*FallbackPublicClientId, error) 
 }
 
 // ValidateFallbackPublicClientID checks that 'input' can be parsed as an Application ID
-func ValidateFallbackPublicClientID(input interface{}, key string) (warnings []string, errors []error) {
+func ValidateFallbackPublicClientID(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
 		errors = append(errors, fmt.Errorf("expected %q to be a string", key))

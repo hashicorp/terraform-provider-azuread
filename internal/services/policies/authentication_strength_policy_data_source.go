@@ -14,7 +14,6 @@ import (
 	"github.com/hashicorp/go-azure-helpers/lang/response"
 	"github.com/hashicorp/go-azure-sdk/microsoft-graph/common-types/stable"
 	"github.com/hashicorp/go-azure-sdk/microsoft-graph/policies/stable/authenticationstrengthpolicy"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azuread/internal/helpers/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azuread/internal/helpers/tf/validation"
 	"github.com/hashicorp/terraform-provider-azuread/internal/sdk"
@@ -46,8 +45,8 @@ type AuthenticationStrengthPolicyCombinationConfigurationModel struct {
 
 type AuthenticationStrengthPolicyDataSource struct{}
 
-func (r AuthenticationStrengthPolicyDataSource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r AuthenticationStrengthPolicyDataSource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"object_id": {
 			Description:  "The object ID of the authentication strength policy.",
 			Type:         pluginsdk.TypeString,
@@ -68,8 +67,8 @@ func (r AuthenticationStrengthPolicyDataSource) Arguments() map[string]*schema.S
 	}
 }
 
-func (r AuthenticationStrengthPolicyDataSource) Attributes() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r AuthenticationStrengthPolicyDataSource) Attributes() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"description": {
 			Description: "The description of this authentication strength policy.",
 			Type:        pluginsdk.TypeString,
@@ -144,7 +143,7 @@ func (r AuthenticationStrengthPolicyDataSource) Attributes() map[string]*schema.
 	}
 }
 
-func (r AuthenticationStrengthPolicyDataSource) ModelObject() interface{} {
+func (r AuthenticationStrengthPolicyDataSource) ModelObject() any {
 	return &AuthenticationStrengthPolicyDataSourceModel{}
 }
 

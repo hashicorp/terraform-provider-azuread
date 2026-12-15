@@ -19,4 +19,4 @@ if [[ -z "${RELEASE}" ]]; then
   exit 3
 fi
 
-printf "%s" "${RELEASE}" > version/VERSION
+printf "%s" "${RELEASE}" >version/VERSION

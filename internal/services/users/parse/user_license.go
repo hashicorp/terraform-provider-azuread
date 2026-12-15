@@ -26,7 +26,7 @@ func (id UserLicenseId) ID() string {
 func UserLicenseID(idString string) (*UserLicenseId, error) {
 	id, err := ObjectSubResourceID(idString, "license")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse User License ID: %v", err)
+		return nil, fmt.Errorf("unable to parse User License ID: %+v", err)
 	}
 
 	return &UserLicenseId{
@@ -36,7 +36,7 @@ func UserLicenseID(idString string) (*UserLicenseId, error) {
 	}, nil
 }
 
-func ValidateUserLicenseID(input interface{}, key string) (warnings []string, errors []error) {
+func ValidateUserLicenseID(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
 		errors = append(errors, fmt.Errorf("expected %q to be a string", key))

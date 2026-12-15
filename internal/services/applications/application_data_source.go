@@ -515,7 +515,7 @@ func applicationDataSource() *pluginsdk.Resource {
 	}
 }
 
-func applicationDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 	clientBeta := meta.(*clients.Client).Applications.ApplicationClientBeta
 	ownerClient := meta.(*clients.Client).Applications.ApplicationOwnerClient
@@ -582,11 +582,11 @@ func applicationDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, m
 	}
 
 	if app == nil {
-		return tf.ErrorDiagF(fmt.Errorf("app was unexpectedly nil"), "Application not found")
+		return tf.ErrorDiagF(errors.New("app was unexpectedly nil"), "Application not found")
 	}
 
 	if app.Id == nil {
-		return tf.ErrorDiagF(fmt.Errorf("nil object ID returned for application"), "Bad API Response")
+		return tf.ErrorDiagF(errors.New("nil object ID returned for application"), "Bad API Response")
 	}
 
 	id := stable.NewApplicationID(*app.Id)

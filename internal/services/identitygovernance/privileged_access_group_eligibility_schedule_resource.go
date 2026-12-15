@@ -5,6 +5,7 @@ package identitygovernance
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -37,7 +38,7 @@ func (r PrivilegedAccessGroupEligibilityScheduleResource) Description() string {
 	return "Manages an eligible assignment to a privileged access group."
 }
 
-func (r PrivilegedAccessGroupEligibilityScheduleResource) ModelObject() interface{} {
+func (r PrivilegedAccessGroupEligibilityScheduleResource) ModelObject() any {
 	return &PrivilegedAccessGroupScheduleModel{}
 }
 
@@ -84,19 +85,19 @@ func (r PrivilegedAccessGroupEligibilityScheduleResource) Create() sdk.ResourceF
 
 			resp, err := client.CreatePrivilegedAccessGroupEligibilityScheduleRequest(ctx, properties, privilegedaccessgroupeligibilityschedulerequest.DefaultCreatePrivilegedAccessGroupEligibilityScheduleRequestOperationOptions())
 			if err != nil {
-				return fmt.Errorf("creating eligibility schedule request: %v", err)
+				return fmt.Errorf("creating eligibility schedule request: %+v", err)
 			}
 
 			request := resp.Model
 			if request == nil {
-				return fmt.Errorf("creating eligibility schedule request: model was nil")
+				return errors.New("creating eligibility schedule request: model was nil")
 			}
 			if request.Id == nil || *request.Id == "" {
-				return fmt.Errorf("creating eligibility schedule request: ID returned for request is nil/empty")
+				return errors.New("creating eligibility schedule request: ID returned for request is nil/empty")
 			}
 
 			if pointer.From(request.Status) == PrivilegedAccessGroupScheduleRequestStatusFailed {
-				return fmt.Errorf("creating eligibility schedule request: request is in a failed state")
+				return errors.New("creating eligibility schedule request: request is in a failed state")
 			}
 
 			resourceId, err := parse.ParsePrivilegedAccessGroupScheduleID(request.TargetScheduleId.GetOrZero())
@@ -164,7 +165,7 @@ func (r PrivilegedAccessGroupEligibilityScheduleResource) Read() sdk.ResourceFun
 			}
 			requestsResp, err := requestsClient.ListPrivilegedAccessGroupEligibilityScheduleRequests(ctx, options)
 			if err != nil {
-				return fmt.Errorf("listing requests: %v", err)
+				return fmt.Errorf("listing requests: %+v", err)
 			}
 
 			var request *stable.PrivilegedAccessGroupEligibilityScheduleRequest
@@ -263,19 +264,19 @@ func (r PrivilegedAccessGroupEligibilityScheduleResource) Update() sdk.ResourceF
 
 			resp, err := client.CreatePrivilegedAccessGroupEligibilityScheduleRequest(ctx, properties, privilegedaccessgroupeligibilityschedulerequest.DefaultCreatePrivilegedAccessGroupEligibilityScheduleRequestOperationOptions())
 			if err != nil {
-				return fmt.Errorf("creating updated eligibility schedule request: %v", err)
+				return fmt.Errorf("creating updated eligibility schedule request: %+v", err)
 			}
 
 			request := resp.Model
 			if request == nil {
-				return fmt.Errorf("creating updated eligibility schedule request: model was nil")
+				return errors.New("creating updated eligibility schedule request: model was nil")
 			}
 			if request.Id == nil || *request.Id == "" {
-				return fmt.Errorf("creating updated eligibility schedule request: ID returned for request is nil/empty")
+				return errors.New("creating updated eligibility schedule request: ID returned for request is nil/empty")
 			}
 
 			if pointer.From(request.Status) == PrivilegedAccessGroupScheduleRequestStatusFailed {
-				return fmt.Errorf("creating updated eligibility schedule request: request is in a failed state")
+				return errors.New("creating updated eligibility schedule request: request is in a failed state")
 			}
 
 			newResourceId, err := parse.ParsePrivilegedAccessGroupScheduleID(request.TargetScheduleId.GetOrZero())
@@ -348,7 +349,7 @@ func cancelEligibilityRequest(ctx context.Context, metadata sdk.ResourceMetaData
 			return metadata.MarkAsGone(id)
 		}
 
-		return fmt.Errorf("canceling %s: %v", id, err)
+		return fmt.Errorf("canceling %s: %+v", id, err)
 	}
 
 	return nil
@@ -367,7 +368,7 @@ func revokeEligibilityRequest(ctx context.Context, metadata sdk.ResourceMetaData
 			return metadata.MarkAsGone(&id)
 		}
 
-		return fmt.Errorf("creating schedule removal request: %v", err)
+		return fmt.Errorf("creating schedule removal request: %+v", err)
 	}
 
 	return nil

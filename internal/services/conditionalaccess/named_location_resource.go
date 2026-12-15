@@ -140,11 +140,11 @@ func namedLocationResource() *pluginsdk.Resource {
 	}
 }
 
-func namedLocationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func namedLocationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ConditionalAccess.NamedLocationClient
 
 	if v, ok := d.GetOk("ip"); ok {
-		properties := expandIPNamedLocation(v.([]interface{}))
+		properties := expandIPNamedLocation(v.([]any))
 		if properties == nil {
 			return tf.ErrorDiagF(errors.New("expanding `ip` block returned nil"), "Could not create named location")
 		}
@@ -176,7 +176,7 @@ func namedLocationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData,
 
 		d.SetId(id.ID())
 	} else if v, ok = d.GetOk("country"); ok {
-		properties := expandCountryNamedLocation(v.([]interface{}))
+		properties := expandCountryNamedLocation(v.([]any))
 		if properties == nil {
 			return tf.ErrorDiagF(errors.New("expanding `country` block returned nil"), "Could not create named location")
 		}
@@ -212,7 +212,7 @@ func namedLocationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData,
 	return namedLocationResourceRead(ctx, d, meta)
 }
 
-func namedLocationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func namedLocationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ConditionalAccess.NamedLocationClient
 
 	id, err := stable.ParseIdentityConditionalAccessNamedLocationID(d.Id())
@@ -221,7 +221,7 @@ func namedLocationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData,
 	}
 
 	if v, ok := d.GetOk("ip"); ok {
-		properties := expandIPNamedLocation(v.([]interface{}))
+		properties := expandIPNamedLocation(v.([]any))
 		if properties == nil {
 			return tf.ErrorDiagF(errors.New("expanding `ip` block returned nil"), "Updating %s", id)
 		}
@@ -238,7 +238,7 @@ func namedLocationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData,
 			return tf.ErrorDiagF(err, "waiting for update of %s", id)
 		}
 	} else if v, ok := d.GetOk("country"); ok {
-		properties := expandCountryNamedLocation(v.([]interface{}))
+		properties := expandCountryNamedLocation(v.([]any))
 		if properties == nil {
 			return tf.ErrorDiagF(errors.New("expanding `country` block returned nil"), "Updating %s", id)
 		}
@@ -259,7 +259,7 @@ func namedLocationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData,
 	return namedLocationResourceRead(ctx, d, meta)
 }
 
-func namedLocationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func namedLocationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ConditionalAccess.NamedLocationClient
 
 	id, err := stable.ParseIdentityConditionalAccessNamedLocationID(d.Id())
@@ -303,7 +303,7 @@ func namedLocationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, m
 	return nil
 }
 
-func namedLocationResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func namedLocationResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ConditionalAccess.NamedLocationClient
 
 	id, err := stable.ParseIdentityConditionalAccessNamedLocationID(d.Id())
@@ -312,7 +312,7 @@ func namedLocationResourceDelete(ctx context.Context, d *pluginsdk.ResourceData,
 	}
 
 	if v, ok := d.GetOk("ip"); ok {
-		properties := expandIPNamedLocation(v.([]interface{}))
+		properties := expandIPNamedLocation(v.([]any))
 		properties.IsTrusted = pointer.To(false)
 
 		if resp, err := client.UpdateConditionalAccessNamedLocation(ctx, *id, properties, conditionalaccessnamedlocation.DefaultUpdateConditionalAccessNamedLocationOperationOptions()); err != nil {
@@ -357,7 +357,7 @@ func namedLocationResourceDelete(ctx context.Context, d *pluginsdk.ResourceData,
 	return nil
 }
 
-func ipNamedLocationWait(client *conditionalaccessnamedlocation.ConditionalAccessNamedLocationClient, id *stable.IdentityConditionalAccessNamedLocationId, v interface{}) consistency.ChangeFunc {
+func ipNamedLocationWait(client *conditionalaccessnamedlocation.ConditionalAccessNamedLocationClient, id *stable.IdentityConditionalAccessNamedLocationId, v any) consistency.ChangeFunc {
 	return func(ctx context.Context) (*bool, error) {
 		resp, err := client.GetConditionalAccessNamedLocation(ctx, *id, conditionalaccessnamedlocation.DefaultGetConditionalAccessNamedLocationOperationOptions())
 		if err != nil {
@@ -374,8 +374,8 @@ func ipNamedLocationWait(client *conditionalaccessnamedlocation.ConditionalAcces
 		}
 
 		if locationRaw := flattenIPNamedLocation(&namedLocation); len(locationRaw) > 0 {
-			location := locationRaw[0].(map[string]interface{})
-			ip := v.([]interface{})[0].(map[string]interface{})
+			location := locationRaw[0].(map[string]any)
+			ip := v.([]any)[0].(map[string]any)
 
 			if !reflect.DeepEqual(location["ip_ranges"], ip["ip_ranges"]) {
 				return pointer.To(false), nil
@@ -414,7 +414,7 @@ func ipNamedLocationTrustedDeleteWait(client *conditionalaccessnamedlocation.Con
 	}
 }
 
-func countryNamedLocationWait(client *conditionalaccessnamedlocation.ConditionalAccessNamedLocationClient, id *stable.IdentityConditionalAccessNamedLocationId, v interface{}) consistency.ChangeFunc {
+func countryNamedLocationWait(client *conditionalaccessnamedlocation.ConditionalAccessNamedLocationClient, id *stable.IdentityConditionalAccessNamedLocationId, v any) consistency.ChangeFunc {
 	return func(ctx context.Context) (*bool, error) {
 		resp, err := client.GetConditionalAccessNamedLocation(ctx, *id, conditionalaccessnamedlocation.DefaultGetConditionalAccessNamedLocationOperationOptions())
 		if err != nil {
@@ -431,8 +431,8 @@ func countryNamedLocationWait(client *conditionalaccessnamedlocation.Conditional
 		}
 
 		if locationRaw := flattenCountryNamedLocation(&namedLocation); len(locationRaw) > 0 {
-			location := locationRaw[0].(map[string]interface{})
-			ip := v.([]interface{})[0].(map[string]interface{})
+			location := locationRaw[0].(map[string]any)
+			ip := v.([]any)[0].(map[string]any)
 
 			if !reflect.DeepEqual(location["countries_and_regions"], ip["countries_and_regions"]) {
 				return pointer.To(false), nil

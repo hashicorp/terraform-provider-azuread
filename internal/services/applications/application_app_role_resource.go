@@ -48,7 +48,7 @@ func (r ApplicationAppRoleResource) Description() string {
 		"This resource is analogous to the `app_role` block in the `azuread_application` resource. When using these resources together, you should use the `ignore_changes` [lifecycle meta-argument](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle) (see example below)."
 }
 
-func (r ApplicationAppRoleResource) ModelObject() interface{} {
+func (r ApplicationAppRoleResource) ModelObject() any {
 	return &ApplicationAppRoleModel{}
 }
 

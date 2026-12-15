@@ -6,7 +6,6 @@ package synchronization
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"strings"
 	"time"
@@ -111,7 +110,7 @@ func synchronizationJobResource() *pluginsdk.Resource {
 	}
 }
 
-func synchronizationJobResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func synchronizationJobResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Synchronization.SynchronizationJobClient
 	servicePrincipalClient := meta.(*clients.Client).Synchronization.ServicePrincipalClient
 
@@ -160,7 +159,7 @@ func synchronizationJobResourceCreate(ctx context.Context, d *pluginsdk.Resource
 			if response.WasNotFound(resp.HttpResponse) {
 				return pointer.To(false), nil
 			}
-			return pointer.To(false), fmt.Errorf("retrieving synchronization job")
+			return pointer.To(false), errors.New("retrieving synchronization job")
 		}
 		return pointer.To(true), nil
 	}); err != nil {
@@ -179,7 +178,7 @@ func synchronizationJobResourceCreate(ctx context.Context, d *pluginsdk.Resource
 	return synchronizationJobResourceRead(ctx, d, meta)
 }
 
-func synchronizationJobResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func synchronizationJobResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Synchronization.SynchronizationJobClient
 
 	id, err := stable.ParseServicePrincipalIdSynchronizationJobID(d.Id())
@@ -211,7 +210,7 @@ func synchronizationJobResourceRead(ctx context.Context, d *pluginsdk.ResourceDa
 	return nil
 }
 
-func synchronizationJobResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func synchronizationJobResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Synchronization.SynchronizationJobClient
 
 	id, err := stable.ParseServicePrincipalIdSynchronizationJobID(d.Id())
@@ -234,7 +233,7 @@ func synchronizationJobResourceUpdate(ctx context.Context, d *pluginsdk.Resource
 	return synchronizationJobResourceRead(ctx, d, meta)
 }
 
-func synchronizationJobResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func synchronizationJobResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Synchronization.SynchronizationJobClient
 
 	id, err := stable.ParseServicePrincipalIdSynchronizationJobID(d.Id())

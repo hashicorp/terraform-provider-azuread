@@ -286,7 +286,7 @@ func servicePrincipalData() *pluginsdk.Resource {
 	}
 }
 
-func servicePrincipalDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 	clientBeta := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClientBeta
 

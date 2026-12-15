@@ -182,7 +182,7 @@ func applicationResource() *pluginsdk.Resource {
 							Type:        pluginsdk.TypeInt,
 							Optional:    true,
 							Default:     1,
-							ValidateDiagFunc: func(i interface{}, path cty.Path) (ret pluginsdk.Diagnostics) {
+							ValidateDiagFunc: func(i any, path cty.Path) (ret pluginsdk.Diagnostics) {
 								v, ok := i.(int)
 								if !ok {
 									ret = append(ret, pluginsdk.Diagnostic{
@@ -689,7 +689,7 @@ func applicationResource() *pluginsdk.Resource {
 	}
 }
 
-func applicationResourceCustomizeDiff(ctx context.Context, diff *pluginsdk.ResourceDiff, meta interface{}) error {
+func applicationResourceCustomizeDiff(ctx context.Context, diff *pluginsdk.ResourceDiff, meta any) error {
 	var cancel context.CancelFunc
 	ctx, cancel = context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
@@ -706,7 +706,7 @@ func applicationResourceCustomizeDiff(ctx context.Context, diff *pluginsdk.Resou
 		if result != nil && len(*result) > 0 {
 			for _, existingApp := range *result {
 				if existingApp.Id == nil {
-					return fmt.Errorf("API error: application returned with nil object ID during duplicate name check")
+					return errors.New("API error: application returned with nil object ID during duplicate name check")
 				}
 				if diff.Id() == "" || diff.Id() == *existingApp.Id {
 					return tf.ImportAsDuplicateError("azuread_application", *existingApp.Id, newDisplayName.(string))
@@ -717,7 +717,7 @@ func applicationResourceCustomizeDiff(ctx context.Context, diff *pluginsdk.Resou
 
 	// Validate roles and scopes to check for duplicate IDs or values
 	if err := applicationValidateRolesScopes(diff.Get("app_role").(*pluginsdk.Set).List(), diff.Get("api.0.oauth2_permission_scope").(*pluginsdk.Set).List()); err != nil {
-		return fmt.Errorf("checking for duplicate app roles / OAuth2.0 permission scopes: %v", err)
+		return fmt.Errorf("checking for duplicate app roles / OAuth2.0 permission scopes: %+v", err)
 	}
 
 	// If app roles or permission scopes have changed, the corresponding maps indexed by value will also change
@@ -758,7 +758,7 @@ func applicationResourceCustomizeDiff(ctx context.Context, diff *pluginsdk.Resou
 
 		// scope name maximum length is 40 characters with personal account sign-ins
 		for _, raw := range oauth2PermissionScopes {
-			scope := raw.(map[string]interface{})
+			scope := raw.(map[string]any)
 			if v, ok := scope["value"]; ok {
 				if len(v.(string)) > 40 {
 					return fmt.Errorf("`value` property in the `oauth2_permission_scope` block must be 40 characters or less when `sign_in_audience` is %q or %q",
@@ -775,7 +775,7 @@ func applicationResourceCustomizeDiff(ctx context.Context, diff *pluginsdk.Resou
 
 		// scope name maximum length is 40 characters with personal account sign-ins
 		for _, raw := range oauth2PermissionScopes {
-			scope := raw.(map[string]interface{})
+			scope := raw.(map[string]any)
 			if v, ok := scope["value"]; ok {
 				if len(v.(string)) > 40 {
 					return fmt.Errorf("`value` property in the `oauth2_permission_scope` block must be 40 characters or less when `sign_in_audience` is %q or %q",
@@ -825,9 +825,9 @@ func applicationResourceCustomizeDiff(ctx context.Context, diff *pluginsdk.Resou
 		}
 		totalPermissions := 0
 		for _, raw := range requiredResourceAccess {
-			v := raw.(map[string]interface{})
+			v := raw.(map[string]any)
 			if resourceAccess, ok := v["resource_access"]; ok {
-				permissionCount := len(resourceAccess.([]interface{}))
+				permissionCount := len(resourceAccess.([]any))
 				if permissionCount > 30 {
 					return fmt.Errorf("maximum of 30 `resource_access` blocks for each `required_resource_access` block are supported when `sign_in_audience` is %q or %q",
 						SignInAudienceAzureADandPersonalMicrosoftAccount, SignInAudiencePersonalMicrosoftAccount)
@@ -855,10 +855,10 @@ func applicationDiffSuppress(k, old, new string, d *pluginsdk.ResourceData) bool
 	suppress := false
 	switch {
 	case k == "api.#" && old == "1" && new == "0":
-		apiRaw := d.Get("api").([]interface{})
+		apiRaw := d.Get("api").([]any)
 		if len(apiRaw) == 1 {
 			suppress = true
-			api := apiRaw[0].(map[string]interface{})
+			api := apiRaw[0].(map[string]any)
 			if v, ok := api["known_client_applications"]; ok && len(v.(*pluginsdk.Set).List()) > 0 {
 				suppress = false
 			}
@@ -874,52 +874,52 @@ func applicationDiffSuppress(k, old, new string, d *pluginsdk.ResourceData) bool
 		}
 
 	case k == "optional_claims.#" && old == "1" && new == "0":
-		optionalClaimsRaw := d.Get("optional_claims").([]interface{})
+		optionalClaimsRaw := d.Get("optional_claims").([]any)
 		if len(optionalClaimsRaw) == 1 {
 			suppress = true
-			optionalClaims := optionalClaimsRaw[0].(map[string]interface{})
-			if v, ok := optionalClaims["access_token"]; ok && len(v.([]interface{})) > 0 {
+			optionalClaims := optionalClaimsRaw[0].(map[string]any)
+			if v, ok := optionalClaims["access_token"]; ok && len(v.([]any)) > 0 {
 				suppress = false
 			}
-			if v, ok := optionalClaims["id_token"]; ok && len(v.([]interface{})) > 0 {
+			if v, ok := optionalClaims["id_token"]; ok && len(v.([]any)) > 0 {
 				suppress = false
 			}
-			if v, ok := optionalClaims["saml2_token"]; ok && len(v.([]interface{})) > 0 {
+			if v, ok := optionalClaims["saml2_token"]; ok && len(v.([]any)) > 0 {
 				suppress = false
 			}
 		}
 
 	case k == "public_client.#" && old == "1" && new == "0":
-		publicClientRaw := d.Get("public_client").([]interface{})
+		publicClientRaw := d.Get("public_client").([]any)
 		if len(publicClientRaw) == 1 {
 			suppress = true
-			publicClient := publicClientRaw[0].(map[string]interface{})
+			publicClient := publicClientRaw[0].(map[string]any)
 			if v, ok := publicClient["redirect_uris"]; ok && len(v.(*pluginsdk.Set).List()) > 0 {
 				suppress = false
 			}
 		}
 
 	case k == "single_page_application.#" && old == "1" && new == "0":
-		spaRaw := d.Get("single_page_application").([]interface{})
+		spaRaw := d.Get("single_page_application").([]any)
 		if len(spaRaw) == 1 {
 			suppress = true
-			spa := spaRaw[0].(map[string]interface{})
+			spa := spaRaw[0].(map[string]any)
 			if v, ok := spa["redirect_uris"]; ok && len(v.(*pluginsdk.Set).List()) > 0 {
 				suppress = false
 			}
 		}
 
 	case k == "web.#" && old == "1" && new == "0":
-		webRaw := d.Get("web").([]interface{})
+		webRaw := d.Get("web").([]any)
 		if len(webRaw) == 1 {
 			suppress = true
-			web := webRaw[0].(map[string]interface{})
+			web := webRaw[0].(map[string]any)
 			if v, ok := web["redirect_uris"]; ok && len(v.(*pluginsdk.Set).List()) > 0 {
 				suppress = false
 			}
 			if b, ok := web["implicit_grant"]; ok {
-				if implicitGrantRaw := b.([]interface{}); len(implicitGrantRaw) > 0 {
-					implicitGrant := implicitGrantRaw[0].(map[string]interface{})
+				if implicitGrantRaw := b.([]any); len(implicitGrantRaw) > 0 {
+					implicitGrant := implicitGrantRaw[0].(map[string]any)
 					if v, ok := implicitGrant["access_token_issuance_enabled"]; ok && v.(bool) {
 						suppress = false
 					}
@@ -931,10 +931,10 @@ func applicationDiffSuppress(k, old, new string, d *pluginsdk.ResourceData) bool
 		}
 
 	case k == "web.0.implicit_grant.#" && old == "1" && new == "0":
-		implicitGrantRaw := d.Get("web.0.implicit_grant").([]interface{})
+		implicitGrantRaw := d.Get("web.0.implicit_grant").([]any)
 		if len(implicitGrantRaw) == 1 {
 			suppress = true
-			implicitGrant := implicitGrantRaw[0].(map[string]interface{})
+			implicitGrant := implicitGrantRaw[0].(map[string]any)
 			if v, ok := implicitGrant["access_token_issuance_enabled"]; ok && v.(bool) {
 				suppress = false
 			}
@@ -947,7 +947,7 @@ func applicationDiffSuppress(k, old, new string, d *pluginsdk.ResourceData) bool
 	return suppress
 }
 
-func applicationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 	clientBeta := meta.(*clients.Client).Applications.ApplicationClientBeta
 	appTemplateClient := meta.(*clients.Client).Applications.ApplicationTemplateClient
@@ -984,7 +984,7 @@ func applicationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, m
 
 	var tags []string
 	if v, ok := d.GetOk("feature_tags"); ok {
-		tags = applications.ExpandFeatures(v.([]interface{}))
+		tags = applications.ExpandFeatures(v.([]any))
 	} else {
 		tags = tf.ExpandStringSlice(d.Get("tags").(*pluginsdk.Set).List())
 	}
@@ -1004,7 +1004,7 @@ func applicationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, m
 		if err != nil {
 			return tf.ErrorDiagF(err, "Failed to generate a UUID")
 		}
-		tempDisplayName := fmt.Sprintf("TERRAFORM_INSTANTIATE_%s", uuid)
+		tempDisplayName := "TERRAFORM_INSTANTIATE_" + uuid
 
 		// Instantiate application from template gallery and return via the update function
 		properties := applicationtemplate.InstantiateRequest{
@@ -1044,7 +1044,7 @@ func applicationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, m
 			Target:     []string{"Found"},
 			Timeout:    time.Until(deadline),
 			MinTimeout: 5 * time.Second,
-			Refresh: func() (interface{}, string, error) {
+			Refresh: func() (any, string, error) {
 				// List applications with matching applicationTemplateId and displayName (using the temporary display name we generated above)
 				options := application.ListApplicationsOperationOptions{
 					Filter: pointer.To(fmt.Sprintf("applicationTemplateId eq '%s' and displayName eq '%s'", odata.EscapeSingleQuote(appTemplateId), odata.EscapeSingleQuote(tempDisplayName))),
@@ -1131,7 +1131,7 @@ func applicationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, m
 		return applicationResourceUpdate(ctx, d, meta)
 	}
 
-	api := expandApplicationApi(d.Get("api").([]interface{}))
+	api := expandApplicationApi(d.Get("api").([]any))
 
 	// API bug: cannot set `acceptMappedClaims` when holding the Application.ReadWrite.OwnedBy role
 	// See https://github.com/hashicorp/terraform-provider-azuread/issues/914
@@ -1158,14 +1158,14 @@ func applicationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, m
 		IsDeviceOnlyAuthSupported:  nullable.Value(d.Get("device_only_auth_enabled").(bool)),
 		IsFallbackPublicClient:     nullable.Value(d.Get("fallback_public_client_enabled").(bool)),
 		Notes:                      nullable.NoZero(d.Get("notes").(string)),
-		OptionalClaims:             expandApplicationOptionalClaims(d.Get("optional_claims").([]interface{})),
-		PublicClient:               expandApplicationPublicClient(d.Get("public_client").([]interface{})),
+		OptionalClaims:             expandApplicationOptionalClaims(d.Get("optional_claims").([]any)),
+		PublicClient:               expandApplicationPublicClient(d.Get("public_client").([]any)),
 		RequiredResourceAccess:     expandApplicationRequiredResourceAccess(d.Get("required_resource_access").(*pluginsdk.Set).List()),
 		ServiceManagementReference: nullable.NoZero(d.Get("service_management_reference").(string)),
 		SignInAudience:             nullable.Value(d.Get("sign_in_audience").(string)),
-		Spa:                        expandApplicationSpa(d.Get("single_page_application").([]interface{})),
+		Spa:                        expandApplicationSpa(d.Get("single_page_application").([]any)),
 		Tags:                       &tags,
-		Web:                        expandApplicationWeb(d.Get("web").([]interface{})),
+		Web:                        expandApplicationWeb(d.Get("web").([]any)),
 	}
 
 	// Generate an application password, if specified
@@ -1236,11 +1236,11 @@ func applicationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, m
 
 	// Save the password key ID and generated value to state
 	if password := d.Get("password").(*pluginsdk.Set).List(); len(password) == 1 {
-		pw := password[0].(map[string]interface{})
+		pw := password[0].(map[string]any)
 		if creds := flattenApplicationPasswordCredentials(app.PasswordCredentials); len(creds) == 1 {
 			pw["key_id"] = creds[0]["key_id"]
 			pw["value"] = creds[0]["value"]
-			tf.Set(d, "password", []interface{}{pw})
+			tf.Set(d, "password", []any{pw})
 		}
 	}
 
@@ -1251,7 +1251,7 @@ func applicationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, m
 	if err != nil {
 		return tf.ErrorDiagF(err, "Failed to generate a UUID")
 	}
-	tempDisplayName := fmt.Sprintf("TERRAFORM_UPDATE_%s", uid)
+	tempDisplayName := "TERRAFORM_UPDATE_" + uid
 	for _, displayNameToSet := range []string{tempDisplayName, displayName} {
 		resp, err := client.UpdateApplication(ctx, id, stable.Application{
 			DisplayName: nullable.Value(displayNameToSet),
@@ -1316,7 +1316,7 @@ func applicationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, m
 	return applicationResourceRead(ctx, d, meta)
 }
 
-func applicationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 	clientBeta := meta.(*clients.Client).Applications.ApplicationClientBeta
 	logoClient := meta.(*clients.Client).Applications.ApplicationLogoClient
@@ -1366,9 +1366,9 @@ func applicationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, m
 	if d.HasChange("password") {
 		oldPasswordRaw, newPasswordRaw := d.GetChange("password")
 		oldPasswordBlock := oldPasswordRaw.(*pluginsdk.Set).List()
-		oldPassword := make(map[string]interface{})
+		oldPassword := make(map[string]any)
 		if len(oldPasswordBlock) > 0 {
-			oldPassword = oldPasswordBlock[0].(map[string]interface{})
+			oldPassword = oldPasswordBlock[0].(map[string]any)
 		}
 
 		if oldPassword["key_id"] != nil {
@@ -1409,7 +1409,7 @@ func applicationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, m
 
 		// Proceed to add a new password to replace the now-removed one, if the password block is present in the configuration
 		if len(newPasswordBlock) > 0 {
-			newPassword := newPasswordBlock[0].(map[string]interface{})
+			newPassword := newPasswordBlock[0].(map[string]any)
 
 			credential, err := credentials.PasswordCredential(newPassword)
 			if err != nil {
@@ -1446,7 +1446,7 @@ func applicationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, m
 				Timeout:                   time.Until(timeout),
 				MinTimeout:                1 * time.Second,
 				ContinuousTargetOccurence: 5,
-				Refresh: func() (interface{}, string, error) {
+				Refresh: func() (any, string, error) {
 					resp, err := client.GetApplication(ctx, *id, application.DefaultGetApplicationOperationOptions())
 					if err != nil {
 						return nil, "Error", err
@@ -1478,13 +1478,13 @@ func applicationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, m
 			// Ensure the new value is persisted to state
 			newPassword["key_id"] = newCredential.KeyId.GetOrZero()
 			newPassword["value"] = newCredential.SecretText.GetOrZero()
-			tf.Set(d, "password", []interface{}{newPassword})
+			tf.Set(d, "password", []any{newPassword})
 		}
 	}
 
 	var tags []string
-	if v, ok := d.GetOk("feature_tags"); ok && len(v.([]interface{})) > 0 && d.HasChange("feature_tags") {
-		tags = applications.ExpandFeatures(v.([]interface{}))
+	if v, ok := d.GetOk("feature_tags"); ok && len(v.([]any)) > 0 && d.HasChange("feature_tags") {
+		tags = applications.ExpandFeatures(v.([]any))
 	} else {
 		tags = tf.ExpandStringSlice(d.Get("tags").(*pluginsdk.Set).List())
 	}
@@ -1502,15 +1502,15 @@ func applicationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, m
 		IsDeviceOnlyAuthSupported:  nullable.Value(d.Get("device_only_auth_enabled").(bool)),
 		IsFallbackPublicClient:     nullable.Value(d.Get("fallback_public_client_enabled").(bool)),
 		Notes:                      nullable.NoZero(d.Get("notes").(string)),
-		PublicClient:               expandApplicationPublicClient(d.Get("public_client").([]interface{})),
+		PublicClient:               expandApplicationPublicClient(d.Get("public_client").([]any)),
 		ServiceManagementReference: nullable.NoZero(d.Get("service_management_reference").(string)),
 		SignInAudience:             nullable.Value(d.Get("sign_in_audience").(string)),
-		Spa:                        expandApplicationSpa(d.Get("single_page_application").([]interface{})),
+		Spa:                        expandApplicationSpa(d.Get("single_page_application").([]any)),
 		Tags:                       &tags,
-		Web:                        expandApplicationWeb(d.Get("web").([]interface{})),
+		Web:                        expandApplicationWeb(d.Get("web").([]any)),
 	}
 
-	api := expandApplicationApi(d.Get("api").([]interface{}))
+	api := expandApplicationApi(d.Get("api").([]any))
 
 	if d.HasChange("app_role") {
 		appRoles := expandApplicationAppRoles(d.Get("app_role").(*pluginsdk.Set).List())
@@ -1535,7 +1535,7 @@ func applicationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, m
 	}
 
 	if d.HasChange("optional_claims") {
-		properties.OptionalClaims = expandApplicationOptionalClaims(d.Get("optional_claims").([]interface{}))
+		properties.OptionalClaims = expandApplicationOptionalClaims(d.Get("optional_claims").([]any))
 	}
 
 	if d.HasChange("required_resource_access") {
@@ -1603,7 +1603,7 @@ func applicationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, m
 	return applicationResourceRead(ctx, d, meta)
 }
 
-func applicationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 	clientBeta := meta.(*clients.Client).Applications.ApplicationClientBeta
 	ownerClient := meta.(*clients.Client).Applications.ApplicationOwnerClient
@@ -1635,7 +1635,7 @@ func applicationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, met
 	tf.Set(d, "client_id", app.AppId.GetOrZero())
 	tf.Set(d, "description", app.Description.GetOrZero())
 	tf.Set(d, "device_only_auth_enabled", app.IsDeviceOnlyAuthSupported.GetOrZero())
-	tf.Set(d, "disabled_by_microsoft", fmt.Sprintf("%v", app.DisabledByMicrosoftStatus.GetOrZero()))
+	tf.Set(d, "disabled_by_microsoft", app.DisabledByMicrosoftStatus.GetOrZero())
 	tf.Set(d, "display_name", app.DisplayName.GetOrZero())
 	tf.Set(d, "fallback_public_client_enabled", app.IsFallbackPublicClient.GetOrZero())
 	tf.Set(d, "feature_tags", applications.FlattenFeatures(app.Tags, false))
@@ -1669,13 +1669,13 @@ func applicationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, met
 	// The nil check is deliberate: when the API omits passwordCredentials the existing state is retained
 	if app.PasswordCredentials != nil {
 		currentPassword := d.Get("password").(*pluginsdk.Set).List()
-		passwordToSave := make([]interface{}, 0)
+		passwordToSave := make([]any, 0)
 
 		var keyIdToMatch, existingValue string
 
 		if len(currentPassword) == 1 {
-			keyIdToMatch = currentPassword[0].(map[string]interface{})["key_id"].(string)
-			existingValue = currentPassword[0].(map[string]interface{})["value"].(string)
+			keyIdToMatch = currentPassword[0].(map[string]any)["key_id"].(string)
+			existingValue = currentPassword[0].(map[string]any)["value"].(string)
 
 			for _, credential := range flattenApplicationPasswordCredentials(app.PasswordCredentials) { // azignore:AZR010 - the outer nil check intentionally retains state, see above
 				// Match against the known key ID, or select the first returned password if not present in state
@@ -1719,7 +1719,7 @@ func applicationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, met
 	}
 	tf.Set(d, "prevent_duplicate_names", preventDuplicates)
 
-	owners := make([]interface{}, 0)
+	owners := make([]any, 0)
 	if resp, err := ownerClient.ListOwners(ctx, *id, owner.DefaultListOwnersOperationOptions()); err != nil {
 		return tf.ErrorDiagPathF(err, "owners", "Could not retrieve owners for %s", id)
 	} else if resp.Model != nil {
@@ -1732,7 +1732,7 @@ func applicationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, met
 	return nil
 }
 
-func applicationResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 
 	id, err := stable.ParseApplicationID(d.Id())

@@ -44,7 +44,7 @@ func ResourceServicePrincipalDelegatedPermissionGrantInstanceResourceV0() *plugi
 	}
 }
 
-func ResourceServicePrincipalDelegatedPermissionGrantInstanceStateUpgradeV0(_ context.Context, rawState map[string]interface{}, _ interface{}) (map[string]interface{}, error) {
+func ResourceServicePrincipalDelegatedPermissionGrantInstanceStateUpgradeV0(_ context.Context, rawState map[string]any, _ any) (map[string]any, error) {
 	log.Println("[DEBUG] Migrating ID from v0 to v1 format")
 	oldId := rawState["id"].(string)
 	newId := stable.NewOAuth2PermissionGrantID(oldId)

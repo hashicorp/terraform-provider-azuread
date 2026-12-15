@@ -76,11 +76,11 @@ func claimsMappingPolicyResource() *pluginsdk.Resource {
 	}
 }
 
-func claimsMappingPolicyResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func claimsMappingPolicyResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Policies.ClaimsMappingPolicyClient
 
 	properties := stable.ClaimsMappingPolicy{
-		Definition:  tf.ExpandStringSlice(d.Get("definition").([]interface{})),
+		Definition:  tf.ExpandStringSlice(d.Get("definition").([]any)),
 		DisplayName: nullable.Value(d.Get("display_name").(string)),
 	}
 
@@ -103,7 +103,7 @@ func claimsMappingPolicyResourceCreate(ctx context.Context, d *pluginsdk.Resourc
 	return claimsMappingPolicyResourceRead(ctx, d, meta)
 }
 
-func claimsMappingPolicyResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func claimsMappingPolicyResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Policies.ClaimsMappingPolicyClient
 
 	id, err := stable.ParsePolicyClaimsMappingPolicyID(d.Id())
@@ -133,7 +133,7 @@ func claimsMappingPolicyResourceRead(ctx context.Context, d *pluginsdk.ResourceD
 	return nil
 }
 
-func claimsMappingPolicyResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func claimsMappingPolicyResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Policies.ClaimsMappingPolicyClient
 
 	id, err := stable.ParsePolicyClaimsMappingPolicyID(d.Id())
@@ -142,7 +142,7 @@ func claimsMappingPolicyResourceUpdate(ctx context.Context, d *pluginsdk.Resourc
 	}
 
 	properties := stable.ClaimsMappingPolicy{
-		Definition:  tf.ExpandStringSlice(d.Get("definition").([]interface{})),
+		Definition:  tf.ExpandStringSlice(d.Get("definition").([]any)),
 		DisplayName: nullable.Value(d.Get("display_name").(string)),
 	}
 
@@ -153,7 +153,7 @@ func claimsMappingPolicyResourceUpdate(ctx context.Context, d *pluginsdk.Resourc
 	return claimsMappingPolicyResourceRead(ctx, d, meta)
 }
 
-func claimsMappingPolicyResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func claimsMappingPolicyResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Policies.ClaimsMappingPolicyClient
 
 	id, err := stable.ParsePolicyClaimsMappingPolicyID(d.Id())

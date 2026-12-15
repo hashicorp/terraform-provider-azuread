@@ -68,7 +68,7 @@ func accessPackageCatalogDataSource() *pluginsdk.Resource {
 	}
 }
 
-func accessPackageCatalogDataRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogDataRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageCatalogClient
 
 	objectId := d.Get("object_id").(string)
@@ -112,10 +112,10 @@ func accessPackageCatalogDataRead(ctx context.Context, d *pluginsdk.ResourceData
 	}
 
 	if catalog == nil {
-		return tf.ErrorDiagF(fmt.Errorf("no access package catalog matched with specified parameters"), "Access package catalog not found")
+		return tf.ErrorDiagF(errors.New("no access package catalog matched with specified parameters"), "Access package catalog not found")
 	}
 	if catalog.Id == nil {
-		return tf.ErrorDiagF(fmt.Errorf("model has nil ID"), "Access package catalog not found")
+		return tf.ErrorDiagF(errors.New("model has nil ID"), "Access package catalog not found")
 	}
 
 	published := strings.EqualFold(catalog.CatalogStatus.GetOrZero(), CatalogStatusPublished)

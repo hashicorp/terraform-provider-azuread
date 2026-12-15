@@ -39,7 +39,7 @@ func accessPackageCatalogRoleAssignmentResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, err := uuid.ParseUUID(id); err != nil {
-				return fmt.Errorf("specified ID (%q) is not valid: %s", id, err)
+				return fmt.Errorf("specified ID (%q) is not valid: %+v", id, err)
 			}
 			return nil
 		}),
@@ -72,7 +72,7 @@ func accessPackageCatalogRoleAssignmentResource() *pluginsdk.Resource {
 	}
 }
 
-func accessPackageCatalogRoleAssignmentResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogRoleAssignmentResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.RoleAssignmentClient
 
 	catalogId := d.Get("catalog_id").(string)
@@ -84,7 +84,7 @@ func accessPackageCatalogRoleAssignmentResourceCreate(ctx context.Context, d *pl
 		DirectoryScopeId: nullable.Value("/"),
 		PrincipalId:      nullable.Value(principalId),
 		RoleDefinitionId: nullable.Value(roleId.UnifiedRoleDefinitionId),
-		AppScopeId:       nullable.Value(fmt.Sprintf("/AccessPackageCatalog/%s", catalogId)),
+		AppScopeId:       nullable.Value("/AccessPackageCatalog/" + catalogId),
 
 		OmitDiscriminatedValue: true,
 	}
@@ -109,7 +109,7 @@ func accessPackageCatalogRoleAssignmentResourceCreate(ctx context.Context, d *pl
 	return accessPackageCatalogRoleAssignmentResourceRead(ctx, d, meta)
 }
 
-func accessPackageCatalogRoleAssignmentResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogRoleAssignmentResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.RoleAssignmentClient
 
 	id := beta.NewRoleManagementEntitlementManagementRoleAssignmentID(d.Id())
@@ -138,7 +138,7 @@ func accessPackageCatalogRoleAssignmentResourceRead(ctx context.Context, d *plug
 	return nil
 }
 
-func accessPackageCatalogRoleAssignmentResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogRoleAssignmentResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.RoleAssignmentClient
 
 	id := beta.NewRoleManagementEntitlementManagementRoleAssignmentID(d.Id())

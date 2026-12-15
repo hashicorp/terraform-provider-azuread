@@ -49,7 +49,7 @@ func (r GroupLicenseResource) Description() string {
 		"-> **Group-based licensing** Licenses assigned to a group are inherited by all members of that group. Assignment to individual members happens asynchronously after the license is assigned to the group, and is managed by Microsoft Entra ID rather than by this resource. This resource only manages the license assignment on the group object itself."
 }
 
-func (r GroupLicenseResource) ModelObject() interface{} {
+func (r GroupLicenseResource) ModelObject() any {
 	return &GroupLicenseResourceModel{}
 }
 
