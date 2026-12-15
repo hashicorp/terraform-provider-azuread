@@ -411,7 +411,7 @@ func applicationResource() *pluginsdk.Resource {
 
 			// lintignore:S018 // We are intentionally using TypeSet here to effect a replace-style representation in the diff for this block
 			"password": {
-				Description: "The password is generated during creation. By default, no password is generated.",
+				Description: "The password for the application.",
 				Type:        pluginsdk.TypeSet,
 				Optional:    true,
 				MaxItems:    1,

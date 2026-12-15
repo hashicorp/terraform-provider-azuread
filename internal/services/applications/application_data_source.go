@@ -323,14 +323,14 @@ func applicationDataSource() *pluginsdk.Resource {
 			},
 
 			"optional_claims": {
-				Description: "An `optional_claims` block, which describes the optional claims included in tokens issued to this application.",
+				Description: "A list of `optional_claims` objects, which describes the optional claims included in tokens issued to this application.",
 				Type:        pluginsdk.TypeList,
 				Computed:    true,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
-						"access_token": schemaOptionalClaims("One or more `access_token` blocks, each describing an optional claim for access tokens."),
-						"id_token":     schemaOptionalClaims("One or more `id_token` blocks, each describing an optional claim for ID tokens."),
-						"saml2_token":  schemaOptionalClaims("One or more `saml2_token` blocks, each describing an optional claim for SAML tokens."),
+						"access_token": schemaOptionalClaimsDataSource("A list of `access_token` objects, each describing an optional claim for access tokens."),
+						"id_token":     schemaOptionalClaimsDataSource("A list of `id_token` objects, each describing an optional claim for ID tokens."),
+						"saml2_token":  schemaOptionalClaimsDataSource("A list of `saml2_token` objects, each describing an optional claim for SAML tokens."),
 					},
 				},
 			},

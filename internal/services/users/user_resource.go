@@ -308,7 +308,7 @@ func userResource() *pluginsdk.Resource {
 			},
 
 			"about_me": {
-				Description: "A freeform field for the user to describe themselves.",
+				Description: "A free-form field for the user to describe themselves.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
