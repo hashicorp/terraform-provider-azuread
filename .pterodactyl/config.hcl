@@ -1,9 +1,12 @@
+# Copyright IBM Corp. 2019, 2026
+# SPDX-License-Identifier: MPL-2.0
+
 provider {
   name = "azuread"
   type = "sdkv2"
 }
 
-registry_format = "docs" # Use "legacy" if the provider uses the old `website/docs` structure
+registry_format = "docs"
 
 integration {
   sdkv2 {
@@ -28,10 +31,7 @@ generation {
 }
 
 templates {
-  # Use "tfplugindocs-enhanced" to add extracted constraints, or "flat" for separate Arguments/Attributes Reference sections.
   format = "flat"
-  # Opt in to Number and singular collection element names, such as Map of String, matching tfplugindocs.
-  # tfplugindocs_types = true
-  templates_directory = ".pterodactyl/templates"
-  examples_directory = ".pterodactyl/examples"
+  templates_directory = "documentation/templates"
+  examples_directory = "documentation/examples"
 }
