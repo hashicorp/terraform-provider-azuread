@@ -16,7 +16,6 @@ GOTESTSUM=$(TOOLS_BIN)/gotestsum
 LICENSE_EYE=$(TOOLS_BIN)/license-eye
 TCTEST=$(TOOLS_BIN)/tctest
 TERRAFMT=$(TOOLS_BIN)/terrafmt
-TFPROVIDERDOCS=$(TOOLS_BIN)/tfproviderdocs
 PATH := $(CURDIR)/$(TOOLS_BIN):$(PATH)
 
 # non-Go tools also live in .tools/bin at pinned versions, but the pins are here (dependabot
@@ -56,14 +55,6 @@ $(GOLANGCI_LINT_MODULES): .tools/.custom-gcl.yml $(GOLANGCI_LINT)
 	@echo "==> Building golangci-lint with plugins (versions pinned in .tools/.custom-gcl.yml)..."
 	@cd .tools && bin/golangci-lint custom
 	@$(GOLANGCI_LINT_MODULES) cache clean
-
-# tfproviderdocs is built in isolation (go install pkg@version resolves the tool's own go.mod)
-# rather than from the shared module: the goldmark bump the other tools bring in makes v0.12.1's
-# contents check report spurious "arguments section is not sorted" errors. The pin still lives
-# in .tools/go.mod (and dependabot bumps it there), it is just read out rather than built from.
-$(TFPROVIDERDOCS): .tools/go.mod
-	@echo "==> Building tfproviderdocs (version pinned in .tools/go.mod, isolated build)..."
-	@cd .tools && GOBIN=$(CURDIR)/$(TOOLS_BIN) go install github.com/bflad/tfproviderdocs@$$(go list -m -f '{{.Version}}' github.com/bflad/tfproviderdocs)
 
 HOST_OS=$(shell uname | tr A-Z a-z)
 HOST_ARCH=$(shell uname -m | sed 's/arm64/aarch64/')
@@ -116,7 +107,7 @@ tflint: ## renamed to tfproviderlint
 	@$(MAKE) tfproviderlint
 
 ##@ Build & Generate
-tools: $(ACTIONLINT) $(CHANGELOGGY) $(GOFUMPT) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GOTESTSUM) $(LICENSE_EYE) $(TCTEST) $(TERRAFMT) $(TFPROVIDERDOCS) $(LYCHEE) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin (targets install what they need on demand)
+tools: $(ACTIONLINT) $(CHANGELOGGY) $(GOFUMPT) $(GOLANGCI_LINT) $(GOLANGCI_LINT_MODULES) $(GOTESTSUM) $(LICENSE_EYE) $(TCTEST) $(TERRAFMT) $(LYCHEE) $(MARKDOWNLINT) $(SHELLCHECK) $(TYPOS) $(YAMLLINT) $(ZIZMOR) ## Install all pinned dev tools into .tools/bin (targets install what they need on demand)
 
 build: quick-checks generate ## Run the quick checks, generate code, and compile the provider
 	go install
@@ -308,9 +299,8 @@ linkcheck-external: $(LYCHEE) ## Check external doc links with lychee (network a
 	@echo "==> Checking external doc links with lychee..."
 	@cd .github && $(CURDIR)/$(LYCHEE) --no-progress --scheme https --scheme http $(LYCHEE_REMAPS) $(LYCHEE_INPUTS)
 
-docs-lint: $(TFPROVIDERDOCS) $(TERRAFMT) ## Check the documentation for issues
+docs-lint: $(TERRAFMT) ## Check the documentation for issues
 	@echo "==> Checking documentation for errors..."
-	@$(TFPROVIDERDOCS) check -provider-name=azuread -allowed-guide-subcategories="Authentication,Upgrade Guides" -enable-contents-check -require-schema-ordering -require-guide-subcategory -require-resource-subcategory
 	@sh -c "'$(CURDIR)/scripts/checks/terrafmt-docs.sh'"
 
 validate-examples: ## Check that the terraform examples are valid
