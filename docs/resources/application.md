@@ -221,7 +221,7 @@ The following arguments are supported:
 * `owners` - (Optional) A set of object IDs of principals that will be granted ownership of the application. Supported object types are users or Service Principals. By default, no owners are assigned.
 
 -> **Ownership of Applications** It's recommended to always specify one or more application owners, including the principal being used to execute Terraform, such as in the example above.
-* `password` - (Optional) The `password` block as defined below. (see [nested schema](#schema-6e6573746564-696e707574-70617373776f7264))
+* `password` - (Optional) The password for the application. (see [nested schema](#schema-6e6573746564-696e707574-70617373776f7264))
 
 -> **Creating a Password** The `password` block supports a single password for the application, and is provided so that a password can be generated when a new application is created. This helps to make new applications available for authentication more quickly. To add additional passwords to an application, see the [azuread_application_password](application_password.html) resource.
 * `prevent_duplicate_names` - (Optional) If `true`, will return an error if an existing application is found with the same name. Defaults to `false`.
@@ -408,7 +408,7 @@ The following attributes are exported:
 * `logo_url` - CDN URL to the application's logo, as uploaded with the `logo_image` property.
 * `oauth2_permission_scope_ids` - A mapping of OAuth2.0 permission scope values to scope IDs, intended to be useful when referencing permission scopes in other resources in your configuration.
 * `object_id` - The application's object ID.
-* `password` - The `password` block as defined below. (see [nested schema](#schema-6e6573746564-6f7574707574-70617373776f7264))
+* `password` - The password for the application. (see [nested schema](#schema-6e6573746564-6f7574707574-70617373776f7264))
 * `publisher_domain` - The verified publisher domain for the application.
 
 ---

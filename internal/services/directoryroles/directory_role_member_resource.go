@@ -28,7 +28,7 @@ func directoryRoleMemberResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		// TODO: Once an SDKv2 documentation metadata object exists, add notes to that instead of this description
 		Description: "Manages a single directory role membership (assignment) within Azure Active Directory.\n\n" +
-			"-> **Deprecation Warning:** This resource has been superseded by the [azuread_directory_role_assignment](https://registry.terraform.io/providers/hashicorp/azuread/latest/docs/resources/directory_role_assignment) resource and will be removed in version 4.0 of the AzureAD provider",
+			"-> **Deprecation Warning:** This resource has been superseded by the [azuread_directory_role_assignment](https://registry.terraform.io/providers/hashicorp/azuread/latest/docs/resources/directory_role_assignment) resource and will be removed in version 4.0 of the AzureAD provider.",
 		CreateContext: directoryRoleMemberResourceCreate,
 		ReadContext:   directoryRoleMemberResourceRead,
 		DeleteContext: directoryRoleMemberResourceDelete,

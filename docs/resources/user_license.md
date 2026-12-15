@@ -3,7 +3,7 @@ page_title: "Resource: azuread_user_license"
 subcategory: "Users"
 description: |-
   Manages a single license assignment for a user.
-  ~> License availability The SKU being assigned must be available in your tenant. You can find the available SKUs and their service plans in the Microsoft 365 admin center https://learn.microsoft.com/en-us/azure/active-directory/enterprise-users/licensing-service-plan-reference, or by inspecting the subscribedSkus in Microsoft Graph.
+  ~> License availability The SKU being assigned must be available in your tenant. You can find the available SKUs and their service plans in the Microsoft 365 admin center https://0learn.microsoft.com/azure/active-directory/enterprise-users/licensing-service-plan-reference, or by inspecting the subscribedSkus in Microsoft Graph.
   -> Usage location required Microsoft Graph rejects license assignment for users that do not have a usage location set, due to legal requirements to check for the availability of services in a given country. Ensure usage_location is set on the azuread_user resource (or the user object) before assigning licenses.
 ---
 
@@ -11,7 +11,7 @@ description: |-
 
 Manages a single license assignment for a user.
 
-~> **License availability** The SKU being assigned must be available in your tenant. You can find the available SKUs and their service plans in the [Microsoft 365 admin center](https://learn.microsoft.com/en-us/azure/active-directory/enterprise-users/licensing-service-plan-reference), or by inspecting the `subscribedSkus` in Microsoft Graph.
+~> **License availability** The SKU being assigned must be available in your tenant. You can find the available SKUs and their service plans in the [Microsoft 365 admin center](https://0learn.microsoft.com/azure/active-directory/enterprise-users/licensing-service-plan-reference), or by inspecting the `subscribedSkus` in Microsoft Graph.
 
 -> **Usage location required** Microsoft Graph rejects license assignment for users that do not have a usage location set, due to legal requirements to check for the availability of services in a given country. Ensure `usage_location` is set on the `azuread_user` resource (or the user object) before assigning licenses.
 

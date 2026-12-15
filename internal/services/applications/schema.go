@@ -66,10 +66,11 @@ func schemaOptionalClaims(description string) *pluginsdk.Schema {
 	}
 }
 
-func schemaOptionalClaimsDataSource() *pluginsdk.Schema {
+func schemaOptionalClaimsDataSource(description string) *pluginsdk.Schema {
 	return &pluginsdk.Schema{
-		Type:     pluginsdk.TypeList,
-		Computed: true,
+		Description: description,
+		Type:        pluginsdk.TypeList,
+		Computed:    true,
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"name": {

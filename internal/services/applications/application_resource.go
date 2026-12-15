@@ -411,9 +411,10 @@ func applicationResource() *pluginsdk.Resource {
 
 			// lintignore:S018 // We are intentionally using TypeSet here to effect a replace-style representation in the diff for this block
 			"password": {
-				Type:     pluginsdk.TypeSet,
-				Optional: true,
-				MaxItems: 1,
+				Description: "The password for the application.",
+				Type:        pluginsdk.TypeSet,
+				Optional:    true,
+				MaxItems:    1,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"display_name": {

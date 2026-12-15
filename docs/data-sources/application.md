@@ -58,7 +58,7 @@ The following attributes are exported:
 * `notes` - User-specified notes relevant for the management of the application.
 * `oauth2_permission_scope_ids` - A mapping of OAuth2.0 permission scope values to scope IDs, intended to be useful when referencing permission scopes in other resources in your configuration.
 * `oauth2_post_response_required` - Whether, as part of OAuth 2.0 token requests, Azure AD allows POST requests, as opposed to GET requests. When `false`, only GET requests are allowed.
-* `optional_claims` - An `optional_claims` block, which describes the optional claims included in tokens issued to this application. (see [nested schema](#schema-6e6573746564-6f7574707574-6f7074696f6e616c5f636c61696d73))
+* `optional_claims` - A list of `optional_claims` objects, which describes the optional claims included in tokens issued to this application. (see [nested schema](#schema-6e6573746564-6f7574707574-6f7074696f6e616c5f636c61696d73))
 * `owners` - A list of object IDs of principals that are assigned ownership of the application.
 * `privacy_statement_url` - URL of the application's privacy statement.
 * `public_client` - A `public_client` block, which describes non-web app or non-web API application settings, for example mobile or other public clients such as an installed application running on a desktop device. (see [nested schema](#schema-6e6573746564-6f7574707574-7075626c69635f636c69656e74))
@@ -123,39 +123,39 @@ The `feature_tags` object exports the following:
 <a id="schema-6e6573746564-6f7574707574-6f7074696f6e616c5f636c61696d73"></a>
 The `optional_claims` object exports the following:
 
-* `access_token` - One or more `access_token` blocks, each describing an optional claim for access tokens. (see [nested schema](#schema-6e6573746564-6f7574707574-6f7074696f6e616c5f636c61696d73-6163636573735f746f6b656e))
-* `id_token` - One or more `id_token` blocks, each describing an optional claim for ID tokens. (see [nested schema](#schema-6e6573746564-6f7574707574-6f7074696f6e616c5f636c61696d73-69645f746f6b656e))
-* `saml2_token` - One or more `saml2_token` blocks, each describing an optional claim for SAML tokens. (see [nested schema](#schema-6e6573746564-6f7574707574-6f7074696f6e616c5f636c61696d73-73616d6c325f746f6b656e))
+* `access_token` - A list of `access_token` objects, each describing an optional claim for access tokens. (see [nested schema](#schema-6e6573746564-6f7574707574-6f7074696f6e616c5f636c61696d73-6163636573735f746f6b656e))
+* `id_token` - A list of `id_token` objects, each describing an optional claim for ID tokens. (see [nested schema](#schema-6e6573746564-6f7574707574-6f7074696f6e616c5f636c61696d73-69645f746f6b656e))
+* `saml2_token` - A list of `saml2_token` objects, each describing an optional claim for SAML tokens. (see [nested schema](#schema-6e6573746564-6f7574707574-6f7074696f6e616c5f636c61696d73-73616d6c325f746f6b656e))
 
 ---
 
 <a id="schema-6e6573746564-6f7574707574-6f7074696f6e616c5f636c61696d73-6163636573735f746f6b656e"></a>
-The `optional_claims.access_token` block exports the following:
+The `optional_claims.access_token` object exports the following:
 
-* `additional_properties` - List of additional properties of the claim. If a property exists in this list, it modifies the behaviour of the optional claim. For each element: Possible values include `cloud_displayname`, `dns_domain_and_sam_account_name`, `emit_as_roles`, `include_externally_authenticated_upn_without_hash`, `include_externally_authenticated_upn`, `max_size_limit`, `netbios_domain_and_sam_account_name`, `on_premise_security_identifier`, `sam_account_name`, and `use_guid`.
-* `essential` - Whether the claim specified by the client is necessary to ensure a smooth authorization experience. Defaults to `false`.
+* `additional_properties` - List of additional properties of the claim. If a property exists in this list, it modifies the behaviour of the optional claim.
+* `essential` - Whether the claim specified by the client is necessary to ensure a smooth authorization experience.
 * `name` - The name of the optional claim.
-* `source` - The source of the claim. If `source` is absent, the claim is a predefined optional claim. If `source` is `user`, the value of `name` is the extension property from the user object. The only possible value is `user`.
+* `source` - The source of the claim. If `source` is absent, the claim is a predefined optional claim. If `source` is `user`, the value of `name` is the extension property from the user object.
 
 ---
 
 <a id="schema-6e6573746564-6f7574707574-6f7074696f6e616c5f636c61696d73-69645f746f6b656e"></a>
-The `optional_claims.id_token` block exports the following:
+The `optional_claims.id_token` object exports the following:
 
-* `additional_properties` - List of additional properties of the claim. If a property exists in this list, it modifies the behaviour of the optional claim. For each element: Possible values include `cloud_displayname`, `dns_domain_and_sam_account_name`, `emit_as_roles`, `include_externally_authenticated_upn_without_hash`, `include_externally_authenticated_upn`, `max_size_limit`, `netbios_domain_and_sam_account_name`, `on_premise_security_identifier`, `sam_account_name`, and `use_guid`.
-* `essential` - Whether the claim specified by the client is necessary to ensure a smooth authorization experience. Defaults to `false`.
+* `additional_properties` - List of additional properties of the claim. If a property exists in this list, it modifies the behaviour of the optional claim.
+* `essential` - Whether the claim specified by the client is necessary to ensure a smooth authorization experience.
 * `name` - The name of the optional claim.
-* `source` - The source of the claim. If `source` is absent, the claim is a predefined optional claim. If `source` is `user`, the value of `name` is the extension property from the user object. The only possible value is `user`.
+* `source` - The source of the claim. If `source` is absent, the claim is a predefined optional claim. If `source` is `user`, the value of `name` is the extension property from the user object.
 
 ---
 
 <a id="schema-6e6573746564-6f7574707574-6f7074696f6e616c5f636c61696d73-73616d6c325f746f6b656e"></a>
-The `optional_claims.saml2_token` block exports the following:
+The `optional_claims.saml2_token` object exports the following:
 
-* `additional_properties` - List of additional properties of the claim. If a property exists in this list, it modifies the behaviour of the optional claim. For each element: Possible values include `cloud_displayname`, `dns_domain_and_sam_account_name`, `emit_as_roles`, `include_externally_authenticated_upn_without_hash`, `include_externally_authenticated_upn`, `max_size_limit`, `netbios_domain_and_sam_account_name`, `on_premise_security_identifier`, `sam_account_name`, and `use_guid`.
-* `essential` - Whether the claim specified by the client is necessary to ensure a smooth authorization experience. Defaults to `false`.
+* `additional_properties` - List of additional properties of the claim. If a property exists in this list, it modifies the behaviour of the optional claim.
+* `essential` - Whether the claim specified by the client is necessary to ensure a smooth authorization experience.
 * `name` - The name of the optional claim.
-* `source` - The source of the claim. If `source` is absent, the claim is a predefined optional claim. If `source` is `user`, the value of `name` is the extension property from the user object. The only possible value is `user`.
+* `source` - The source of the claim. If `source` is absent, the claim is a predefined optional claim. If `source` is `user`, the value of `name` is the extension property from the user object.
 
 ---
 

@@ -145,7 +145,7 @@ The `assignment_review_settings` block supports the following:
 * `enabled` - (Optional) Whether to enable assignment review.
 * `review_frequency` - (Optional) This will determine how often the access review campaign runs. Possible values include `annual`, `halfyearly`, `monthly`, `quarterly`, and `weekly`.
 * `review_type` - (Optional) Self review or specific reviewers. Possible values include `Manager`, `Reviewers`, and `Self`.
-* `reviewer` - (Optional) the users who will be reviewers (when `review_type` is `Reviewers`). (see [nested schema](#schema-6e6573746564-696e707574-61737369676e6d656e745f7265766965775f73657474696e6773-7265766965776572))
+* `reviewer` - (Optional) The users who will be reviewers (when `review_type` is `Reviewers`). (see [nested schema](#schema-6e6573746564-696e707574-61737369676e6d656e745f7265766965775f73657474696e6773-7265766965776572))
 * `starting_on` - (Optional) This is the date the access review campaign will start on, formatted as an RFC3339 date string in UTC (e.g. 2018-01-01T01:02:03Z), default is now. Once an access review has been created, you cannot update its start date.
 
 ---

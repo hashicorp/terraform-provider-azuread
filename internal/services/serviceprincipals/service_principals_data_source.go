@@ -159,7 +159,7 @@ func servicePrincipalsDataSource() *pluginsdk.Resource {
 						},
 
 						"tags": {
-							Description: "A list of tags applied to the Service Principal",
+							Description: "A list of tags applied to the Service Principal.",
 							Type:        pluginsdk.TypeList,
 							Computed:    true,
 							Elem: &pluginsdk.Schema{

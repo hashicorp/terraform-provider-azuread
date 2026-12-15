@@ -244,7 +244,7 @@ func accessPackageAssignmentPolicyResource() *pluginsdk.Resource {
 						},
 
 						"reviewer": {
-							Description: "the users who will be reviewers (when `review_type` is `Reviewers`)",
+							Description: "The users who will be reviewers (when `review_type` is `Reviewers`).",
 							Type:        pluginsdk.TypeList,
 							Optional:    true,
 							Elem:        schemaUserSet(),
