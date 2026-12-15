@@ -73,7 +73,7 @@ func applicationDisableAppRoles(ctx context.Context, client *application.Applica
 			return fmt.Errorf("%s was not found", applicationId)
 		}
 
-		return fmt.Errorf("retrieving %s: %v", applicationId, err)
+		return fmt.Errorf("retrieving %s: %+v", applicationId, err)
 	}
 
 	app := resp.Model
@@ -127,7 +127,7 @@ func applicationDisableAppRoles(ctx context.Context, client *application.Applica
 			AppRoles: &existingRoles,
 		}
 		if _, err = client.UpdateApplication(ctx, applicationId, properties, application.DefaultUpdateApplicationOperationOptions()); err != nil {
-			return fmt.Errorf("disabling App Roles for %s: %v", applicationId, err)
+			return fmt.Errorf("disabling App Roles for %s: %+v", applicationId, err)
 		}
 
 		// Wait for application manifest to reflect the disabled roles
@@ -144,11 +144,11 @@ func applicationDisableAppRoles(ctx context.Context, client *application.Applica
 			Refresh: func() (any, string, error) {
 				resp, err := client.GetApplication(ctx, applicationId, application.DefaultGetApplicationOperationOptions())
 				if err != nil {
-					return nil, "Error", fmt.Errorf("retrieving %s: %v", applicationId, err)
+					return nil, "Error", fmt.Errorf("retrieving %s: %+v", applicationId, err)
 				}
 				app := resp.Model
 				if app == nil || app.AppRoles == nil {
-					return nil, "Error", fmt.Errorf("reading roles for %s: %v", applicationId, err)
+					return nil, "Error", fmt.Errorf("reading roles for %s: `app` or `appRoles` was nil", applicationId)
 				}
 				actualRoles := *app.AppRoles
 				for _, expectedRole := range existingRoles {
@@ -166,7 +166,7 @@ func applicationDisableAppRoles(ctx context.Context, client *application.Applica
 				return actualRoles, "Disabled", nil
 			},
 		}).WaitForStateContext(ctx); err != nil {
-			return fmt.Errorf("waiting for App Roles to be disabled for %s: %v", applicationId, err)
+			return fmt.Errorf("waiting for App Roles to be disabled for %s: %+v", applicationId, err)
 		}
 	}
 
@@ -184,7 +184,7 @@ func applicationDisableOauth2PermissionScopes(ctx context.Context, client *appli
 			return fmt.Errorf("%s was not found", applicationId)
 		}
 
-		return fmt.Errorf("retrieving %s: %v", applicationId, err)
+		return fmt.Errorf("retrieving %s: %+v", applicationId, err)
 	}
 
 	app := resp.Model
@@ -263,7 +263,7 @@ func applicationDisableOauth2PermissionScopes(ctx context.Context, client *appli
 				}
 				app := resp.Model
 				if app == nil || app.Api == nil || app.Api.OAuth2PermissionScopes == nil {
-					return nil, "Error", fmt.Errorf("reading scopes for %s: %+v", applicationId, err)
+					return nil, "Error", fmt.Errorf("reading scopes for %s: `app`, `api` or `oAuth2PermissionScopes` was nil", applicationId)
 				}
 				actualScopes := *app.Api.OAuth2PermissionScopes
 				for _, expectedScope := range existingScopes {

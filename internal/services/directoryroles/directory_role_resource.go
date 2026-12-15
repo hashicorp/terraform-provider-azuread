@@ -170,7 +170,7 @@ func (r DirectoryRoleResource) Create() sdk.ResourceFunc {
 					RoleTemplateId: nullable.Value(templateId),
 				}
 				if resp, err := client.CreateDirectoryRole(ctx, properties, directoryrole.DefaultCreateDirectoryRoleOperationOptions()); err != nil {
-					return fmt.Errorf("activating directory role for template ID %q: %v", templateId, err)
+					return fmt.Errorf("activating directory role for template ID %q: %+v", templateId, err)
 				} else {
 					directoryRole = resp.Model
 				}
@@ -180,7 +180,11 @@ func (r DirectoryRoleResource) Create() sdk.ResourceFunc {
 					break
 				}
 			} else {
-				return fmt.Errorf("retrieving directory role with template ID %q: %v", templateId, err)
+				if err == nil {
+					err = errors.New("the response had no roles")
+				}
+
+				return fmt.Errorf("retrieving directory role with template ID %q: %+v", templateId, err)
 			}
 
 			if directoryRole == nil {

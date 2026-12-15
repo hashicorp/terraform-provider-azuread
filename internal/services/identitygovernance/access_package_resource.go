@@ -43,7 +43,7 @@ func accessPackageResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, err := uuid.ParseUUID(id); err != nil {
-				return fmt.Errorf("specified ID (%q) is not valid: %s", id, err)
+				return fmt.Errorf("specified ID (%q) is not valid: %+v", id, err)
 			}
 			return nil
 		}),

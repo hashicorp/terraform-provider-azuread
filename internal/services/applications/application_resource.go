@@ -717,7 +717,7 @@ func applicationResourceCustomizeDiff(ctx context.Context, diff *pluginsdk.Resou
 
 	// Validate roles and scopes to check for duplicate IDs or values
 	if err := applicationValidateRolesScopes(diff.Get("app_role").(*pluginsdk.Set).List(), diff.Get("api.0.oauth2_permission_scope").(*pluginsdk.Set).List()); err != nil {
-		return fmt.Errorf("checking for duplicate app roles / OAuth2.0 permission scopes: %v", err)
+		return fmt.Errorf("checking for duplicate app roles / OAuth2.0 permission scopes: %+v", err)
 	}
 
 	// If app roles or permission scopes have changed, the corresponding maps indexed by value will also change

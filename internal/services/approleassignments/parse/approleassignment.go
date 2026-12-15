@@ -17,7 +17,7 @@ type AppRoleAssignmentId struct {
 func AppRoleAssignmentID(idString string) (*AppRoleAssignmentId, error) {
 	id, err := ObjectSubResourceID(idString, appRoleAssignment)
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse App Role Assignment ID: %v", err)
+		return nil, fmt.Errorf("unable to parse App Role Assignment ID: %+v", err)
 	}
 
 	return &AppRoleAssignmentId{

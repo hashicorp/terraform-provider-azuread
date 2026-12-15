@@ -144,7 +144,7 @@ func (r ApplicationIdentifierUriResource) Read() sdk.ResourceFunc {
 
 			uriFromIdSegment, err := base64.StdEncoding.DecodeString(id.IdentifierUri)
 			if err != nil {
-				return fmt.Errorf("failed to decode identifierUri from resource ID: %+v", err)
+				return fmt.Errorf("decoding identifierUri from resource ID: %+v", err)
 			}
 
 			applicationId := stable.NewApplicationID(id.ApplicationId)

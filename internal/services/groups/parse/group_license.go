@@ -26,7 +26,7 @@ func (id GroupLicenseId) ID() string {
 func GroupLicenseID(idString string) (*GroupLicenseId, error) {
 	id, err := ObjectSubResourceID(idString, "license")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Group License ID: %v", err)
+		return nil, fmt.Errorf("unable to parse Group License ID: %+v", err)
 	}
 
 	return &GroupLicenseId{
