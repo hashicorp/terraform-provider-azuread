@@ -830,9 +830,10 @@ func buildPolicyForUpdate(metadata *sdk.ResourceMetaData, policy *stable.Unified
 		updatedRules = append(updatedRules, rule)
 	}
 
-	if metadata.ResourceData.HasChanges("activation_rules.0.require_multifactor_authentication", "activation_rules.0.require_justification", "activation_rules.0.require_ticket_info") {
+	if metadata.ResourceData.HasChanges("activation_rules.0.require_multifactor_authentication", "activation_rules.0.require_justification", "activation_rules.0.require_ticket_info", "activation_rules.0.required_conditional_access_authentication_context") {
 		enabledRules := make([]string, 0)
-		if model.ActivationRules[0].RequireMultiFactorAuth {
+		// Microsoft Graph rejects a policy that enables both MFA and an authentication context (MfaAndAcrsConflict).
+		if model.ActivationRules[0].RequireMultiFactorAuth && model.ActivationRules[0].RequireConditionalAccessContext == "" {
 			enabledRules = append(enabledRules, "MultiFactorAuthentication")
 		}
 		if model.ActivationRules[0].RequireJustification {
