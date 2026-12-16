@@ -71,6 +71,33 @@ func TestAccPrivilegedAccessGroupEligibilitySchedule_owner(t *testing.T) {
 	})
 }
 
+func TestAccPrivilegedAccessGroupEligibilitySchedule_durationToPermanent(t *testing.T) {
+	data := acceptance.BuildTestData(t, "azuread_privileged_access_group_eligibility_schedule", "owner")
+	r := PrivilegedAccessGroupEligibilityScheduleResource{}
+
+	// Updating from a duration to permanent must send NoExpiration rather than the
+	// expiry stored from the previous schedule. If it does not, the API keeps the
+	// expiry, permanent_assignment reads back false and the post-apply plan is not empty.
+	data.ResourceTest(t, r, []acceptance.TestStep{
+		{
+			Config: r.owner(data, "P30D", "required"),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				helpers.SleepCheck(5*time.Minute+15*time.Second),
+			),
+		},
+		{
+			Config: r.ownerPermanent(data),
+			Check: acceptance.ComposeTestCheckFunc(
+				check.That(data.ResourceName).ExistsInAzure(r),
+				check.That(data.ResourceName).Key("permanent_assignment").HasValue("true"),
+				helpers.SleepCheck(5*time.Minute+15*time.Second),
+			),
+		},
+		data.ImportStep(),
+	})
+}
+
 func (PrivilegedAccessGroupEligibilityScheduleResource) Exists(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) (*bool, error) {
 	client := clients.IdentityGovernance.PrivilegedAccessGroupEligibilityScheduleClient
 
@@ -122,7 +149,7 @@ resource "azuread_privileged_access_group_eligibility_schedule" "member" {
 `, data.RandomString, data.RandomPassword, endTime.Format(time.RFC3339))
 }
 
-func (PrivilegedAccessGroupEligibilityScheduleResource) owner(data acceptance.TestData, duration string, justification string) string {
+func (PrivilegedAccessGroupEligibilityScheduleResource) ownerTemplate(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azuread" {}
 
@@ -157,14 +184,33 @@ resource "azuread_user" "eligible_owner" {
   display_name        = "acctest PAM Owner (Eligible) %[1]s"
   password            = "%[2]s"
 }
+`, data.RandomString, data.RandomPassword)
+}
 
+func (r PrivilegedAccessGroupEligibilityScheduleResource) owner(data acceptance.TestData, duration string, justification string) string {
+	return fmt.Sprintf(`
+%[1]s
 
 resource "azuread_privileged_access_group_eligibility_schedule" "owner" {
   group_id        = azuread_group.pam.object_id
   principal_id    = azuread_user.eligible_owner.object_id
   assignment_type = "owner"
-  duration        = "%[3]s"
-  justification   = "%[4]s"
+  duration        = "%[2]s"
+  justification   = "%[3]s"
 }
-`, data.RandomString, data.RandomPassword, duration, justification)
+`, r.ownerTemplate(data), duration, justification)
+}
+
+func (r PrivilegedAccessGroupEligibilityScheduleResource) ownerPermanent(data acceptance.TestData) string {
+	return fmt.Sprintf(`
+%[1]s
+
+resource "azuread_privileged_access_group_eligibility_schedule" "owner" {
+  group_id             = azuread_group.pam.object_id
+  principal_id         = azuread_user.eligible_owner.object_id
+  assignment_type      = "owner"
+  permanent_assignment = true
+  justification        = "required"
+}
+`, r.ownerTemplate(data))
 }
