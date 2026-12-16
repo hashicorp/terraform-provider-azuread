@@ -6,7 +6,6 @@ package synchronization
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"strings"
 	"time"
@@ -89,7 +88,7 @@ func synchronizationSecretResource() *pluginsdk.Resource {
 	}
 }
 
-func synchronizationSecretResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func synchronizationSecretResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Synchronization.SynchronizationSecretClient
 
 	id, err := stable.ParseServicePrincipalID(d.Get("service_principal_id").(string))
@@ -101,7 +100,7 @@ func synchronizationSecretResourceCreate(ctx context.Context, d *pluginsdk.Resou
 	defer tf.UnlockByName(servicePrincipalResourceName, id.ServicePrincipalId)
 
 	synchronizationSecrets := synchronizationsecret.SetSynchronizationSecretRequest{
-		Value: expandSynchronizationSecretKeyStringValuePair(d.Get("credential").([]interface{})),
+		Value: expandSynchronizationSecretKeyStringValuePair(d.Get("credential").([]any)),
 	}
 
 	if _, err := client.SetSynchronizationSecret(ctx, *id, synchronizationSecrets, synchronizationsecret.SetSynchronizationSecretOperationOptions{RetryFunc: synchronizationRetryFunc()}); err != nil {
@@ -112,7 +111,7 @@ func synchronizationSecretResourceCreate(ctx context.Context, d *pluginsdk.Resou
 	if err := consistency.WaitForUpdate(ctx, func(ctx context.Context) (*bool, error) {
 		resp, err := client.ListSynchronizationSecrets(ctx, *id, synchronizationsecret.ListSynchronizationSecretsOperationOptions{RetryFunc: synchronizationRetryFunc()})
 		if err != nil {
-			return pointer.To(false), fmt.Errorf("retrieving synchronization secret")
+			return pointer.To(false), errors.New("retrieving synchronization secret")
 		}
 		newSynchronizationSecrets := resp.Model
 		if newSynchronizationSecrets == nil {
@@ -132,7 +131,7 @@ func synchronizationSecretResourceCreate(ctx context.Context, d *pluginsdk.Resou
 	return synchronizationSecretResourceRead(ctx, d, meta)
 }
 
-func synchronizationSecretResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func synchronizationSecretResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Synchronization.SynchronizationSecretClient
 
 	id, err := stable.ParseServicePrincipalID(d.Id())
@@ -144,7 +143,7 @@ func synchronizationSecretResourceUpdate(ctx context.Context, d *pluginsdk.Resou
 	defer tf.UnlockByName(servicePrincipalResourceName, id.ServicePrincipalId)
 
 	synchronizationSecrets := synchronizationsecret.SetSynchronizationSecretRequest{
-		Value: expandSynchronizationSecretKeyStringValuePair(d.Get("credential").([]interface{})),
+		Value: expandSynchronizationSecretKeyStringValuePair(d.Get("credential").([]any)),
 	}
 
 	if _, err = client.SetSynchronizationSecret(ctx, *id, synchronizationSecrets, synchronizationsecret.SetSynchronizationSecretOperationOptions{RetryFunc: synchronizationRetryFunc()}); err != nil {
@@ -155,7 +154,7 @@ func synchronizationSecretResourceUpdate(ctx context.Context, d *pluginsdk.Resou
 	if err = consistency.WaitForUpdate(ctx, func(ctx context.Context) (*bool, error) {
 		resp, err := client.ListSynchronizationSecrets(ctx, *id, synchronizationsecret.ListSynchronizationSecretsOperationOptions{RetryFunc: synchronizationRetryFunc()})
 		if err != nil {
-			return pointer.To(false), fmt.Errorf("retrieving synchronization secret")
+			return pointer.To(false), errors.New("retrieving synchronization secret")
 		}
 		newSynchronizationSecrets := resp.Model
 		if newSynchronizationSecrets == nil {
@@ -174,7 +173,7 @@ func synchronizationSecretResourceUpdate(ctx context.Context, d *pluginsdk.Resou
 	return synchronizationSecretResourceRead(ctx, d, meta)
 }
 
-func synchronizationSecretResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func synchronizationSecretResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Synchronization.SynchronizationSecretClient
 
 	id, err := stable.ParseServicePrincipalID(d.Id())
@@ -200,12 +199,12 @@ func synchronizationSecretResourceRead(ctx context.Context, d *pluginsdk.Resourc
 	}
 
 	tf.Set(d, "service_principal_id", id.ID())
-	tf.Set(d, "credential", flattenSynchronizationSecretKeyStringValuePair(synchronizationSecrets, d.Get("credential").([]interface{})))
+	tf.Set(d, "credential", flattenSynchronizationSecretKeyStringValuePair(synchronizationSecrets, d.Get("credential").([]any)))
 
 	return nil
 }
 
-func synchronizationSecretResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func synchronizationSecretResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Synchronization.SynchronizationSecretClient
 
 	id, err := stable.ParseServicePrincipalID(d.Id())
@@ -217,7 +216,7 @@ func synchronizationSecretResourceDelete(ctx context.Context, d *pluginsdk.Resou
 	defer tf.UnlockByName(servicePrincipalResourceName, id.ServicePrincipalId)
 
 	// We delete secrets by setting values to empty strings
-	credentials := emptySynchronizationSecretKeyStringValuePair(d.Get("credential").([]interface{}))
+	credentials := emptySynchronizationSecretKeyStringValuePair(d.Get("credential").([]any))
 
 	synchronizationSecrets := synchronizationsecret.SetSynchronizationSecretRequest{
 		Value: credentials,

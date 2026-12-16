@@ -13,6 +13,9 @@ extend-exclude = [
   ".changeloggy.hcl",
   ".git/",
   ".idea/",
+  ".tools/bin/", # gitignored tool installs (make tools)
+  ".tools/npm/",
+  ".tools/venv/",
   "**/vendor/",
   "**/go.sum",
 ]

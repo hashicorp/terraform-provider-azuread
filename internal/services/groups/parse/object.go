@@ -42,7 +42,7 @@ func ObjectSubResourceID(idString, expectedType string) (*ObjectSubResourceId, e
 	}
 
 	if _, err := uuid.ParseUUID(id.objectId); err != nil {
-		return nil, fmt.Errorf("object ID isn't a valid UUID (%q): %+v", id.objectId, err)
+		return nil, fmt.Errorf("object ID is not a valid UUID (%q): %+v", id.objectId, err)
 	}
 
 	if id.Type == "" {
@@ -54,7 +54,7 @@ func ObjectSubResourceID(idString, expectedType string) (*ObjectSubResourceId, e
 	}
 
 	if _, err := uuid.ParseUUID(id.subId); err != nil {
-		return nil, fmt.Errorf("object Sub Resource ID isn't a valid UUID (%q): %+v", id.subId, err)
+		return nil, fmt.Errorf("object Sub Resource ID is not a valid UUID (%q): %+v", id.subId, err)
 	}
 
 	return &id, nil

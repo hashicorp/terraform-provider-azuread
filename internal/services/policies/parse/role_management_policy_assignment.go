@@ -4,6 +4,7 @@
 package parse
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -17,19 +18,10 @@ type RoleManagementPolicyAssignmentId struct {
 	ScopeType        string
 }
 
-func NewRoleManagementPolicyAssignmentID(scopeType, scopeId, policyId, roleDefinitionId string) *RoleManagementPolicyAssignmentId {
-	return &RoleManagementPolicyAssignmentId{
-		ScopeType:        scopeType,
-		ScopeId:          scopeId,
-		PolicyId:         policyId,
-		RoleDefinitionId: roleDefinitionId,
-	}
-}
-
 func ParseRoleManagementPolicyAssignmentID(input string) (*RoleManagementPolicyAssignmentId, error) {
 	parts := strings.Split(input, "_")
 	if len(parts) != 4 {
-		return nil, fmt.Errorf("parsing RoleManagementPolicyAssignmentId: invalid format")
+		return nil, errors.New("parsing RoleManagementPolicyAssignmentId: invalid format")
 	}
 
 	id := RoleManagementPolicyAssignmentId{
@@ -55,19 +47,11 @@ func ParseRoleManagementPolicyAssignmentID(input string) (*RoleManagementPolicyA
 	case scopeTypeGroup:
 		if id.RoleDefinitionId != roleDefinitionIdMember &&
 			id.RoleDefinitionId != roleDefinitionIdOwner {
-			return nil, fmt.Errorf("parsing RoleManagementPolicyAssignmentId: invalid RoleDefinitionId")
+			return nil, errors.New("parsing RoleManagementPolicyAssignmentId: invalid RoleDefinitionId")
 		}
 	default:
-		return nil, fmt.Errorf("parsing RoleManagementPolicyAssignmentId: invalid ScopeType")
+		return nil, errors.New("parsing RoleManagementPolicyAssignmentId: invalid ScopeType")
 	}
 
 	return &id, nil
-}
-
-func (id *RoleManagementPolicyAssignmentId) ID() string {
-	return strings.Join([]string{id.ScopeType, id.ScopeId, id.PolicyId, id.RoleDefinitionId}, "_")
-}
-
-func (id *RoleManagementPolicyAssignmentId) String() string {
-	return fmt.Sprintf("Role Management Policy Assignment ID: %s", id.ID())
 }

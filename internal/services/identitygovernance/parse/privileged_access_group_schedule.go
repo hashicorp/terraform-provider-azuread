@@ -4,6 +4,7 @@
 package parse
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -39,7 +40,7 @@ func ParsePrivilegedAccessGroupScheduleID(idString string) (*PrivilegedAccessGro
 
 	if parts[1] != string(stable.PrivilegedAccessGroupRelationships_Member) &&
 		parts[1] != string(stable.PrivilegedAccessGroupRelationships_Owner) {
-		return nil, fmt.Errorf("parsing GroupScheduleId: invalid Relationship")
+		return nil, errors.New("parsing GroupScheduleId: invalid Relationship")
 	}
 
 	if _, err := validation.IsUUID(parts[2], "ScheduleId"); len(err) > 0 {
@@ -51,7 +52,7 @@ func ParsePrivilegedAccessGroupScheduleID(idString string) (*PrivilegedAccessGro
 	return id, nil
 }
 
-func ValidatePrivilegedAccessGroupScheduleID(input interface{}, key string) (warnings []string, errors []error) {
+func ValidatePrivilegedAccessGroupScheduleID(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
 		errors = append(errors, fmt.Errorf("expected %q to be a string", key))

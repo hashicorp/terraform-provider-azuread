@@ -45,7 +45,7 @@ func ParseAppRoleID(input string) (*AppRoleId, error) {
 }
 
 // ValidateAppRoleID checks that 'input' can be parsed as an Application ID
-func ValidateAppRoleID(input interface{}, key string) (warnings []string, errors []error) {
+func ValidateAppRoleID(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
 		errors = append(errors, fmt.Errorf("expected %q to be a string", key))

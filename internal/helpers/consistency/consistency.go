@@ -27,13 +27,13 @@ func WaitForDeletion(ctx context.Context, f ChangeFunc) error {
 		Timeout:                   timeout,
 		MinTimeout:                5 * time.Second,
 		ContinuousTargetOccurence: 5,
-		Refresh: func() (interface{}, string, error) {
+		Refresh: func() (any, string, error) {
 			exists, err := f(ctx)
 			if err != nil {
 				return nil, "Error", fmt.Errorf("retrieving resource: %+v", err)
 			}
 			if exists == nil {
-				return nil, "Error", fmt.Errorf("retrieving resource: exists was nil")
+				return nil, "Error", errors.New("retrieving resource: exists was nil")
 			}
 			if *exists {
 				return "stub", "Waiting", nil
@@ -62,13 +62,13 @@ func WaitForUpdateWithTimeout(ctx context.Context, timeout time.Duration, f Chan
 		Timeout:                   timeout,
 		MinTimeout:                5 * time.Second,
 		ContinuousTargetOccurence: 5,
-		Refresh: func() (interface{}, string, error) {
+		Refresh: func() (any, string, error) {
 			updated, err := f(ctx)
 			if err != nil {
 				return nil, "Error", fmt.Errorf("retrieving resource: %+v", err)
 			}
 			if updated == nil {
-				return nil, "Error", fmt.Errorf("retrieving resource: updated was nil")
+				return nil, "Error", errors.New("retrieving resource: updated was nil")
 			}
 			if *updated {
 				return true, "Done", nil
@@ -101,13 +101,13 @@ func WaitForUpdateWithTimeoutDelayStart(ctx context.Context, timeout, delay time
 		Timeout:                   timeout,
 		MinTimeout:                5 * time.Second,
 		ContinuousTargetOccurence: 5,
-		Refresh: func() (interface{}, string, error) {
+		Refresh: func() (any, string, error) {
 			updated, err := f(ctx)
 			if err != nil {
 				return nil, "Error", fmt.Errorf("retrieving resource: %+v", err)
 			}
 			if updated == nil {
-				return nil, "Error", fmt.Errorf("retrieving resource: updated was nil")
+				return nil, "Error", errors.New("retrieving resource: updated was nil")
 			}
 			if *updated {
 				return true, "Done", nil

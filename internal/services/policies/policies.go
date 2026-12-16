@@ -5,6 +5,7 @@ package policies
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -29,12 +30,12 @@ func tryGetPolicyId(ctx context.Context, metadata sdk.ResourceMetaData, scopeId,
 
 	resp, err := client.ListRoleManagementPolicyAssignments(ctx, options)
 	if err != nil {
-		return nil, false, fmt.Errorf("could not list existing policy assignments: %v", err)
+		return nil, false, fmt.Errorf("could not list existing policy assignments: %+v", err)
 	}
 
 	assignments := resp.Model
 	if assignments == nil {
-		return nil, false, fmt.Errorf("could not list existing policy assignments: model was nil")
+		return nil, false, errors.New("could not list existing policy assignments: model was nil")
 	}
 
 	// Not yet available - return false instead of error
@@ -48,7 +49,7 @@ func tryGetPolicyId(ctx context.Context, metadata sdk.ResourceMetaData, scopeId,
 
 	assignmentId, err := parse.ParseRoleManagementPolicyAssignmentID(pointer.From((*assignments)[0].Id))
 	if err != nil {
-		return nil, false, fmt.Errorf("parsing policy assignment ID: %v", err)
+		return nil, false, err
 	}
 
 	policyId := parse.NewRoleManagementPolicyID(assignmentId.ScopeType, assignmentId.ScopeId, assignmentId.PolicyId)
@@ -116,7 +117,7 @@ func getPolicyId(ctx context.Context, metadata sdk.ResourceMetaData, scopeId, ro
 		}
 		return &exists, nil
 	}); err != nil {
-		return nil, fmt.Errorf("waiting for policy assignment to become available: %v", err)
+		return nil, fmt.Errorf("waiting for policy assignment to become available: %+v", err)
 	}
 
 	return policyId, nil

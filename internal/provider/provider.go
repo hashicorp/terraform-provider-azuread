@@ -19,20 +19,6 @@ import (
 // Terraform's Microsoft Partner ID is this specific GUID
 const terraformPartnerId = "222c6c49-1b0a-5959-a213-6608f9eb8820"
 
-type ServiceRegistration interface {
-	// Name is the name of this Service
-	Name() string
-
-	// WebsiteCategories returns a list of categories which can be used for the sidebar
-	WebsiteCategories() []string
-
-	// SupportedDataSources returns the supported Data Sources supported by this Service
-	SupportedDataSources() map[string]*pluginsdk.Resource
-
-	// SupportedResources returns the supported Resources supported by this Service
-	SupportedResources() map[string]*pluginsdk.Resource
-}
-
 // AzureADProvider returns a schema.Provider.
 func AzureADProvider() *schema.Provider {
 	dataSources := make(map[string]*pluginsdk.Resource)
@@ -268,7 +254,7 @@ func AzureADProvider() *schema.Provider {
 }
 
 func providerConfigure(p *schema.Provider) schema.ConfigureContextFunc {
-	return func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	return func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		var certData []byte
 		if encodedCert := d.Get("client_certificate").(string); encodedCert != "" {
 			var err error
@@ -307,7 +293,7 @@ func providerConfigure(p *schema.Provider) schema.ConfigureContextFunc {
 
 		if metadataHost != "" {
 			logEntry("[DEBUG] Configuring cloud environment from Metadata Service at %q", metadataHost)
-			if env, err = environments.FromEndpoint(ctx, fmt.Sprintf("https://%s", metadataHost)); err != nil {
+			if env, err = environments.FromEndpoint(ctx, "https://"+metadataHost); err != nil {
 				return nil, pluginsdk.DiagFromErr(err)
 			}
 		} else {

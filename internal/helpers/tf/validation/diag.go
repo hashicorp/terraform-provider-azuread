@@ -12,8 +12,8 @@ import (
 )
 
 // ValidateDiag wraps a SchemaValidateFunc to build a Diagnostics from the warning and error slices
-func ValidateDiag(validateFunc func(interface{}, string) ([]string, []error)) schema.SchemaValidateDiagFunc {
-	return func(i interface{}, path cty.Path) diag.Diagnostics {
+func ValidateDiag(validateFunc func(any, string) ([]string, []error)) schema.SchemaValidateDiagFunc {
+	return func(i any, path cty.Path) diag.Diagnostics {
 		warnings, errs := validateFunc(i, fmt.Sprintf("%+v", path))
 		var diags diag.Diagnostics
 		for _, warning := range warnings {

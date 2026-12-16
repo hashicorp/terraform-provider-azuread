@@ -103,7 +103,7 @@ func TestAccApplicationPassword_with_ApplicationInlinePassword(t *testing.T) {
 				check.That(application).Key("password.0.value").Exists(),
 				check.That(application).Key("password.0.start_date").Exists(),
 				check.That(application).Key("password.0.end_date").Exists(),
-				check.That(application).Key("password.0.display_name").HasValue(fmt.Sprintf("acctest-appPassword-%s", data.RandomString)),
+				check.That(application).Key("password.0.display_name").HasValue("acctest-appPassword-"+data.RandomString),
 			),
 		},
 		{

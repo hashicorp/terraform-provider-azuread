@@ -41,7 +41,7 @@ func (r ApplicationFallbackPublicClientResource) Description() string {
 		"~> This resource is incompatible with the `azuread_application` resource, instead use this with the `azuread_application_registration` resource."
 }
 
-func (r ApplicationFallbackPublicClientResource) ModelObject() interface{} {
+func (r ApplicationFallbackPublicClientResource) ModelObject() any {
 	return &ApplicationFallbackPublicClientModel{}
 }
 

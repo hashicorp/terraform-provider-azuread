@@ -9,7 +9,9 @@ format {
 
   template = <<-TEMPLATE
 ## {{ .Version }} ({{ .Date }})
-{{ range .Kinds }}
+{{ if .Notes }}
+{{ range .Notes }}* {{ .Body }} ([#{{ .PR }}](https://github.com/hashicorp/terraform-provider-azuread/issues/{{ .PR }}))
+{{ end }}{{ end }}{{ range .Kinds }}
 {{ .Heading }}:
 
 {{ range .Entries }}* {{ .Body }} ([#{{ .PR }}](https://github.com/hashicorp/terraform-provider-azuread/issues/{{ .PR }}))

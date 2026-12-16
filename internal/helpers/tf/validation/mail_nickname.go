@@ -10,7 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 )
 
-func MailNickname(i interface{}, path cty.Path) (ret diag.Diagnostics) {
+func MailNickname(i any, path cty.Path) (ret diag.Diagnostics) {
 	v, ok := i.(string)
 	if !ok {
 		ret = append(ret, diag.Diagnostic{

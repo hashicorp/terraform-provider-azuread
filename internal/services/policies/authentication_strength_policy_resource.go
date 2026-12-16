@@ -80,7 +80,7 @@ func authenticationStrengthPolicyResource() *pluginsdk.Resource {
 				Required:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
-					ValidateFunc: func(in interface{}, k string) ([]string, []error) {
+					ValidateFunc: func(in any, k string) ([]string, []error) {
 						val, ok := in.(string)
 						if !ok {
 							return nil, []error{fmt.Errorf("expected a string value for %q", k)}
@@ -105,7 +105,7 @@ func authenticationStrengthPolicyResource() *pluginsdk.Resource {
 	}
 }
 
-func authenticationStrengthPolicyCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) diag.Diagnostics {
+func authenticationStrengthPolicyCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*clients.Client).Policies.AuthenticationStrengthPolicyClient
 
 	allowedCombinations := make([]stable.AuthenticationMethodModes, 0)
@@ -141,7 +141,7 @@ func authenticationStrengthPolicyCreate(ctx context.Context, d *pluginsdk.Resour
 			if response.WasNotFound(resp.HttpResponse) {
 				return pointer.To(false), nil
 			}
-			return pointer.To(false), fmt.Errorf("retrieving authentication strength policy")
+			return pointer.To(false), errors.New("retrieving authentication strength policy")
 		}
 		return pointer.To(true), nil
 	}); err != nil {
@@ -153,7 +153,7 @@ func authenticationStrengthPolicyCreate(ctx context.Context, d *pluginsdk.Resour
 	return authenticationStrengthPolicyRead(ctx, d, meta)
 }
 
-func authenticationStrengthPolicyUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) diag.Diagnostics {
+func authenticationStrengthPolicyUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*clients.Client).Policies.AuthenticationStrengthPolicyClient
 
 	id, err := stable.ParsePolicyAuthenticationStrengthPolicyID(d.Id())
@@ -188,7 +188,7 @@ func authenticationStrengthPolicyUpdate(ctx context.Context, d *pluginsdk.Resour
 	return authenticationStrengthPolicyRead(ctx, d, meta)
 }
 
-func authenticationStrengthPolicyRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) diag.Diagnostics {
+func authenticationStrengthPolicyRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*clients.Client).Policies.AuthenticationStrengthPolicyClient
 
 	id, err := stable.ParsePolicyAuthenticationStrengthPolicyID(d.Id())
@@ -222,7 +222,7 @@ func authenticationStrengthPolicyRead(ctx context.Context, d *pluginsdk.Resource
 	return nil
 }
 
-func authenticationStrengthPolicyDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) diag.Diagnostics {
+func authenticationStrengthPolicyDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*clients.Client).Policies.AuthenticationStrengthPolicyClient
 
 	id, err := stable.ParsePolicyAuthenticationStrengthPolicyID(d.Id())

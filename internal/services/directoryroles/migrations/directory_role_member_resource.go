@@ -49,7 +49,7 @@ func ResourceDirectoryRoleMemberInstanceResourceV0() *pluginsdk.Resource {
 	}
 }
 
-func ResourceDirectoryRoleMemberInstanceStateUpgradeV0(_ context.Context, rawState map[string]interface{}, _ interface{}) (map[string]interface{}, error) {
+func ResourceDirectoryRoleMemberInstanceStateUpgradeV0(_ context.Context, rawState map[string]any, _ any) (map[string]any, error) {
 	log.Println("[DEBUG] Migrating ID from v0 to v1 format")
 	oldId, err := parse.DirectoryRoleMemberID(rawState["id"].(string))
 	if err != nil {

@@ -42,7 +42,7 @@ func (r ApplicationIdentifierUriResource) Description() string {
 		"This resource is analogous to the `identifier_uris` property in the `azuread_application` resource. When using these resources together, you should use the `ignore_changes` [lifecycle meta-argument](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle) (see example below)."
 }
 
-func (r ApplicationIdentifierUriResource) ModelObject() interface{} {
+func (r ApplicationIdentifierUriResource) ModelObject() any {
 	return &ApplicationIdentifierUriModel{}
 }
 
@@ -144,7 +144,7 @@ func (r ApplicationIdentifierUriResource) Read() sdk.ResourceFunc {
 
 			uriFromIdSegment, err := base64.StdEncoding.DecodeString(id.IdentifierUri)
 			if err != nil {
-				return fmt.Errorf("failed to decode identifierUri from resource ID: %+v", err)
+				return fmt.Errorf("decoding identifierUri from resource ID: %+v", err)
 			}
 
 			applicationId := stable.NewApplicationID(id.ApplicationId)

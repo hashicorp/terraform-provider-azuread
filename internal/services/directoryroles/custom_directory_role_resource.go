@@ -122,7 +122,7 @@ func customDirectoryRoleResource() *pluginsdk.Resource {
 	}
 }
 
-func customDirectoryRoleResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func customDirectoryRoleResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleDefinitionClient
 
 	displayName := d.Get("display_name").(string)
@@ -156,7 +156,7 @@ func customDirectoryRoleResourceCreate(ctx context.Context, d *pluginsdk.Resourc
 	return customDirectoryRoleResourceRead(ctx, d, meta)
 }
 
-func customDirectoryRoleResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func customDirectoryRoleResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleDefinitionClient
 
 	id, err := stable.ParseRoleManagementDirectoryRoleDefinitionID(d.Id())
@@ -182,7 +182,7 @@ func customDirectoryRoleResourceUpdate(ctx context.Context, d *pluginsdk.Resourc
 	return customDirectoryRoleResourceRead(ctx, d, meta)
 }
 
-func customDirectoryRoleResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func customDirectoryRoleResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleDefinitionClient
 
 	id, err := stable.ParseRoleManagementDirectoryRoleDefinitionID(d.Id())
@@ -216,7 +216,7 @@ func customDirectoryRoleResourceRead(ctx context.Context, d *pluginsdk.ResourceD
 	return nil
 }
 
-func customDirectoryRoleResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func customDirectoryRoleResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleDefinitionClient
 
 	id, err := stable.ParseRoleManagementDirectoryRoleDefinitionID(d.Id())

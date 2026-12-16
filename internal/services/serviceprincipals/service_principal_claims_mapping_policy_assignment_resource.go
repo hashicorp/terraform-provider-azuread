@@ -72,7 +72,7 @@ func servicePrincipalClaimsMappingPolicyAssignmentResource() *pluginsdk.Resource
 	}
 }
 
-func servicePrincipalClaimsMappingPolicyAssignmentResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalClaimsMappingPolicyAssignmentResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ClaimsMappingPolicyClient
 
 	servicePrincipalId, err := stable.ParseServicePrincipalID(d.Get("service_principal_id").(string))
@@ -99,7 +99,7 @@ func servicePrincipalClaimsMappingPolicyAssignmentResourceCreate(ctx context.Con
 	return servicePrincipalClaimsMappingPolicyAssignmentResourceRead(ctx, d, meta)
 }
 
-func servicePrincipalClaimsMappingPolicyAssignmentResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalClaimsMappingPolicyAssignmentResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ClaimsMappingPolicyClient
 
 	id, err := stable.ParseServicePrincipalIdClaimsMappingPolicyID(d.Id())
@@ -147,7 +147,7 @@ func servicePrincipalClaimsMappingPolicyAssignmentResourceRead(ctx context.Conte
 	return nil
 }
 
-func servicePrincipalClaimsMappingPolicyAssignmentResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalClaimsMappingPolicyAssignmentResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ClaimsMappingPolicyClient
 
 	id, err := stable.ParseServicePrincipalIdClaimsMappingPolicyID(d.Id())

@@ -72,7 +72,7 @@ func accessPackageResourcePackageAssociationResource() *pluginsdk.Resource {
 	}
 }
 
-func accessPackageResourcePackageAssociationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageResourcePackageAssociationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageResourceRoleScopeClient
 	accessPackageClient := meta.(*clients.Client).IdentityGovernance.AccessPackageClient
 	resourceClient := meta.(*clients.Client).IdentityGovernance.AccessPackageCatalogResourceClient
@@ -151,7 +151,7 @@ func accessPackageResourcePackageAssociationResourceCreate(ctx context.Context, 
 	return accessPackageResourcePackageAssociationResourceRead(ctx, d, meta)
 }
 
-func accessPackageResourcePackageAssociationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageResourcePackageAssociationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	accessPackageClient := meta.(*clients.Client).IdentityGovernance.AccessPackageClient
 
 	resourceId, err := parse.AccessPackageResourcePackageAssociationID(d.Id())
@@ -193,7 +193,7 @@ func accessPackageResourcePackageAssociationResourceRead(ctx context.Context, d 
 	return nil
 }
 
-func accessPackageResourcePackageAssociationResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageResourcePackageAssociationResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageResourceRoleScopeClient
 
 	resourceId, err := parse.AccessPackageResourcePackageAssociationID(d.Id())

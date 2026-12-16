@@ -6,7 +6,6 @@ package administrativeunits
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"strings"
 	"time"
@@ -78,7 +77,7 @@ func administrativeUnitMemberResource() *pluginsdk.Resource {
 	}
 }
 
-func administrativeUnitMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClient
 	memberClient := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitMemberClient
 
@@ -114,7 +113,7 @@ func administrativeUnitMemberResourceCreate(ctx context.Context, d *pluginsdk.Re
 	// Wait for membership to reflect
 	if err = consistency.WaitForUpdate(ctx, func(ctx context.Context) (*bool, error) {
 		if member, err := administrativeUnitGetMember(ctx, memberClient, id); err != nil {
-			return nil, fmt.Errorf("retrieving member")
+			return nil, errors.New("retrieving member")
 		} else if member == nil {
 			return pointer.To(false), nil
 		}
@@ -128,7 +127,7 @@ func administrativeUnitMemberResourceCreate(ctx context.Context, d *pluginsdk.Re
 	return administrativeUnitMemberResourceRead(ctx, d, meta)
 }
 
-func administrativeUnitMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	memberClient := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitMemberClient
 
 	id, err := stable.ParseDirectoryAdministrativeUnitIdMemberID(d.Id())
@@ -150,7 +149,7 @@ func administrativeUnitMemberResourceRead(ctx context.Context, d *pluginsdk.Reso
 	return nil
 }
 
-func administrativeUnitMemberResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitMemberResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	memberClient := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitMemberClient
 
 	id, err := stable.ParseDirectoryAdministrativeUnitIdMemberID(d.Id())

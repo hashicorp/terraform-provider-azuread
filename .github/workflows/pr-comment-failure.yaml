@@ -14,17 +14,19 @@ on:
         required: false
         type: string
 
-permissions:
-  pull-requests: write
-  issues: write
+permissions: {}
 
 jobs:
   comment-failure:
+    name: comment-failure
     runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write # writes the CI failure comment on the PR and labels it
+      issues: write # writes the CI failure comment on the PR and labels it
     steps:
       - name: Get run url
         run: |
-          echo "gha_url=https://github.com/${{github.repository}}/actions/runs/${{github.run_id}}" >> "$GITHUB_ENV"
+          echo "gha_url=https://github.com/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" >> "$GITHUB_ENV"
       - name: Add failure to unified build comment
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
@@ -47,13 +49,14 @@ jobs:
 
             const guidance = {
               'Vendor Dependencies Check': 'Do not modify files in the `vendor/` directory directly. Instead, update dependencies in `go.mod` and run `go mod vendor` to sync the vendor directory. Then run `make depscheck` locally to verify.',
-              'Quick CI Checks': 'Run `make quick-checks` locally to run the quick checks: gofmt/gofumpt/gci formatting, the test package policy check, and acceptance test terraform block formatting. Formatting issues can be fixed automatically with `make fmt`, `make goimports` and `make terrafmt`.',
+              'Quick CI Checks': 'Run `make quick-checks` locally to run the quick checks: gofmt/gofumpt/gci formatting and acceptance test terraform block formatting. Formatting issues can be fixed automatically with `make lint-fix` and `make terrafmt`.',
               'Documentation Linting': 'Run `make docs-lint` locally to check the documentation under `docs/` for spelling, structure, and terraform block formatting issues.',
               'GoLangCI Linting': 'Run the Go linter locally with `make lint` (builds `.tools/bin/golangci-with-modules` with the azproviderlint/tfproviderlint plugins) and fix any reported issues.',
               'Generation Check': 'Run `make generate` locally to regenerate any auto-generated code, then commit the resulting changes.',
+              'Dead Code Check': 'Run `make deadcode` locally until it passes to remove code nothing uses, then commit the changes. Mark code that should stay with `//nolint:deadcode`.',
               'GoLang Compilation': 'Run `go build` or `make build` locally to reproduce and fix compilation errors.',
               'Copyright Headers': 'Run `make copyright-fix` locally to add the missing copyright headers (config in `.licenserc.yaml`), then commit the result.',
-              'ShellCheck Scripts': 'Run `make shellcheck` locally to check shell scripts for issues and fix any warnings or errors.',
+              'Shell Scripts and Makefile': 'Run `make shellcheck` locally to check shell scripts for issues and fix any warnings or errors, `make shfmt-fix` to format them, and `make checkmake` to check the GNUmakefile.',
               'Typos': 'Run `make typos` locally to find spelling errors in code, docs and examples, and `make typos-fix` to fix them. Add false positives (Azure names, API enum values) to `.typos.toml`.',
               'Unit Tests': 'Run `make test` locally to reproduce and fix the failing unit tests.',
               'Validate Examples': 'Run `make validate-examples` locally to check that your example Terraform configurations under `examples/` are valid.',

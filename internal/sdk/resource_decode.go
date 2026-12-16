@@ -4,6 +4,7 @@
 package sdk
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
 
@@ -22,9 +23,9 @@ import (
 //
 // var person Person
 // if err := metadata.Decode(&person); err != nil { .. }
-func (rmd ResourceMetaData) Decode(input interface{}) error {
+func (rmd ResourceMetaData) Decode(input any) error {
 	if rmd.ResourceData == nil {
-		return fmt.Errorf("ResourceData was nil")
+		return errors.New("ResourceData was nil")
 	}
 	return decodeReflectedType(input, rmd.ResourceData, rmd.serializationDebugLogger)
 }
@@ -32,23 +33,23 @@ func (rmd ResourceMetaData) Decode(input interface{}) error {
 // DecodeDiff decodes the Terraform Schema into the specified object in the
 // same manner as Decode, but using the ResourceDiff as a source. Intended
 // for use in CustomizeDiff functions.
-func (rmd ResourceMetaData) DecodeDiff(input interface{}) error {
+func (rmd ResourceMetaData) DecodeDiff(input any) error {
 	if rmd.ResourceDiff == nil {
-		return fmt.Errorf("ResourceDiff was nil")
+		return errors.New("ResourceDiff was nil")
 	}
 	return decodeReflectedType(input, rmd.ResourceDiff, rmd.serializationDebugLogger)
 }
 
 // stateRetriever is a convenience wrapper around the Plugin SDK to be able to test it more accurately
 type stateRetriever interface {
-	Get(key string) interface{}
-	GetOk(key string) (interface{}, bool)
-	GetOkExists(key string) (interface{}, bool)
+	Get(key string) any
+	GetOk(key string) (any, bool)
+	GetOkExists(key string) (any, bool)
 }
 
-func decodeReflectedType(input interface{}, stateRetriever stateRetriever, debugLogger Logger) error {
-	if reflect.TypeOf(input).Kind() != reflect.Ptr {
-		return fmt.Errorf("need a pointer")
+func decodeReflectedType(input any, stateRetriever stateRetriever, debugLogger Logger) error {
+	if reflect.TypeOf(input).Kind() != reflect.Pointer {
+		return errors.New("need a pointer")
 	}
 
 	objType := reflect.TypeOf(input).Elem()
@@ -74,7 +75,7 @@ func decodeReflectedType(input interface{}, stateRetriever stateRetriever, debug
 	return nil
 }
 
-func setValue(input, tfschemaValue interface{}, index int, fieldName string, debugLogger Logger) (errOut error) {
+func setValue(input, tfschemaValue any, index int, fieldName string, debugLogger Logger) (errOut error) {
 	debugLogger.Infof("setting list value for %q..", fieldName)
 	defer func() {
 		if r := recover(); r != nil {
@@ -132,7 +133,7 @@ func setValue(input, tfschemaValue interface{}, index int, fieldName string, deb
 		return setListValue(input, index, fieldName, v.List(), debugLogger)
 	}
 
-	if mapConfig, ok := tfschemaValue.(map[string]interface{}); ok {
+	if mapConfig, ok := tfschemaValue.(map[string]any); ok {
 		mapOutput := reflect.MakeMap(reflect.ValueOf(input).Elem().Field(index).Type())
 		for key, val := range mapConfig {
 			mapOutput.SetMapIndex(reflect.ValueOf(key), reflect.ValueOf(val))
@@ -142,38 +143,38 @@ func setValue(input, tfschemaValue interface{}, index int, fieldName string, deb
 		return nil
 	}
 
-	if v, ok := tfschemaValue.([]interface{}); ok {
+	if v, ok := tfschemaValue.([]any); ok {
 		return setListValue(input, index, fieldName, v, debugLogger)
 	}
 
 	return nil
 }
 
-func setListValue(input interface{}, index int, fieldName string, v []interface{}, debugLogger Logger) error {
+func setListValue(input any, index int, fieldName string, v []any, debugLogger Logger) error {
 	switch fieldType := reflect.ValueOf(input).Elem().Field(index).Type(); fieldType {
-	case reflect.TypeOf([]string{}):
-		stringSlice := reflect.MakeSlice(reflect.TypeOf([]string{}), len(v), len(v))
+	case reflect.TypeFor[[]string]():
+		stringSlice := reflect.MakeSlice(reflect.TypeFor[[]string](), len(v), len(v))
 		for i, stringVal := range v {
 			stringSlice.Index(i).SetString(stringVal.(string))
 		}
 		reflect.ValueOf(input).Elem().Field(index).Set(stringSlice)
 
-	case reflect.TypeOf([]int{}):
-		iSlice := reflect.MakeSlice(reflect.TypeOf([]int{}), len(v), len(v))
+	case reflect.TypeFor[[]int]():
+		iSlice := reflect.MakeSlice(reflect.TypeFor[[]int](), len(v), len(v))
 		for i, iVal := range v {
 			iSlice.Index(i).SetInt(int64(iVal.(int)))
 		}
 		reflect.ValueOf(input).Elem().Field(index).Set(iSlice)
 
-	case reflect.TypeOf([]float64{}):
-		fSlice := reflect.MakeSlice(reflect.TypeOf([]float64{}), len(v), len(v))
+	case reflect.TypeFor[[]float64]():
+		fSlice := reflect.MakeSlice(reflect.TypeFor[[]float64](), len(v), len(v))
 		for i, fVal := range v {
 			fSlice.Index(i).SetFloat(fVal.(float64))
 		}
 		reflect.ValueOf(input).Elem().Field(index).Set(fSlice)
 
-	case reflect.TypeOf([]bool{}):
-		bSlice := reflect.MakeSlice(reflect.TypeOf([]bool{}), len(v), len(v))
+	case reflect.TypeFor[[]bool]():
+		bSlice := reflect.MakeSlice(reflect.TypeFor[[]bool](), len(v), len(v))
 		for i, bVal := range v {
 			bSlice.Index(i).SetBool(bVal.(bool))
 		}
@@ -184,7 +185,7 @@ func setListValue(input interface{}, index int, fieldName string, v []interface{
 		debugLogger.Infof("List Type `%s`", valueToSet.Type())
 
 		for _, mapVal := range v {
-			if test, ok := mapVal.(map[string]interface{}); ok && test != nil {
+			if test, ok := mapVal.(map[string]any); ok && test != nil {
 				elem := reflect.New(fieldType.Elem())
 				debugLogger.Infof("element `%s`", elem)
 				for j := 0; j < elem.Type().Elem().NumField(); j++ {
@@ -203,7 +204,7 @@ func setListValue(input interface{}, index int, fieldName string, v []interface{
 					elem = elem.Elem()
 				}
 
-				if valueToSet.Kind() == reflect.Ptr {
+				if valueToSet.Kind() == reflect.Pointer {
 					valueToSet.Elem().Set(reflect.Append(valueToSet.Elem(), elem))
 				} else {
 					valueToSet = reflect.Append(valueToSet, elem)

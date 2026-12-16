@@ -13,7 +13,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/microsoft-graph/policies/stable/rolemanagementpolicy"
 	"github.com/hashicorp/go-azure-sdk/microsoft-graph/policies/stable/rolemanagementpolicyassignment"
 	"github.com/hashicorp/go-azure-sdk/sdk/odata"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azuread/internal/helpers/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azuread/internal/helpers/tf/validation"
 	"github.com/hashicorp/terraform-provider-azuread/internal/sdk"
@@ -30,8 +29,8 @@ type GroupRoleManagementPolicyDataSourceModel struct {
 
 type GroupRoleManagementPolicyDataSource struct{}
 
-func (r GroupRoleManagementPolicyDataSource) Arguments() map[string]*schema.Schema {
-	return map[string]*schema.Schema{
+func (r GroupRoleManagementPolicyDataSource) Arguments() map[string]*pluginsdk.Schema {
+	return map[string]*pluginsdk.Schema{
 		"group_id": {
 			Description:  "The ID of the Azure AD group for which the policy applies.",
 			Type:         pluginsdk.TypeString,
@@ -48,7 +47,7 @@ func (r GroupRoleManagementPolicyDataSource) Arguments() map[string]*schema.Sche
 	}
 }
 
-func (r GroupRoleManagementPolicyDataSource) Attributes() map[string]*schema.Schema {
+func (r GroupRoleManagementPolicyDataSource) Attributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"display_name": {
 			Description: "The display name of this policy.",
@@ -64,7 +63,7 @@ func (r GroupRoleManagementPolicyDataSource) Attributes() map[string]*schema.Sch
 	}
 }
 
-func (r GroupRoleManagementPolicyDataSource) ModelObject() interface{} {
+func (r GroupRoleManagementPolicyDataSource) ModelObject() any {
 	return &GroupRoleManagementPolicyDataSourceModel{}
 }
 
@@ -82,7 +81,7 @@ func (r GroupRoleManagementPolicyDataSource) Read() sdk.ResourceFunc {
 
 			policyId, err := getPolicyId(ctx, metadata, model.GroupId, model.RoleId)
 			if err != nil {
-				return fmt.Errorf("determining Policy ID: %v", err)
+				return fmt.Errorf("determining Policy ID: %+v", err)
 			}
 
 			id := stable.NewPolicyRoleManagementPolicyID(policyId.ID())
@@ -95,7 +94,7 @@ func (r GroupRoleManagementPolicyDataSource) Read() sdk.ResourceFunc {
 
 			policyResp, err := policyClient.GetRoleManagementPolicy(ctx, id, policyOptions)
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			policy := policyResp.Model
@@ -108,7 +107,7 @@ func (r GroupRoleManagementPolicyDataSource) Read() sdk.ResourceFunc {
 			}
 			resp, err := assignmentClient.ListRoleManagementPolicyAssignments(ctx, options)
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			if resp.Model == nil {

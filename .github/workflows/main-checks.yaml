@@ -44,6 +44,7 @@ jobs:
   # Unlike the PR workflow there is no fail-fast phasing here: on main we want
   # the complete picture of everything broken in one run, not saved runner time.
   build:
+    name: build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,12 +52,13 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: .go-version
+          go-version-file: ./.go-version
           cache: false
       - name: Build Provider
-        run: go build -v -o /dev/null main.go
+        run: go build -v -ldflags="-w" -o /dev/null main.go
 
   depscheck:
+    name: depscheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,11 +66,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: .go-version
+          go-version-file: ./.go-version
           cache: false
       - run: make depscheck
 
   quick-checks:
+    name: quick-checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -76,12 +79,13 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: .go-version
+          go-version-file: ./.go-version
           cache: false
       # make builds the golangci-lint and terrafmt versions pinned in .tools/go.mod on demand
       - run: make quick-checks
 
   docs-lint:
+    name: docs-lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -89,11 +93,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: .go-version
+          go-version-file: ./.go-version
           cache: false
       - run: make docs-lint
 
-  golint:
+  golangci-lint:
+    name: golangci-lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -101,7 +106,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: .go-version
+          go-version-file: ./.go-version
           cache: false
       # The azproviderlint/tfproviderlint module plugins require a custom-built golangci-lint
       # binary (see .tools/.custom-gcl.yml); cache .tools/bin so it is only rebuilt when the
@@ -118,6 +123,7 @@ jobs:
         run: .tools/bin/golangci-with-modules run -v ./...
 
   gencheck:
+    name: gencheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -125,11 +131,26 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: .go-version
+          go-version-file: ./.go-version
           cache: false
       - run: make gencheck
 
+  # Its own job, not a golangci linter: it removes what nothing uses and compares, so anything make generate writes is put back first.
+  deadcode:
+    name: deadcode
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ./.go-version
+          cache: false
+      - run: make deadcode
+
   unit-tests:
+    name: unit-tests
     runs-on: custom-linux-large
     timeout-minutes: 30
     steps:
@@ -138,21 +159,25 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: .go-version
+          go-version-file: ./.go-version
           cache: false
       - name: Build gotestsum (version pinned in .tools/go.mod)
         run: make .tools/bin/gotestsum
       - name: Run tests
         run: |
+          pkg_list="$(./scripts/list-unit-test-pkgs.sh)"
+          readarray -t pkgs <<< "$pkg_list"
           .tools/bin/gotestsum \
            --format pkgname-and-test-fails \
            --format-hide-empty-pkg -- \
+           -ldflags="-s -w" \
            -timeout=30s \
            -parallel=32 \
            -run='^Test[^A]|^TestA[^c]|^TestAc[^c]' \
-           ./...
+           "${pkgs[@]}"
 
   copyright:
+    name: copyright
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -160,41 +185,13 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: .go-version
+          go-version-file: ./.go-version
           cache: false
       # make builds the license-eye version pinned in .tools/go.mod
       - run: make copyright
 
   shellcheck:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Run ShellCheck
-        run: make shellcheck
-
-  typos:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # make downloads the typos release pinned in GNUmakefile into .tools/bin
-      - name: Run typos
-        run: make typos
-
-  zizmor:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      # make downloads the zizmor version pinned in GNUmakefile into .tools/bin
-      - name: Run zizmor
-        run: make zizmor
-
-  actionlint:
+    name: shellcheck
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -202,23 +199,69 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: .go-version
+          go-version-file: ./.go-version
+          cache: false
+      - name: Run ShellCheck
+        run: make shellcheck
+      # make builds the shfmt version pinned in .tools/go.mod
+      - name: Run shfmt
+        if: success() || failure()
+        run: make shfmt
+      # make builds the checkmake version pinned in .tools/go.mod
+      - name: Run checkmake
+        if: success() || failure()
+        run: make checkmake
+
+  typos:
+    name: typos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # make downloads the typos version pinned in GNUmakefile into .tools
+      - name: Run typos
+        run: make typos
+
+  zizmor:
+    name: zizmor
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # make downloads the zizmor version pinned in GNUmakefile into .tools
+      - name: Run zizmor
+        run: make zizmor
+
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ./.go-version
           cache: false
       # make builds the actionlint version pinned in .tools/go.mod and downloads shellcheck
       - name: Run actionlint
         run: make actionlint
 
   yamllint:
+    name: yamllint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # make installs the yamllint version pinned in GNUmakefile into a repo-local venv
+      # make installs the yamllint version pinned in .tools/checksums-python.txt into a repo-local venv
       - name: Run yamllint
         run: make yamllint
 
   validate-examples:
+    name: validate-examples
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -226,11 +269,12 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: .go-version
+          go-version-file: ./.go-version
           cache: false
       - run: make validate-examples
 
   teamcity-test:
+    name: teamcity-test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

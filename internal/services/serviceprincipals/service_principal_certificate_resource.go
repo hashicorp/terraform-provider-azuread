@@ -120,7 +120,7 @@ func servicePrincipalCertificateResource() *pluginsdk.Resource {
 	}
 }
 
-func servicePrincipalCertificateResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalCertificateResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
 	servicePrincipalId, err := stable.ParseServicePrincipalID(d.Get("service_principal_id").(string))
@@ -201,7 +201,7 @@ func servicePrincipalCertificateResourceCreate(ctx context.Context, d *pluginsdk
 	return servicePrincipalCertificateResourceRead(ctx, d, meta)
 }
 
-func servicePrincipalCertificateResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalCertificateResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
 	id, err := parse.CertificateID(d.Id())
@@ -242,7 +242,7 @@ func servicePrincipalCertificateResourceRead(ctx context.Context, d *pluginsdk.R
 	return nil
 }
 
-func servicePrincipalCertificateResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalCertificateResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
 	id, err := parse.CertificateID(d.Id())

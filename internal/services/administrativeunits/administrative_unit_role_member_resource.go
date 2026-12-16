@@ -82,7 +82,7 @@ func administrativeUnitRoleMemberResource() *pluginsdk.Resource {
 	}
 }
 
-func administrativeUnitRoleMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitRoleMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitScopedRoleMemberClient
 
 	memberId := d.Get("member_object_id").(string)
@@ -110,7 +110,7 @@ func administrativeUnitRoleMemberResourceCreate(ctx context.Context, d *pluginsd
 	return administrativeUnitRoleMemberResourceRead(ctx, d, meta)
 }
 
-func administrativeUnitRoleMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitRoleMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitScopedRoleMemberClient
 
 	id, err := stable.ParseDirectoryAdministrativeUnitIdScopedRoleMemberID(d.Id())
@@ -140,7 +140,7 @@ func administrativeUnitRoleMemberResourceRead(ctx context.Context, d *pluginsdk.
 	return nil
 }
 
-func administrativeUnitRoleMemberResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitRoleMemberResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitScopedRoleMemberClient
 
 	id, err := stable.ParseDirectoryAdministrativeUnitIdScopedRoleMemberID(d.Id())

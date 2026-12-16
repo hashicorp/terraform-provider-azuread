@@ -5,6 +5,7 @@ package administrativeunits
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -70,7 +71,7 @@ func administrativeUnitDataSource() *pluginsdk.Resource {
 	}
 }
 
-func administrativeUnitDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClient
 	memberClient := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitMemberClient
 
@@ -110,14 +111,14 @@ func administrativeUnitDataSourceRead(ctx context.Context, d *pluginsdk.Resource
 			return tf.ErrorDiagF(err, "Retrieving administrative unit with object ID: %q", d.Id())
 		}
 		if resp.Model == nil {
-			return tf.ErrorDiagF(fmt.Errorf("model was nil"), "Retrieving administrative unit with object ID: %q", objectId)
+			return tf.ErrorDiagF(errors.New("model was nil"), "Retrieving administrative unit with object ID: %q", objectId)
 		}
 
 		administrativeUnit = *resp.Model
 	}
 
 	if administrativeUnit.Id == nil {
-		return tf.ErrorDiagF(fmt.Errorf("API returned administrative unit with nil object ID"), "Bad API response")
+		return tf.ErrorDiagF(errors.New("API returned administrative unit with nil object ID"), "Bad API response")
 	}
 
 	d.SetId(*administrativeUnit.Id) // azignore:AZR001 - the data source ID is the bare object ID and is relied upon by users

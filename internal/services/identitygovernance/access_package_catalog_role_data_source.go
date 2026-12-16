@@ -63,7 +63,7 @@ func accessPackageCatalogRoleDataSource() *pluginsdk.Resource {
 	}
 }
 
-func accessPackageCatalogRoleDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogRoleDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.RoleDefinitionClient
 
 	var role *beta.UnifiedRoleDefinition

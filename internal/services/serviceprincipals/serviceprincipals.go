@@ -8,25 +8,25 @@ import (
 	"github.com/hashicorp/go-azure-sdk/sdk/nullable"
 )
 
-func expandSamlSingleSignOn(in []interface{}) *stable.SamlSingleSignOnSettings {
+func expandSamlSingleSignOn(in []any) *stable.SamlSingleSignOnSettings {
 	result := stable.SamlSingleSignOnSettings{}
 	if len(in) == 0 || in[0] == nil {
 		return &result
 	}
 
-	samlSingleSignOnSettings := in[0].(map[string]interface{})
+	samlSingleSignOnSettings := in[0].(map[string]any)
 
 	result.RelayState = nullable.Value(samlSingleSignOnSettings["relay_state"].(string))
 
 	return &result
 }
 
-func flattenSamlSingleSignOn(in *stable.SamlSingleSignOnSettings) []map[string]interface{} {
+func flattenSamlSingleSignOn(in *stable.SamlSingleSignOnSettings) []map[string]any {
 	if in == nil {
-		return []map[string]interface{}{}
+		return []map[string]any{}
 	}
 
-	return []map[string]interface{}{{
+	return []map[string]any{{
 		"relay_state": in.RelayState.GetOrZero(),
 	}}
 }

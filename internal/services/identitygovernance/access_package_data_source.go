@@ -75,7 +75,7 @@ func accessPackageDataSource() *pluginsdk.Resource {
 	}
 }
 
-func accessPackageDataRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageDataRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageClient
 
 	objectId := d.Get("object_id").(string)
@@ -122,10 +122,10 @@ func accessPackageDataRead(ctx context.Context, d *pluginsdk.ResourceData, meta 
 	}
 
 	if accessPackage == nil {
-		return tf.ErrorDiagF(fmt.Errorf("no access package matched with specified parameters"), "Access package not found")
+		return tf.ErrorDiagF(errors.New("no access package matched with specified parameters"), "Access package not found")
 	}
 	if accessPackage.Id == nil {
-		return tf.ErrorDiagF(fmt.Errorf("model has nil ID"), "Access package not found")
+		return tf.ErrorDiagF(errors.New("model has nil ID"), "Access package not found")
 	}
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageID(*accessPackage.Id)

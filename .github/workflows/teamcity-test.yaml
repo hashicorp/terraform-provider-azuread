@@ -23,6 +23,7 @@ concurrency:
 
 jobs:
   teamcity-test:
+    name: teamcity-test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,8 +59,8 @@ jobs:
     if: ${{ failure() }}
     uses: $/.github/workflows/pr-comment-failure.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow adds this failure to the PR's comment
+      pull-requests: write # the called workflow adds this failure to the PR's comment
     with:
       check_name: "TeamCity Config Test"
 
@@ -68,7 +69,7 @@ jobs:
     if: ${{ success() }}
     uses: $/.github/workflows/pr-comment-failure-outdated.yaml
     permissions:
-      issues: write
-      pull-requests: write
+      issues: write # the called workflow strikes this check off the PR's comment
+      pull-requests: write # the called workflow strikes this check off the PR's comment
     with:
       check_name: "TeamCity Config Test"

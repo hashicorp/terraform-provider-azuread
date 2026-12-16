@@ -91,7 +91,7 @@ func (r ApplicationIdentifierUriResource) Exists(ctx context.Context, clients *c
 
 	uriFromIdSegment, err := base64.StdEncoding.DecodeString(id.IdentifierUri)
 	if err != nil {
-		return nil, fmt.Errorf("failed to decode identifierUri from resource ID: %+v", err)
+		return nil, fmt.Errorf("decoding identifierUri from resource ID: %+v", err)
 	}
 
 	resp, err := client.GetApplication(ctx, applicationId, application.DefaultGetApplicationOperationOptions())

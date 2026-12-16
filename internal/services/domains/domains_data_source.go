@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto/sha1"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -61,7 +62,7 @@ func (r DomainsDataSource) Description() string {
 	return "Use this data source to access information about existing Domains within Azure Active Directory."
 }
 
-func (r DomainsDataSource) ModelObject() interface{} {
+func (r DomainsDataSource) ModelObject() any {
 	return &DomainsDataSourceModel{}
 }
 
@@ -196,7 +197,7 @@ func (r DomainsDataSource) Read() sdk.ResourceFunc {
 
 			result := resp.Model
 			if result == nil {
-				return fmt.Errorf("retrieving domains: result was nil")
+				return errors.New("retrieving domains: result was nil")
 			}
 
 			var domainNames []string
@@ -253,7 +254,7 @@ func (r DomainsDataSource) Read() sdk.ResourceFunc {
 			}
 
 			if len(state.Domains) == 0 {
-				return fmt.Errorf("no domains found for the provided filters")
+				return errors.New("no domains found for the provided filters")
 			}
 
 			// Generate a unique ID based on result

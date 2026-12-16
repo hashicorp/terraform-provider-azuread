@@ -4,8 +4,7 @@ name: Issue Opened Triage
 # Auto-labels newly opened issues using the title/body regexes in
 # .github/labeler-issue-triage.yaml.
 
-permissions:
-  issues: write
+permissions: {}
 
 on:
   issues:
@@ -13,7 +12,10 @@ on:
 
 jobs:
   issue_triage:
+    name: issue_triage
     runs-on: ubuntu-latest
+    permissions:
+      issues: write # labels the new issue
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

@@ -9,9 +9,9 @@ import (
 )
 
 type decodeTestData struct {
-	State       map[string]interface{}
-	Input       interface{}
-	Expected    interface{}
+	State       map[string]any
+	Input       any
+	Expected    any
 	ExpectError bool
 }
 
@@ -29,31 +29,31 @@ func TestDecode_TopLevelFieldsRequired(t *testing.T) {
 		MapOfStrings  map[string]string `tfschema:"map_of_strings"`
 	}
 	decodeTestData{
-		State: map[string]interface{}{
+		State: map[string]any{
 			"number":  int64(42),
 			"price":   float64(129.99),
 			"string":  "world",
 			"enabled": true,
-			"list_of_floats": []interface{}{
+			"list_of_floats": []any{
 				1.0,
 				2.0,
 				3.0,
 				1.234567890,
 			},
-			"list_of_numbers": []interface{}{1, 2, 3},
-			"list_of_strings": []interface{}{
+			"list_of_numbers": []any{1, 2, 3},
+			"list_of_strings": []any{
 				"have",
 				"you",
 				"heard",
 			},
-			"map_of_bools": map[string]interface{}{
+			"map_of_bools": map[string]any{
 				"awesome_feature": true,
 			},
-			"map_of_numbers": map[string]interface{}{
+			"map_of_numbers": map[string]any{
 				"hello": 1,
 				"there": 3,
 			},
-			"map_of_strings": map[string]interface{}{
+			"map_of_strings": map[string]any{
 				"hello":   "there",
 				"salut":   "tous les monde",
 				"guten":   "tag",
@@ -105,11 +105,11 @@ func TestDecode_TopLevelFieldsComputedNoValues(t *testing.T) {
 		ComputedMapOfStrings map[string]string  `tfschema:"computed_map_of_strings"`
 	}
 	decodeTestData{
-		State: map[string]interface{}{
-			"computed_map_of_bools":   map[string]interface{}{},
-			"computed_map_of_floats":  map[string]interface{}{},
-			"computed_map_of_ints":    map[string]interface{}{},
-			"computed_map_of_strings": map[string]interface{}{},
+		State: map[string]any{
+			"computed_map_of_bools":   map[string]any{},
+			"computed_map_of_floats":  map[string]any{},
+			"computed_map_of_ints":    map[string]any{},
+			"computed_map_of_strings": map[string]any{},
 		},
 		Input: &SimpleType{},
 		Expected: &SimpleType{
@@ -131,20 +131,20 @@ func TestDecode_TopLevelFieldsComputedWithValues(t *testing.T) {
 		ComputedMapOfStrings map[string]string  `tfschema:"computed_map_of_strings"`
 	}
 	decodeTestData{
-		State: map[string]interface{}{
-			"computed_map_of_bools": map[string]interface{}{
+		State: map[string]any{
+			"computed_map_of_bools": map[string]any{
 				"bingo": true,
 				"bango": false,
 			},
-			"computed_map_of_floats": map[string]interface{}{
+			"computed_map_of_floats": map[string]any{
 				"bingo": -2.197234,
 				"bango": 3.123456789,
 			},
-			"computed_map_of_ints": map[string]interface{}{
+			"computed_map_of_ints": map[string]any{
 				"bingo": 2197234,
 				"bango": 3123456789,
 			},
-			"computed_map_of_strings": map[string]interface{}{
+			"computed_map_of_strings": map[string]any{
 				"matthew": "brisket",
 				"tom":     "coffee",
 			},
@@ -186,7 +186,7 @@ func TestDecode_TopLevelFieldsOptional(t *testing.T) {
 		MapOfStrings  map[string]string `tfschema:"map_of_strings"`
 	}
 	decodeTestData{
-		State: map[string]interface{}{
+		State: map[string]any{
 			"number":          int64(0),
 			"price":           float64(0),
 			"string":          "",
@@ -194,9 +194,9 @@ func TestDecode_TopLevelFieldsOptional(t *testing.T) {
 			"list_of_floats":  []float64{},
 			"list_of_numbers": []int{},
 			"list_of_strings": []string{},
-			"map_of_bools":    map[string]interface{}{},
-			"map_of_numbers":  map[string]interface{}{},
-			"map_of_strings":  map[string]interface{}{},
+			"map_of_bools":    map[string]any{},
+			"map_of_numbers":  map[string]any{},
+			"map_of_strings":  map[string]any{},
 		},
 		Input: &SimpleType{},
 		Expected: &SimpleType{
@@ -217,12 +217,12 @@ func TestDecode_TopLevelFieldsComputed(t *testing.T) {
 		ComputedListOfStrings []string `tfschema:"computed_list_of_strings"`
 	}
 	decodeTestData{
-		State: map[string]interface{}{
+		State: map[string]any{
 			"computed_string":          "je suis computed",
 			"computed_number":          int64(732),
 			"computed_bool":            true,
-			"computed_list_of_numbers": []interface{}{1, 2, 3},
-			"computed_list_of_strings": []interface{}{
+			"computed_list_of_numbers": []any{1, 2, 3},
+			"computed_list_of_strings": []any{
 				"have",
 				"you",
 				"heard",
@@ -252,8 +252,8 @@ func TestResourceDecode_NestedOneLevelDeepEmpty(t *testing.T) {
 		NestedObject []Inner `tfschema:"inner"`
 	}
 	decodeTestData{
-		State: map[string]interface{}{
-			"inner": []interface{}{},
+		State: map[string]any{
+			"inner": []any{},
 		},
 		Input: &Type{},
 		Expected: &Type{
@@ -279,33 +279,33 @@ func TestResourceDecode_NestedOneLevelDeepSingle(t *testing.T) {
 		NestedObject []Inner `tfschema:"inner"`
 	}
 	decodeTestData{
-		State: map[string]interface{}{
-			"inner": []interface{}{
-				map[string]interface{}{
+		State: map[string]any{
+			"inner": []any{
+				map[string]any{
 					"number":  int64(42),
 					"price":   float64(129.99),
 					"string":  "world",
 					"enabled": true,
-					"list_of_floats": []interface{}{
+					"list_of_floats": []any{
 						1.0,
 						2.0,
 						3.0,
 						1.234567890,
 					},
-					"list_of_numbers": []interface{}{1, 2, 3},
-					"list_of_strings": []interface{}{
+					"list_of_numbers": []any{1, 2, 3},
+					"list_of_strings": []any{
 						"have",
 						"you",
 						"heard",
 					},
-					"map_of_bools": map[string]interface{}{
+					"map_of_bools": map[string]any{
 						"awesome_feature": true,
 					},
-					"map_of_numbers": map[string]interface{}{
+					"map_of_numbers": map[string]any{
 						"hello": 1,
 						"there": 3,
 					},
-					"map_of_strings": map[string]interface{}{
+					"map_of_strings": map[string]any{
 						"hello":   "there",
 						"salut":   "tous les monde",
 						"guten":   "tag",
@@ -370,9 +370,9 @@ func TestResourceDecode_NestedOneLevelDeepSingleOmittedValues(t *testing.T) {
 		NestedObject []Inner `tfschema:"inner"`
 	}
 	decodeTestData{
-		State: map[string]interface{}{
-			"inner": []interface{}{
-				map[string]interface{}{
+		State: map[string]any{
+			"inner": []any{
+				map[string]any{
 					"number":          int64(0),
 					"price":           float64(0),
 					"string":          "",
@@ -380,9 +380,9 @@ func TestResourceDecode_NestedOneLevelDeepSingleOmittedValues(t *testing.T) {
 					"list_of_floats":  []float64{},
 					"list_of_numbers": []int{},
 					"list_of_strings": []string{},
-					"map_of_bools":    map[string]interface{}{},
-					"map_of_numbers":  map[string]interface{}{},
-					"map_of_strings":  map[string]interface{}{},
+					"map_of_bools":    map[string]any{},
+					"map_of_numbers":  map[string]any{},
+					"map_of_strings":  map[string]any{},
 				},
 			},
 		},
@@ -407,15 +407,15 @@ func TestResourceDecode_NestedOneLevelDeepSingleMultiple(t *testing.T) {
 		NestedObject []Inner `tfschema:"inner"`
 	}
 	decodeTestData{
-		State: map[string]interface{}{
-			"inner": []interface{}{
-				map[string]interface{}{
+		State: map[string]any{
+			"inner": []any{
+				map[string]any{
 					"value": "first",
 				},
-				map[string]interface{}{
+				map[string]any{
 					"value": "second",
 				},
-				map[string]interface{}{
+				map[string]any{
 					"value": "third",
 				},
 			},
@@ -453,8 +453,8 @@ func TestResourceDecode_NestedThreeLevelsDeepEmpty(t *testing.T) {
 
 	t.Log("Top Level Empty")
 	decodeTestData{
-		State: map[string]interface{}{
-			"first": []interface{}{},
+		State: map[string]any{
+			"first": []any{},
 		},
 		Input: &Type{},
 		Expected: &Type{
@@ -464,10 +464,10 @@ func TestResourceDecode_NestedThreeLevelsDeepEmpty(t *testing.T) {
 
 	t.Log("Second Level Empty")
 	decodeTestData{
-		State: map[string]interface{}{
-			"first": []interface{}{
-				map[string]interface{}{
-					"second": []interface{}{},
+		State: map[string]any{
+			"first": []any{
+				map[string]any{
+					"second": []any{},
 				},
 			},
 		},
@@ -483,12 +483,12 @@ func TestResourceDecode_NestedThreeLevelsDeepEmpty(t *testing.T) {
 
 	t.Log("Third Level Empty")
 	decodeTestData{
-		State: map[string]interface{}{
-			"first": []interface{}{
-				map[string]interface{}{
-					"second": []interface{}{
-						map[string]interface{}{
-							"third": []interface{}{},
+		State: map[string]any{
+			"first": []any{
+				map[string]any{
+					"second": []any{
+						map[string]any{
+							"third": []any{},
 						},
 					},
 				},
@@ -524,13 +524,13 @@ func TestResourceDecode_NestedThreeLevelsDeepSingleItem(t *testing.T) {
 	}
 
 	decodeTestData{
-		State: map[string]interface{}{
-			"first": []interface{}{
-				map[string]interface{}{
-					"second": []interface{}{
-						map[string]interface{}{
-							"third": []interface{}{
-								map[string]interface{}{
+		State: map[string]any{
+			"first": []any{
+				map[string]any{
+					"second": []any{
+						map[string]any{
+							"third": []any{
+								map[string]any{
 									"value": "salut",
 								},
 							},
@@ -575,59 +575,59 @@ func TestResourceDecode_NestedThreeLevelsDeepMultipleItems(t *testing.T) {
 	}
 
 	decodeTestData{
-		State: map[string]interface{}{
-			"first": []interface{}{
-				map[string]interface{}{
+		State: map[string]any{
+			"first": []any{
+				map[string]any{
 					"value": "first - 1",
-					"second": []interface{}{
-						map[string]interface{}{
+					"second": []any{
+						map[string]any{
 							"value": "second - 1",
-							"third": []interface{}{
-								map[string]interface{}{
+							"third": []any{
+								map[string]any{
 									"value": "third - 1",
 								},
-								map[string]interface{}{
+								map[string]any{
 									"value": "third - 2",
 								},
-								map[string]interface{}{
+								map[string]any{
 									"value": "third - 3",
 								},
 							},
 						},
-						map[string]interface{}{
+						map[string]any{
 							"value": "second - 2",
-							"third": []interface{}{
-								map[string]interface{}{
+							"third": []any{
+								map[string]any{
 									"value": "third - 4",
 								},
-								map[string]interface{}{
+								map[string]any{
 									"value": "third - 5",
 								},
-								map[string]interface{}{
+								map[string]any{
 									"value": "third - 6",
 								},
 							},
 						},
 					},
 				},
-				map[string]interface{}{
+				map[string]any{
 					"value": "first - 2",
-					"second": []interface{}{
-						map[string]interface{}{
+					"second": []any{
+						map[string]any{
 							"value": "second - 3",
-							"third": []interface{}{
-								map[string]interface{}{
+							"third": []any{
+								map[string]any{
 									"value": "third - 7",
 								},
-								map[string]interface{}{
+								map[string]any{
 									"value": "third - 8",
 								},
 							},
 						},
-						map[string]interface{}{
+						map[string]any{
 							"value": "second - 4",
-							"third": []interface{}{
-								map[string]interface{}{
+							"third": []any{
+								map[string]any{
 									"value": "third - 9",
 								},
 							},
@@ -728,19 +728,19 @@ func (testData decodeTestData) stateWrapper() testDataGetter {
 }
 
 type testDataGetter struct {
-	values map[string]interface{}
+	values map[string]any
 }
 
-func (td testDataGetter) Get(key string) interface{} {
+func (td testDataGetter) Get(key string) any {
 	return td.values[key]
 }
 
-func (td testDataGetter) GetOk(key string) (interface{}, bool) {
+func (td testDataGetter) GetOk(key string) (any, bool) {
 	val, ok := td.values[key]
 	return val, ok
 }
 
-func (td testDataGetter) GetOkExists(key string) (interface{}, bool) {
+func (td testDataGetter) GetOkExists(key string) (any, bool) {
 	// for the purposes of this test this should be sufficient, maybe?
 	val, ok := td.values[key]
 	return val, ok

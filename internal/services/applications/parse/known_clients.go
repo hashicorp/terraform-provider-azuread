@@ -39,7 +39,7 @@ func ParseKnownClientsID(input string) (*KnownClientsId, error) {
 }
 
 // ValidateKnownClientsID checks that 'input' can be parsed as an Application ID
-func ValidateKnownClientsID(input interface{}, key string) (warnings []string, errors []error) {
+func ValidateKnownClientsID(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
 		errors = append(errors, fmt.Errorf("expected %q to be a string", key))

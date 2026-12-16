@@ -50,7 +50,7 @@ func (r ApplicationPermissionScopeResource) Description() string {
 		"This resource is analogous to the `oauth2_permission_scope` block in the `api` block of the `azuread_application` resource. When using these resources together, you should use the `ignore_changes` [lifecycle meta-argument](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle) (see example below)."
 }
 
-func (r ApplicationPermissionScopeResource) ModelObject() interface{} {
+func (r ApplicationPermissionScopeResource) ModelObject() any {
 	return &ApplicationPermissionScopeModel{}
 }
 

@@ -44,7 +44,7 @@ func (ResourceDirectoryRoleStateUpgradeV0) Schema() map[string]*pluginsdk.Schema
 }
 
 func (ResourceDirectoryRoleStateUpgradeV0) UpgradeFunc() pluginsdk.StateUpgraderFunc {
-	return func(_ context.Context, rawState map[string]interface{}, _ interface{}) (map[string]interface{}, error) {
+	return func(_ context.Context, rawState map[string]any, _ any) (map[string]any, error) {
 		log.Println("[DEBUG] Migrating ID from v0 to v1 format")
 		oldId := rawState["id"].(string)
 		if _, err := uuid.ParseUUID(oldId); err != nil {

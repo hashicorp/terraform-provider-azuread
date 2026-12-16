@@ -5,6 +5,7 @@ package policies
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -97,7 +98,7 @@ func (r GroupRoleManagementPolicyResource) Description() string {
 	return "Manage a role policy for an Azure AD group."
 }
 
-func (r GroupRoleManagementPolicyResource) ModelObject() interface{} {
+func (r GroupRoleManagementPolicyResource) ModelObject() any {
 	return &GroupRoleManagementPolicyModel{}
 }
 
@@ -363,7 +364,7 @@ func (r GroupRoleManagementPolicyResource) Create() sdk.ResourceFunc {
 			// Fetch the existing policy, as they already exist
 			policyId, err := getPolicyId(ctx, metadata, model.GroupId, model.RoleId)
 			if err != nil {
-				return fmt.Errorf("parsing policy ID: %v", err)
+				return fmt.Errorf("parsing policy ID: %+v", err)
 			}
 
 			id := stable.NewPolicyRoleManagementPolicyID(policyId.ID())
@@ -376,7 +377,7 @@ func (r GroupRoleManagementPolicyResource) Create() sdk.ResourceFunc {
 
 			resp, err := client.GetRoleManagementPolicy(ctx, id, options)
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			roleManagementPolicy := resp.Model
@@ -386,17 +387,17 @@ func (r GroupRoleManagementPolicyResource) Create() sdk.ResourceFunc {
 
 			policyUpdate, err := buildPolicyForUpdate(pointer.To(metadata), roleManagementPolicy)
 			if err != nil {
-				return fmt.Errorf("building update request: %v", err)
+				return fmt.Errorf("building update request: %+v", err)
 			}
 
 			if _, err = client.UpdateRoleManagementPolicy(ctx, id, *policyUpdate, rolemanagementpolicy.DefaultUpdateRoleManagementPolicyOperationOptions()); err != nil {
-				return fmt.Errorf("creating %s: %v", id, err)
+				return fmt.Errorf("creating %s: %+v", id, err)
 			}
 
 			// Update the ID as it changes on modification
 			policyId, err = getPolicyId(ctx, metadata, model.GroupId, model.RoleId)
 			if err != nil {
-				return fmt.Errorf("parsing policy ID: %v", err)
+				return fmt.Errorf("parsing policy ID: %+v", err)
 			}
 
 			metadata.SetID(policyId)
@@ -415,7 +416,7 @@ func (r GroupRoleManagementPolicyResource) Read() sdk.ResourceFunc {
 
 			policyId, err := parse.ParseRoleManagementPolicyID(metadata.ResourceData.Id())
 			if err != nil {
-				return fmt.Errorf("parsing policy ID: %v", err)
+				return err
 			}
 
 			var model GroupRoleManagementPolicyModel
@@ -433,7 +434,7 @@ func (r GroupRoleManagementPolicyResource) Read() sdk.ResourceFunc {
 
 			policyResp, err := client.GetRoleManagementPolicy(ctx, id, policyOptions)
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			policy := policyResp.Model
@@ -446,7 +447,7 @@ func (r GroupRoleManagementPolicyResource) Read() sdk.ResourceFunc {
 			}
 			resp, err := assignmentClient.ListRoleManagementPolicyAssignments(ctx, assignmentOptions)
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			if resp.Model == nil {
@@ -625,7 +626,7 @@ func (r GroupRoleManagementPolicyResource) Update() sdk.ResourceFunc {
 
 			policyId, err := parse.ParseRoleManagementPolicyID(metadata.ResourceData.Id())
 			if err != nil {
-				return fmt.Errorf("parsing policy ID: %v", err)
+				return err
 			}
 
 			var model GroupRoleManagementPolicyModel
@@ -643,7 +644,7 @@ func (r GroupRoleManagementPolicyResource) Update() sdk.ResourceFunc {
 
 			policyResp, err := client.GetRoleManagementPolicy(ctx, id, policyOptions)
 			if err != nil {
-				return fmt.Errorf("retrieving %s: %v", id, err)
+				return fmt.Errorf("retrieving %s: %+v", id, err)
 			}
 
 			policy := policyResp.Model
@@ -653,17 +654,17 @@ func (r GroupRoleManagementPolicyResource) Update() sdk.ResourceFunc {
 
 			policyUpdate, err := buildPolicyForUpdate(pointer.To(metadata), policy)
 			if err != nil {
-				return fmt.Errorf("building update request: %v", err)
+				return fmt.Errorf("building update request: %+v", err)
 			}
 
 			if _, err = client.UpdateRoleManagementPolicy(ctx, id, *policyUpdate, rolemanagementpolicy.DefaultUpdateRoleManagementPolicyOperationOptions()); err != nil {
-				return fmt.Errorf("updating %s: %v", id, err)
+				return fmt.Errorf("updating %s: %+v", id, err)
 			}
 
 			// Update the ID as it changes on modification
 			policyId, err = getPolicyId(ctx, metadata, model.GroupId, model.RoleId)
 			if err != nil {
-				return fmt.Errorf("parsing policy ID: %v", err)
+				return fmt.Errorf("parsing policy ID: %+v", err)
 			}
 
 			metadata.SetID(policyId)
@@ -782,7 +783,7 @@ func buildPolicyForUpdate(metadata *sdk.ResourceMetaData, policy *stable.Unified
 		}
 
 		if model.ActivationRules[0].RequireApproval && len(model.ActivationRules[0].ApprovalStages) != 1 {
-			return nil, fmt.Errorf("require_approval is true, but no approval_stages are provided")
+			return nil, errors.New("require_approval is true, but no approval_stages are provided")
 		}
 
 		if metadata.ResourceData.HasChange("activation_rules.0.approval_stage") {

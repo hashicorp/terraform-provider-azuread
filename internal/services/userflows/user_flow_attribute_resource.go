@@ -89,7 +89,7 @@ func userFlowAttributeResource() *pluginsdk.Resource {
 	}
 }
 
-func userFlowAttributeResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func userFlowAttributeResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).UserFlows.UserFlowAttributeClient
 
 	displayName := d.Get("display_name").(string)
@@ -149,7 +149,7 @@ func userFlowAttributeResourceCreate(ctx context.Context, d *pluginsdk.ResourceD
 	return userFlowAttributeResourceRead(ctx, d, meta)
 }
 
-func userFlowAttributeResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func userFlowAttributeResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).UserFlows.UserFlowAttributeClient
 
 	id, err := stable.ParseIdentityUserFlowAttributeID(d.Id())
@@ -168,7 +168,7 @@ func userFlowAttributeResourceUpdate(ctx context.Context, d *pluginsdk.ResourceD
 	return userFlowAttributeResourceRead(ctx, d, meta)
 }
 
-func userFlowAttributeResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func userFlowAttributeResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).UserFlows.UserFlowAttributeClient
 
 	id, err := stable.ParseIdentityUserFlowAttributeID(d.Id())
@@ -200,7 +200,7 @@ func userFlowAttributeResourceRead(ctx context.Context, d *pluginsdk.ResourceDat
 	return nil
 }
 
-func userFlowAttributeResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func userFlowAttributeResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).UserFlows.UserFlowAttributeClient
 
 	id, err := stable.ParseIdentityUserFlowAttributeID(d.Id())

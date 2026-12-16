@@ -67,7 +67,7 @@ func directoryRoleTemplatesDataSource() *pluginsdk.Resource {
 	}
 }
 
-func directoryRoleTemplatesDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func directoryRoleTemplatesDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleTemplateClient
 
 	resp, err := client.ListDirectoryRoleTemplates(ctx, directoryroletemplate.DefaultListDirectoryRoleTemplatesOperationOptions())
@@ -81,7 +81,7 @@ func directoryRoleTemplatesDataSourceRead(ctx context.Context, d *pluginsdk.Reso
 	}
 
 	objectIds := make([]string, 0)
-	templateList := make([]map[string]interface{}, 0)
+	templateList := make([]map[string]any, 0)
 
 	for _, r := range *directoryRoleTemplates {
 		// Skip the implicit "Users" role as it's non-assignable
@@ -91,7 +91,7 @@ func directoryRoleTemplatesDataSourceRead(ctx context.Context, d *pluginsdk.Reso
 
 		objectIds = append(objectIds, *r.Id)
 
-		template := make(map[string]interface{})
+		template := make(map[string]any)
 		template["description"] = r.Description.GetOrZero()
 		template["display_name"] = r.DisplayName.GetOrZero()
 		template["object_id"] = pointer.From(r.Id)

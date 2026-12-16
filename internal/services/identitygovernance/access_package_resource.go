@@ -43,7 +43,7 @@ func accessPackageResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, err := uuid.ParseUUID(id); err != nil {
-				return fmt.Errorf("specified ID (%q) is not valid: %s", id, err)
+				return fmt.Errorf("specified ID (%q) is not valid: %+v", id, err)
 			}
 			return nil
 		}),
@@ -81,7 +81,7 @@ func accessPackageResource() *pluginsdk.Resource {
 	}
 }
 
-func accessPackageResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageClient
 	accessPackageCatalogClient := meta.(*clients.Client).IdentityGovernance.AccessPackageCatalogClient
 
@@ -121,7 +121,7 @@ func accessPackageResourceCreate(ctx context.Context, d *pluginsdk.ResourceData,
 	return accessPackageResourceRead(ctx, d, meta)
 }
 
-func accessPackageResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageClient
 	accessPackageCatalogClient := meta.(*clients.Client).IdentityGovernance.AccessPackageCatalogClient
 
@@ -157,7 +157,7 @@ func accessPackageResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData,
 	return accessPackageResourceRead(ctx, d, meta)
 }
 
-func accessPackageResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageClient
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageID(d.Id())
@@ -186,7 +186,7 @@ func accessPackageResourceRead(ctx context.Context, d *pluginsdk.ResourceData, m
 	return nil
 }
 
-func accessPackageResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageClient
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageID(d.Id())

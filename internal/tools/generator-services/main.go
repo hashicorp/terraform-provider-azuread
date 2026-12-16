@@ -84,7 +84,7 @@ state-migration:
 type githubLabelsGenerator struct{}
 
 func (githubLabelsGenerator) outputPath(rootDirectory string) string {
-	return fmt.Sprintf("%s/.github/labeler-pull-request-triage.yaml", rootDirectory)
+	return rootDirectory + "/.github/labeler-pull-request-triage.yaml"
 }
 
 func (githubLabelsGenerator) run(outputFileName string, _ map[string]struct{}) error {
@@ -142,7 +142,7 @@ func (githubLabelsGenerator) run(outputFileName string, _ map[string]struct{}) e
 		sort.Strings(pkgs)
 
 		out := []string{
-			fmt.Sprintf("%[1]s:", labelName),
+			labelName + ":",
 			"- changed-files:",
 			"  - any-glob-to-any-file:",
 		}
@@ -161,7 +161,7 @@ func (githubLabelsGenerator) run(outputFileName string, _ map[string]struct{}) e
 type teamCityServicesListGenerator struct{}
 
 func (teamCityServicesListGenerator) outputPath(rootDirectory string) string {
-	return fmt.Sprintf("%s/.teamcity/components/generated/services.kt", rootDirectory)
+	return rootDirectory + "/.teamcity/components/generated/services.kt"
 }
 
 func (teamCityServicesListGenerator) run(outputFileName string, packagesToSkip map[string]struct{}) error {
@@ -233,7 +233,7 @@ const providerPrefix = "azuread_"
 type githubIssueLabelsGenerator struct{}
 
 func (g githubIssueLabelsGenerator) outputPath(rootDirectory string) string {
-	return fmt.Sprintf("%s/.github/labeler-issue-triage.yaml", rootDirectory)
+	return rootDirectory + "/.github/labeler-issue-triage.yaml"
 }
 
 type Prefix struct {
@@ -331,7 +331,7 @@ func (githubIssueLabelsGenerator) run(outputFileName string, _ map[string]struct
 		}
 
 		out := []string{
-			fmt.Sprintf("%[1]s:", labelName),
+			labelName + ":",
 		}
 		prefixes := make([]string, 0)
 
@@ -423,7 +423,7 @@ func commonPrefixGroups(names []string) [][]string {
 		sort.Strings(names)
 
 		// get the prefix of the first name in the list matching azuread_xxxx or azuread_xxx_* and add it to the first group
-		re := regexp.MustCompile(fmt.Sprintf("%s[a-zA-Z0-9]+($|_)", providerPrefix))
+		re := regexp.MustCompile(providerPrefix + "[a-zA-Z0-9]+($|_)")
 		prefix := ""
 		if match := re.FindStringSubmatch(names[0]); match != nil {
 			prefix = strings.TrimSuffix(match[0], "_")

@@ -601,7 +601,7 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 	}
 }
 
-func conditionalAccessPolicyCustomizeDiff(_ context.Context, diff *pluginsdk.ResourceDiff, _ interface{}) error {
+func conditionalAccessPolicyCustomizeDiff(_ context.Context, diff *pluginsdk.ResourceDiff, _ any) error {
 	// The API does not like sessionControls being set with ineffectual properties, so this additional validation complements
 	// AtLeastOneOf: []string{"grant_controls", "session_controls"} by helping to ensure that either `grant_controls` or a
 	// _useful_ `session_controls` block has been set in the configuration.
@@ -614,7 +614,7 @@ func conditionalAccessPolicyCustomizeDiff(_ context.Context, diff *pluginsdk.Res
 		sessionControlsSetButIneffective = true
 	}
 	if diff.Get("grant_controls.#").(int) == 0 && sessionControlsSetButIneffective {
-		return fmt.Errorf("when specifying `session_controls` but not `grant_controls`, one of the properties in the `session_controls` block must be set to an effective value in order for session controls to work")
+		return errors.New("when specifying `session_controls` but not `grant_controls`, one of the properties in the `session_controls` block must be set to an effective value in order for session controls to work")
 	}
 
 	if diff.Get("session_controls.#").(int) == 1 {
@@ -634,9 +634,9 @@ func conditionalAccessPolicyDiffSuppress(k, old, new string, d *pluginsdk.Resour
 	// When ineffectual `session_controls` are specified, you must send `sessionControls: null`, and when policy has ineffectual
 	// `sessionControls`, the API condenses it to `sessionControls: null` in the response.
 	if k == "session_controls.#" && old == "0" && new == "1" {
-		sessionControlsRaw := d.Get("session_controls").([]interface{})
+		sessionControlsRaw := d.Get("session_controls").([]any)
 		if len(sessionControlsRaw) == 1 && sessionControlsRaw[0] != nil {
-			sessionControls := sessionControlsRaw[0].(map[string]interface{})
+			sessionControls := sessionControlsRaw[0].(map[string]any)
 
 			// Suppress by default, but only if all the block properties have a non-default value
 			suppress = true
@@ -670,14 +670,14 @@ func conditionalAccessPolicyDiffSuppress(k, old, new string, d *pluginsdk.Resour
 	return suppress
 }
 
-func conditionalAccessPolicyResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func conditionalAccessPolicyResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ConditionalAccess.PolicyClient
 
 	var err error
 
 	var grantControls *stable.ConditionalAccessGrantControls
 	if v, ok := d.GetOk("grant_controls"); ok {
-		grantControls, err = expandConditionalAccessGrantControls(v.([]interface{}))
+		grantControls, err = expandConditionalAccessGrantControls(v.([]any))
 		if err != nil {
 			return tf.ErrorDiagPathF(err, "grant_controls", "Parsing `grant_controls`")
 		}
@@ -685,13 +685,13 @@ func conditionalAccessPolicyResourceCreate(ctx context.Context, d *pluginsdk.Res
 
 	var sessionControls *stable.ConditionalAccessSessionControls
 	if v, ok := d.GetOk("session_controls"); ok {
-		sessionControls = expandConditionalAccessSessionControls(v.([]interface{}))
+		sessionControls = expandConditionalAccessSessionControls(v.([]any))
 	}
 
 	properties := stable.ConditionalAccessPolicy{
 		DisplayName:     pointer.To(d.Get("display_name").(string)),
 		State:           pointer.ToEnum[stable.ConditionalAccessPolicyState](d.Get("state").(string)),
-		Conditions:      expandConditionalAccessConditionSet(d.Get("conditions").([]interface{})),
+		Conditions:      expandConditionalAccessConditionSet(d.Get("conditions").([]any)),
 		GrantControls:   grantControls,
 		SessionControls: sessionControls,
 	}
@@ -731,7 +731,7 @@ func conditionalAccessPolicyResourceCreate(ctx context.Context, d *pluginsdk.Res
 	return conditionalAccessPolicyResourceRead(ctx, d, meta)
 }
 
-func conditionalAccessPolicyResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func conditionalAccessPolicyResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ConditionalAccess.PolicyClient
 
 	id, err := stable.ParseIdentityConditionalAccessPolicyID(d.Id())
@@ -741,7 +741,7 @@ func conditionalAccessPolicyResourceUpdate(ctx context.Context, d *pluginsdk.Res
 
 	var grantControls *stable.ConditionalAccessGrantControls
 	if v, ok := d.GetOk("grant_controls"); ok {
-		grantControls, err = expandConditionalAccessGrantControls(v.([]interface{}))
+		grantControls, err = expandConditionalAccessGrantControls(v.([]any))
 		if err != nil {
 			return tf.ErrorDiagPathF(err, "grant_controls", "Parsing `grant_controls`")
 		}
@@ -749,13 +749,13 @@ func conditionalAccessPolicyResourceUpdate(ctx context.Context, d *pluginsdk.Res
 
 	var sessionControls *stable.ConditionalAccessSessionControls
 	if v, ok := d.GetOk("session_controls"); ok {
-		sessionControls = expandConditionalAccessSessionControls(v.([]interface{}))
+		sessionControls = expandConditionalAccessSessionControls(v.([]any))
 	}
 
 	properties := stable.ConditionalAccessPolicy{
 		DisplayName:     pointer.To(d.Get("display_name").(string)),
 		State:           pointer.ToEnum[stable.ConditionalAccessPolicyState](d.Get("state").(string)),
-		Conditions:      expandConditionalAccessConditionSet(d.Get("conditions").([]interface{})),
+		Conditions:      expandConditionalAccessConditionSet(d.Get("conditions").([]any)),
 		GrantControls:   grantControls,
 		SessionControls: sessionControls,
 	}
@@ -774,7 +774,7 @@ func conditionalAccessPolicyResourceUpdate(ctx context.Context, d *pluginsdk.Res
 		Timeout:                   time.Until(timeout),
 		MinTimeout:                5 * time.Second,
 		ContinuousTargetOccurence: 5,
-		Refresh: func() (interface{}, string, error) {
+		Refresh: func() (any, string, error) {
 			resp, err := client.GetConditionalAccessPolicy(ctx, *id, conditionalaccesspolicy.DefaultGetConditionalAccessPolicyOperationOptions())
 			if err != nil {
 				return nil, "Error", err
@@ -801,7 +801,7 @@ func conditionalAccessPolicyResourceUpdate(ctx context.Context, d *pluginsdk.Res
 	return nil
 }
 
-func conditionalAccessPolicyResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func conditionalAccessPolicyResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ConditionalAccess.PolicyClient
 
 	id, err := stable.ParseIdentityConditionalAccessPolicyID(d.Id())
@@ -835,7 +835,7 @@ func conditionalAccessPolicyResourceRead(ctx context.Context, d *pluginsdk.Resou
 	return nil
 }
 
-func conditionalAccessPolicyResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func conditionalAccessPolicyResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ConditionalAccess.PolicyClient
 
 	id, err := stable.ParseIdentityConditionalAccessPolicyID(d.Id())

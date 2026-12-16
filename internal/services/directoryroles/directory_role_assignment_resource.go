@@ -6,7 +6,6 @@ package directoryroles
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
 	"strings"
 	"time"
@@ -94,7 +93,7 @@ func directoryRoleAssignmentResource() *pluginsdk.Resource {
 	}
 }
 
-func directoryRoleAssignmentResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func directoryRoleAssignmentResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleAssignmentClient
 
 	roleId := d.Get("role_id").(string)
@@ -142,13 +141,13 @@ func directoryRoleAssignmentResourceCreate(ctx context.Context, d *pluginsdk.Res
 		Timeout:                   timeout,
 		MinTimeout:                1 * time.Second,
 		ContinuousTargetOccurence: 3,
-		Refresh: func() (interface{}, string, error) {
+		Refresh: func() (any, string, error) {
 			resp, err := client.GetDirectoryRoleAssignment(ctx, id, directoryroleassignment.DefaultGetDirectoryRoleAssignmentOperationOptions())
 			if err != nil {
 				if response.WasNotFound(resp.HttpResponse) {
 					return "stub", "Waiting", nil
 				}
-				return nil, "Error", fmt.Errorf("retrieving role assignment")
+				return nil, "Error", errors.New("retrieving role assignment")
 			}
 			return "stub", "Done", nil
 		},
@@ -159,7 +158,7 @@ func directoryRoleAssignmentResourceCreate(ctx context.Context, d *pluginsdk.Res
 	return directoryRoleAssignmentResourceRead(ctx, d, meta)
 }
 
-func directoryRoleAssignmentResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func directoryRoleAssignmentResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleAssignmentClient
 
 	id, err := stable.ParseRoleManagementDirectoryRoleAssignmentID(d.Id())
@@ -190,7 +189,7 @@ func directoryRoleAssignmentResourceRead(ctx context.Context, d *pluginsdk.Resou
 	return nil
 }
 
-func directoryRoleAssignmentResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func directoryRoleAssignmentResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleAssignmentClient
 
 	id, err := stable.ParseRoleManagementDirectoryRoleAssignmentID(d.Id())

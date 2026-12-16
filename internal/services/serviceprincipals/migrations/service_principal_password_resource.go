@@ -74,11 +74,11 @@ func ResourceServicePrincipalPasswordInstanceResourceV0() *pluginsdk.Resource {
 	}
 }
 
-func ResourceServicePrincipalPasswordInstanceStateUpgradeV0(_ context.Context, rawState map[string]interface{}, _ interface{}) (map[string]interface{}, error) {
+func ResourceServicePrincipalPasswordInstanceStateUpgradeV0(_ context.Context, rawState map[string]any, _ any) (map[string]any, error) {
 	log.Println("[DEBUG] Migrating ID from v0 to v1 format")
 	newId, err := parse.OldPasswordID(rawState["id"].(string))
 	if err != nil {
-		return rawState, fmt.Errorf("generating new ID: %s", err)
+		return rawState, fmt.Errorf("generating new ID: %+v", err)
 	}
 
 	rawState["id"] = newId.String()

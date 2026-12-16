@@ -2,7 +2,6 @@
 # Copyright IBM Corp. 2019, 2026
 # SPDX-License-Identifier: MPL-2.0
 
-
 REPO_DIR="$(cd "$(dirname "$0")"/.. && pwd)"
 cd "${REPO_DIR}"
 
@@ -52,14 +51,15 @@ if [[ "${GOTIME}" != "1" ]]; then
   exit 1
 fi
 
-if [[ "$(uname)" == "Darwin" ]]; then
+os_name="$(uname)"
+
+if [[ "${os_name}" == "Darwin" ]]; then
   echo "(Using BSD sed)"
   SED="sed -E"
 else
   echo "(Using GNU sed)"
   SED="sed -r"
 fi
-
 
 DATE="$(date '+%B %d, %Y')"
 PROVIDER_URL="https:\/\/github.com\/hashicorp\/terraform-provider-azuread\/issues"
@@ -74,7 +74,9 @@ if [[ "${BRANCH}" != "${TRUNK}" ]]; then
   fi
 fi
 
-if [[ "$(git status --short)" != "" ]]; then
+tree_changes="$(git status --short)"
+
+if [[ "${tree_changes}" != "" ]]; then
   echo "Error: working tree is dirty" >&2
   exit 4
 fi
@@ -85,7 +87,10 @@ if [[ "${NOTEST}" == "1" ]]; then
   echo "Warning: Skipping tests"
 else
   echo "Running tests..."
-  ( set -x; TF_ACC='' scripts/checks/test.sh )
+  (
+    set -x
+    TF_ACC='' scripts/checks/test.sh
+  )
 fi
 
 echo "Preparing changelog for release..."
@@ -104,15 +109,24 @@ fi
 
 # Ensure latest changes are checked out
 # shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
-( set -x; ${debug}git pull --rebase origin "${TRUNK}" )
+(
+  set -x
+  ${debug}git pull --rebase origin "${TRUNK}"
+)
 
 # Replace [GH-nnnn] references with issue links
 # shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
-( set -x; ${debug}$SED -i.bak "s/\[GH-([0-9]+)\]/\(\[#\1\]\(${PROVIDER_URL}\/\1\)\)/g" CHANGELOG.md )
+(
+  set -x
+  ${debug}$SED -i.bak "s/\[GH-([0-9]+)\]/\(\[#\1\]\(${PROVIDER_URL}\/\1\)\)/g" CHANGELOG.md
+)
 
 # Set the date for the latest release
 # shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
-( set -x; ${debug}$SED -i.bak "s/^(## v?[0-9.]+) \(Unreleased\)/\1 (${DATE})/i" CHANGELOG.md )
+(
+  set -x
+  ${debug}$SED -i.bak "s/^(## v?[0-9.]+) \(Unreleased\)/\1 (${DATE})/i" CHANGELOG.md
+)
 
 # shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
 ${debug}rm CHANGELOG.md.bak
@@ -130,7 +144,6 @@ echo "Committing changelog..."
   # shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
   ${debug}git push origin "${BRANCH}"
 )
-
 
 echo "Releasing v${RELEASE}..."
 

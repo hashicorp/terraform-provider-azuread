@@ -62,7 +62,7 @@ func groupMemberResource() *pluginsdk.Resource {
 	}
 }
 
-func groupMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func groupMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Groups.GroupClientBeta
 	memberClient := meta.(*clients.Client).Groups.GroupMemberClientBeta
 
@@ -109,7 +109,7 @@ func groupMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, m
 	return groupMemberResourceRead(ctx, d, meta)
 }
 
-func groupMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func groupMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Groups.GroupMemberClientBeta
 
 	resourceId, err := parse.GroupMemberID(d.Id())
@@ -132,7 +132,7 @@ func groupMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, met
 	return nil
 }
 
-func groupMemberResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func groupMemberResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Groups.GroupMemberClientBeta
 
 	resourceId, err := parse.GroupMemberID(d.Id())

@@ -126,7 +126,7 @@ func invitationResource() *pluginsdk.Resource {
 	}
 }
 
-func invitationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func invitationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Invitations.InvitationClient
 	userClient := meta.(*clients.Client).Invitations.UserClient
 
@@ -142,7 +142,7 @@ func invitationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, me
 
 	if v, ok := d.GetOk("message"); ok {
 		properties.SendInvitationMessage = nullable.Value(true)
-		properties.InvitedUserMessageInfo = expandInvitedUserMessageInfo(v.([]interface{}))
+		properties.InvitedUserMessageInfo = expandInvitedUserMessageInfo(v.([]any))
 	}
 
 	resp, err := client.CreateInvitation(ctx, properties, invitation.DefaultCreateInvitationOperationOptions())
@@ -179,7 +179,7 @@ func invitationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, me
 	if err != nil {
 		return tf.ErrorDiagF(err, "Failed to generate a UUID")
 	}
-	tempCompanyName := fmt.Sprintf("TERRAFORM_UPDATE_%s", uid)
+	tempCompanyName := "TERRAFORM_UPDATE_" + uid
 
 	userResp, err := userClient.UpdateUser(ctx, userId, stable.User{
 		CompanyName: nullable.NoZero(tempCompanyName),
@@ -219,7 +219,7 @@ func invitationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, me
 	return invitationResourceRead(ctx, d, meta)
 }
 
-func invitationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func invitationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Invitations.UserClient
 	userId := stable.NewUserID(d.Get("user_id").(string))
 
@@ -243,7 +243,7 @@ func invitationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta
 	return nil
 }
 
-func invitationResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func invitationResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Invitations.UserClient
 	userId := stable.NewUserID(d.Get("user_id").(string))
 

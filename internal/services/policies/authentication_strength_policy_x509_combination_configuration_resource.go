@@ -46,7 +46,7 @@ func (r AuthenticationStrengthPolicyX509CombinationConfigurationResource) Descri
 		"An x509 certificate combination configuration restricts which certificates, identified by their issuer subject key identifier (SKI) or certificate policy OID, satisfy the x509 certificate authentication method combinations. A policy may carry a separate configuration for each combination, but a given combination may be configured only once."
 }
 
-func (r AuthenticationStrengthPolicyX509CombinationConfigurationResource) ModelObject() interface{} {
+func (r AuthenticationStrengthPolicyX509CombinationConfigurationResource) ModelObject() any {
 	return &AuthenticationStrengthPolicyX509CombinationConfigurationResourceModel{}
 }
 

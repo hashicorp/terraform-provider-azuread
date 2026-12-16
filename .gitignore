@@ -44,9 +44,9 @@ terraform-provider-azuread
 # terraform version
 .terraform-version
 
-# dev tools installed by make: Go tools from the pins in .tools/go.mod, the rest from the pins in GNUmakefile
+# dev tools installed by make: Go tools from the pins in .tools/go.mod, the rest from the pins in GNUmakefile and .tools
 .tools/bin/
-.tools/npm/
+.tools/npm/node_modules/
 .tools/venv/
 
 # documentation generator ephemeral runner
