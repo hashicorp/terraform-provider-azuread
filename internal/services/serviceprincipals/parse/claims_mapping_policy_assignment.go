@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -11,18 +11,10 @@ type claimsMappingPolicyAssignmentId struct {
 	ClaimsMappingPolicyId string
 }
 
-func NewClaimsMappingPolicyAssignmentID(servicePolicyId, claimsMappingPolicyId string) claimsMappingPolicyAssignmentId {
-	return claimsMappingPolicyAssignmentId{
-		ObjectSubResourceId:   NewObjectSubResourceID(servicePolicyId, "claimsMappingPolicy", claimsMappingPolicyId),
-		ServicePrincipalId:    servicePolicyId,
-		ClaimsMappingPolicyId: claimsMappingPolicyId,
-	}
-}
-
 func ClaimsMappingPolicyAssignmentID(idString string) (*claimsMappingPolicyAssignmentId, error) {
 	id, err := ObjectSubResourceID(idString, "claimsMappingPolicy")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Claims Mapping Policy Assignment ID: %v", err)
+		return nil, fmt.Errorf("unable to parse Claims Mapping Policy Assignment ID: %+v", err)
 	}
 
 	return &claimsMappingPolicyAssignmentId{

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package directoryroles
@@ -6,8 +6,8 @@ package directoryroles
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -25,6 +25,9 @@ import (
 
 func directoryRoleMemberResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		// TODO: Once an SDKv2 documentation metadata object exists, add notes to that instead of this description
+		Description: "Manages a single directory role membership (assignment) within Azure Active Directory.\n\n" +
+			"-> **Deprecation Warning:** This resource has been superseded by the [azuread_directory_role_assignment](https://registry.terraform.io/providers/hashicorp/azuread/latest/docs/resources/directory_role_assignment) resource and will be removed in version 4.0 of the AzureAD provider.",
 		CreateContext: directoryRoleMemberResourceCreate,
 		ReadContext:   directoryRoleMemberResourceRead,
 		DeleteContext: directoryRoleMemberResourceDelete,
@@ -37,11 +40,11 @@ func directoryRoleMemberResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateDirectoryRoleIdMemberID(id, "id"); len(errs) > 0 {
-				out := ""
+				var out strings.Builder
 				for _, err := range errs {
-					out += err.Error()
+					out.WriteString(err.Error())
 				}
-				return errors.New(out)
+				return errors.New(out.String())
 			}
 			return nil
 		}),
@@ -51,15 +54,15 @@ func directoryRoleMemberResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceDirectoryRoleMemberInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceDirectoryRoleMemberInstanceStateUpgradeV0,
-				Version: 0,
 			},
 		},
 
-		DeprecationMessage: "This resource is deprecated and will be removed in version 3.0 of the AzureAD provider. Please use the `azuread_directory_role_assignment` resource instead.",
+		// TODO: remove this in 4.0
+		DeprecationMessage: "This resource is deprecated and will be removed in version 4.0 of the AzureAD provider. Please use the `azuread_directory_role_assignment` resource instead.",
 
 		Schema: map[string]*pluginsdk.Schema{
 			"role_object_id": {
-				Description:  "The object ID of the directory role",
+				Description:  "The object ID of the directory role you want to add the member to.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ForceNew:     true,
@@ -67,7 +70,7 @@ func directoryRoleMemberResource() *pluginsdk.Resource {
 			},
 
 			"member_object_id": {
-				Description:  "The object ID of the member",
+				Description:  "The object ID of the principal you want to add as a member to the directory role. Supported object types are Users, Groups or Service Principals.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ForceNew:     true,
@@ -77,7 +80,7 @@ func directoryRoleMemberResource() *pluginsdk.Resource {
 	}
 }
 
-func directoryRoleMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func directoryRoleMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleMemberClient
 	directoryRoleClient := meta.(*clients.Client).DirectoryRoles.DirectoryRoleClient
 
@@ -114,7 +117,7 @@ func directoryRoleMemberResourceCreate(ctx context.Context, d *pluginsdk.Resourc
 	// Wait for role membership to reflect
 	if err = consistency.WaitForUpdate(ctx, func(ctx context.Context) (*bool, error) {
 		if member, err := directoryRoleGetMember(ctx, client, id); err != nil {
-			return nil, fmt.Errorf("retrieving member")
+			return nil, errors.New("retrieving member")
 		} else if member == nil {
 			return pointer.To(false), nil
 		}
@@ -128,7 +131,7 @@ func directoryRoleMemberResourceCreate(ctx context.Context, d *pluginsdk.Resourc
 	return directoryRoleMemberResourceRead(ctx, d, meta)
 }
 
-func directoryRoleMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func directoryRoleMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleMemberClient
 
 	id, err := stable.ParseDirectoryRoleIdMemberID(d.Id())
@@ -150,7 +153,7 @@ func directoryRoleMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceD
 	return nil
 }
 
-func directoryRoleMemberResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func directoryRoleMemberResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleMemberClient
 
 	id, err := stable.ParseDirectoryRoleIdMemberID(d.Id())

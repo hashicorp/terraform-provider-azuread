@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package synchronization
@@ -6,8 +6,8 @@ package synchronization
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -23,6 +23,7 @@ import (
 
 func synchronizationSecretResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages synchronization secrets associated with a Service Principal (enterprise application) within Azure Active Directory.",
 		CreateContext: synchronizationSecretResourceCreate,
 		ReadContext:   synchronizationSecretResourceRead,
 		UpdateContext: synchronizationSecretResourceUpdate,
@@ -37,11 +38,11 @@ func synchronizationSecretResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateServicePrincipalID(id, "id"); len(errs) > 0 {
-				out := ""
+				var out strings.Builder
 				for _, err := range errs {
-					out += err.Error()
+					out.WriteString(err.Error())
 				}
-				return errors.New(out)
+				return errors.New(out.String())
 			}
 			return nil
 		}),
@@ -51,13 +52,12 @@ func synchronizationSecretResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceSynchronizationSecretInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceSynchronizationSecretInstanceStateUpgradeV0,
-				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"service_principal_id": {
-				Description:  "The object ID of the service principal for which this synchronization secret should be created",
+				Description:  "The ID of the Service Principal for which this synchronization secrets should be stored.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -65,17 +65,18 @@ func synchronizationSecretResource() *pluginsdk.Resource {
 			},
 
 			"credential": {
-				Type:     pluginsdk.TypeList,
-				Optional: true,
+				Description: "One or more `credential` blocks, each holding the key and value of one secret.",
+				Type:        pluginsdk.TypeList,
+				Optional:    true,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"key": {
-							Description: "Name for this key-value pair.",
+							Description: "The key of the secret.",
 							Type:        pluginsdk.TypeString,
 							Required:    true,
 						},
 						"value": {
-							Description: "Value for this key-value pair.",
+							Description: "The value of the secret.",
 							Type:        pluginsdk.TypeString,
 							Required:    true,
 							Sensitive:   true,
@@ -87,7 +88,7 @@ func synchronizationSecretResource() *pluginsdk.Resource {
 	}
 }
 
-func synchronizationSecretResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func synchronizationSecretResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Synchronization.SynchronizationSecretClient
 
 	id, err := stable.ParseServicePrincipalID(d.Get("service_principal_id").(string))
@@ -99,7 +100,7 @@ func synchronizationSecretResourceCreate(ctx context.Context, d *pluginsdk.Resou
 	defer tf.UnlockByName(servicePrincipalResourceName, id.ServicePrincipalId)
 
 	synchronizationSecrets := synchronizationsecret.SetSynchronizationSecretRequest{
-		Value: expandSynchronizationSecretKeyStringValuePair(d.Get("credential").([]interface{})),
+		Value: expandSynchronizationSecretKeyStringValuePair(d.Get("credential").([]any)),
 	}
 
 	if _, err := client.SetSynchronizationSecret(ctx, *id, synchronizationSecrets, synchronizationsecret.SetSynchronizationSecretOperationOptions{RetryFunc: synchronizationRetryFunc()}); err != nil {
@@ -110,7 +111,7 @@ func synchronizationSecretResourceCreate(ctx context.Context, d *pluginsdk.Resou
 	if err := consistency.WaitForUpdate(ctx, func(ctx context.Context) (*bool, error) {
 		resp, err := client.ListSynchronizationSecrets(ctx, *id, synchronizationsecret.ListSynchronizationSecretsOperationOptions{RetryFunc: synchronizationRetryFunc()})
 		if err != nil {
-			return pointer.To(false), fmt.Errorf("retrieving synchronization secret")
+			return pointer.To(false), errors.New("retrieving synchronization secret")
 		}
 		newSynchronizationSecrets := resp.Model
 		if newSynchronizationSecrets == nil {
@@ -130,7 +131,7 @@ func synchronizationSecretResourceCreate(ctx context.Context, d *pluginsdk.Resou
 	return synchronizationSecretResourceRead(ctx, d, meta)
 }
 
-func synchronizationSecretResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func synchronizationSecretResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Synchronization.SynchronizationSecretClient
 
 	id, err := stable.ParseServicePrincipalID(d.Id())
@@ -142,7 +143,7 @@ func synchronizationSecretResourceUpdate(ctx context.Context, d *pluginsdk.Resou
 	defer tf.UnlockByName(servicePrincipalResourceName, id.ServicePrincipalId)
 
 	synchronizationSecrets := synchronizationsecret.SetSynchronizationSecretRequest{
-		Value: expandSynchronizationSecretKeyStringValuePair(d.Get("credential").([]interface{})),
+		Value: expandSynchronizationSecretKeyStringValuePair(d.Get("credential").([]any)),
 	}
 
 	if _, err = client.SetSynchronizationSecret(ctx, *id, synchronizationSecrets, synchronizationsecret.SetSynchronizationSecretOperationOptions{RetryFunc: synchronizationRetryFunc()}); err != nil {
@@ -153,7 +154,7 @@ func synchronizationSecretResourceUpdate(ctx context.Context, d *pluginsdk.Resou
 	if err = consistency.WaitForUpdate(ctx, func(ctx context.Context) (*bool, error) {
 		resp, err := client.ListSynchronizationSecrets(ctx, *id, synchronizationsecret.ListSynchronizationSecretsOperationOptions{RetryFunc: synchronizationRetryFunc()})
 		if err != nil {
-			return pointer.To(false), fmt.Errorf("retrieving synchronization secret")
+			return pointer.To(false), errors.New("retrieving synchronization secret")
 		}
 		newSynchronizationSecrets := resp.Model
 		if newSynchronizationSecrets == nil {
@@ -172,7 +173,7 @@ func synchronizationSecretResourceUpdate(ctx context.Context, d *pluginsdk.Resou
 	return synchronizationSecretResourceRead(ctx, d, meta)
 }
 
-func synchronizationSecretResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func synchronizationSecretResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Synchronization.SynchronizationSecretClient
 
 	id, err := stable.ParseServicePrincipalID(d.Id())
@@ -198,12 +199,12 @@ func synchronizationSecretResourceRead(ctx context.Context, d *pluginsdk.Resourc
 	}
 
 	tf.Set(d, "service_principal_id", id.ID())
-	tf.Set(d, "credential", flattenSynchronizationSecretKeyStringValuePair(synchronizationSecrets, d.Get("credential").([]interface{})))
+	tf.Set(d, "credential", flattenSynchronizationSecretKeyStringValuePair(synchronizationSecrets, d.Get("credential").([]any)))
 
 	return nil
 }
 
-func synchronizationSecretResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func synchronizationSecretResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Synchronization.SynchronizationSecretClient
 
 	id, err := stable.ParseServicePrincipalID(d.Id())
@@ -215,7 +216,7 @@ func synchronizationSecretResourceDelete(ctx context.Context, d *pluginsdk.Resou
 	defer tf.UnlockByName(servicePrincipalResourceName, id.ServicePrincipalId)
 
 	// We delete secrets by setting values to empty strings
-	credentials := emptySynchronizationSecretKeyStringValuePair(d.Get("credential").([]interface{}))
+	credentials := emptySynchronizationSecretKeyStringValuePair(d.Get("credential").([]any))
 
 	synchronizationSecrets := synchronizationsecret.SetSynchronizationSecretRequest{
 		Value: credentials,

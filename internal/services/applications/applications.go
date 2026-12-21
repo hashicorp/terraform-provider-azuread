@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package applications
@@ -6,6 +6,7 @@ package applications
 import (
 	"context"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"net/http"
 	"reflect"
@@ -72,7 +73,7 @@ func applicationDisableAppRoles(ctx context.Context, client *application.Applica
 			return fmt.Errorf("%s was not found", applicationId)
 		}
 
-		return fmt.Errorf("retrieving %s: %v", applicationId, err)
+		return fmt.Errorf("retrieving %s: %+v", applicationId, err)
 	}
 
 	app := resp.Model
@@ -80,10 +81,7 @@ func applicationDisableAppRoles(ctx context.Context, client *application.Applica
 		return fmt.Errorf("retrieving %s: model was nil", applicationId)
 	}
 
-	var existingRoles []stable.AppRole
-	if app.AppRoles != nil {
-		existingRoles = *app.AppRoles
-	}
+	existingRoles := pointer.From(app.AppRoles)
 
 	// Shortcut: don't update if no changes to be made
 	if reflect.DeepEqual(existingRoles, *newRoles) {
@@ -94,7 +92,7 @@ func applicationDisableAppRoles(ctx context.Context, client *application.Applica
 	var disable bool
 	for _, newRole := range *newRoles {
 		if newRole.Id == nil || *newRole.Id == "" {
-			return fmt.Errorf("new role provided with nil or empty ID")
+			return errors.New("new role provided with nil or empty ID")
 		}
 		for i, existing := range existingRoles {
 			if existing.Id != nil && *existing.Id == *newRole.Id {
@@ -111,7 +109,7 @@ func applicationDisableAppRoles(ctx context.Context, client *application.Applica
 	for i, existing := range existingRoles {
 		found := false
 		for _, newRole := range *newRoles {
-			if existing.Id != nil && *newRole.Id == *existing.Id {
+			if existing.Id != nil && newRole.Id != nil && *newRole.Id == *existing.Id {
 				found = true
 				break
 			}
@@ -129,28 +127,28 @@ func applicationDisableAppRoles(ctx context.Context, client *application.Applica
 			AppRoles: &existingRoles,
 		}
 		if _, err = client.UpdateApplication(ctx, applicationId, properties, application.DefaultUpdateApplicationOperationOptions()); err != nil {
-			return fmt.Errorf("disabling App Roles for %s: %v", applicationId, err)
+			return fmt.Errorf("disabling App Roles for %s: %+v", applicationId, err)
 		}
 
 		// Wait for application manifest to reflect the disabled roles
 		deadline, ok := ctx.Deadline()
 		if !ok {
-			return fmt.Errorf("context has no deadline")
+			return errors.New("context has no deadline")
 		}
 		timeout := time.Until(deadline)
-		_, err = (&pluginsdk.StateChangeConf{ //nolint:staticcheck
+		if _, err = (&pluginsdk.StateChangeConf{
 			Pending:    []string{"Waiting"},
 			Target:     []string{"Disabled"},
 			Timeout:    timeout,
 			MinTimeout: 1 * time.Second,
-			Refresh: func() (interface{}, string, error) {
+			Refresh: func() (any, string, error) {
 				resp, err := client.GetApplication(ctx, applicationId, application.DefaultGetApplicationOperationOptions())
 				if err != nil {
-					return nil, "Error", fmt.Errorf("retrieving %s: %v", applicationId, err)
+					return nil, "Error", fmt.Errorf("retrieving %s: %+v", applicationId, err)
 				}
 				app := resp.Model
 				if app == nil || app.AppRoles == nil {
-					return nil, "Error", fmt.Errorf("reading roles for %s: %v", applicationId, err)
+					return nil, "Error", fmt.Errorf("reading roles for %s: `app` or `appRoles` was nil", applicationId)
 				}
 				actualRoles := *app.AppRoles
 				for _, expectedRole := range existingRoles {
@@ -167,9 +165,8 @@ func applicationDisableAppRoles(ctx context.Context, client *application.Applica
 				}
 				return actualRoles, "Disabled", nil
 			},
-		}).WaitForStateContext(ctx)
-		if err != nil {
-			return fmt.Errorf("waiting for App Roles to be disabled for %s: %v", applicationId, err)
+		}).WaitForStateContext(ctx); err != nil {
+			return fmt.Errorf("waiting for App Roles to be disabled for %s: %+v", applicationId, err)
 		}
 	}
 
@@ -187,7 +184,7 @@ func applicationDisableOauth2PermissionScopes(ctx context.Context, client *appli
 			return fmt.Errorf("%s was not found", applicationId)
 		}
 
-		return fmt.Errorf("retrieving %s: %v", applicationId, err)
+		return fmt.Errorf("retrieving %s: %+v", applicationId, err)
 	}
 
 	app := resp.Model
@@ -209,7 +206,7 @@ func applicationDisableOauth2PermissionScopes(ctx context.Context, client *appli
 	var disable bool
 	for _, newScope := range *newScopes {
 		if newScope.Id == nil || *newScope.Id == "" {
-			return fmt.Errorf("new scope provided with nil or empty ID")
+			return errors.New("new scope provided with nil or empty ID")
 		}
 		for i, existing := range existingScopes {
 			if existing.Id != nil && *existing.Id == *newScope.Id {
@@ -226,7 +223,7 @@ func applicationDisableOauth2PermissionScopes(ctx context.Context, client *appli
 	for i, existing := range existingScopes {
 		found := false
 		for _, newScope := range *newScopes {
-			if existing.Id != nil && *newScope.Id == *existing.Id {
+			if existing.Id != nil && newScope.Id != nil && *newScope.Id == *existing.Id {
 				found = true
 				break
 			}
@@ -251,22 +248,22 @@ func applicationDisableOauth2PermissionScopes(ctx context.Context, client *appli
 		// Wait for application manifest to reflect the disabled scopes
 		deadline, ok := ctx.Deadline()
 		if !ok {
-			return fmt.Errorf("context has no deadline")
+			return errors.New("context has no deadline")
 		}
 		timeout := time.Until(deadline)
-		_, err = (&pluginsdk.StateChangeConf{ //nolint:staticcheck
+		if _, err = (&pluginsdk.StateChangeConf{
 			Pending:    []string{"Waiting"},
 			Target:     []string{"Disabled"},
 			Timeout:    timeout,
 			MinTimeout: 1 * time.Second,
-			Refresh: func() (interface{}, string, error) {
+			Refresh: func() (any, string, error) {
 				resp, err := client.GetApplication(ctx, applicationId, application.DefaultGetApplicationOperationOptions())
 				if err != nil {
 					return nil, "Error", fmt.Errorf("retrieving %s: %+v", applicationId, err)
 				}
 				app := resp.Model
 				if app == nil || app.Api == nil || app.Api.OAuth2PermissionScopes == nil {
-					return nil, "Error", fmt.Errorf("reading scopes for %s: %+v", applicationId, err)
+					return nil, "Error", fmt.Errorf("reading scopes for %s: `app`, `api` or `oAuth2PermissionScopes` was nil", applicationId)
 				}
 				actualScopes := *app.Api.OAuth2PermissionScopes
 				for _, expectedScope := range existingScopes {
@@ -283,8 +280,7 @@ func applicationDisableOauth2PermissionScopes(ctx context.Context, client *appli
 				}
 				return actualScopes, "Disabled", nil
 			},
-		}).WaitForStateContext(ctx)
-		if err != nil {
+		}).WaitForStateContext(ctx); err != nil {
 			return fmt.Errorf("waiting for OAuth2 Permission Scopes to be disabled for %s: %+v", applicationId, err)
 		}
 	}
@@ -325,7 +321,7 @@ func applicationParseLogoImage(encodedImage string) (string, []byte, error) {
 	return contentType, imageData, nil
 }
 
-func applicationValidateRolesScopes(appRoles, oauth2Permissions []interface{}) error {
+func applicationValidateRolesScopes(appRoles, oauth2Permissions []any) error {
 	type appPermission struct {
 		id          string
 		displayName string
@@ -339,7 +335,7 @@ func applicationValidateRolesScopes(appRoles, oauth2Permissions []interface{}) e
 		if roleRaw == nil {
 			continue
 		}
-		role := roleRaw.(map[string]interface{})
+		role := roleRaw.(map[string]any)
 		permission := appPermission{
 			id:          role["id"].(string),
 			displayName: role["display_name"].(string),
@@ -356,7 +352,7 @@ func applicationValidateRolesScopes(appRoles, oauth2Permissions []interface{}) e
 		if scopeRaw == nil {
 			continue
 		}
-		scope := scopeRaw.(map[string]interface{})
+		scope := scopeRaw.(map[string]any)
 		permission := appPermission{
 			id:          scope["id"].(string),
 			displayName: scope["admin_consent_display_name"].(string),
@@ -391,7 +387,7 @@ func applicationValidateRolesScopes(appRoles, oauth2Permissions []interface{}) e
 	return nil
 }
 
-func expandApplicationApi(input []interface{}) (result *stable.ApiApplication) {
+func expandApplicationApi(input []any) (result *stable.ApiApplication) {
 	result = &stable.ApiApplication{
 		AcceptMappedClaims:          nullable.Value(false),
 		KnownClientApplications:     &[]string{},
@@ -403,7 +399,7 @@ func expandApplicationApi(input []interface{}) (result *stable.ApiApplication) {
 		return
 	}
 
-	in := input[0].(map[string]interface{})
+	in := input[0].(map[string]any)
 	if v, ok := in["mapped_claims_enabled"]; ok {
 		result.AcceptMappedClaims.Set(v.(bool))
 	}
@@ -418,7 +414,7 @@ func expandApplicationApi(input []interface{}) (result *stable.ApiApplication) {
 	return
 }
 
-func expandApplicationPasswordCredentials(input []interface{}) (*[]stable.PasswordCredential, error) {
+func expandApplicationPasswordCredentials(input []any) (*[]stable.PasswordCredential, error) {
 	if len(input) == 0 {
 		return nil, nil
 	}
@@ -430,7 +426,7 @@ func expandApplicationPasswordCredentials(input []interface{}) (*[]stable.Passwo
 			continue
 		}
 
-		credential, err := credentials.PasswordCredential(password.(map[string]interface{}))
+		credential, err := credentials.PasswordCredential(password.(map[string]any))
 		if err != nil {
 			return nil, err
 		}
@@ -440,7 +436,7 @@ func expandApplicationPasswordCredentials(input []interface{}) (*[]stable.Passwo
 	return &result, nil
 }
 
-func expandApplicationAppRoles(input []interface{}) *[]stable.AppRole {
+func expandApplicationAppRoles(input []any) *[]stable.AppRole {
 	result := make([]stable.AppRole, 0)
 
 	if len(input) == 0 {
@@ -451,7 +447,7 @@ func expandApplicationAppRoles(input []interface{}) *[]stable.AppRole {
 		if appRoleRaw == nil {
 			continue
 		}
-		appRole := appRoleRaw.(map[string]interface{})
+		appRole := appRoleRaw.(map[string]any)
 
 		allowedMemberTypes := make([]string, 0)
 		for _, allowedMemberType := range appRole["allowed_member_types"].(*pluginsdk.Set).List() {
@@ -476,7 +472,7 @@ func expandApplicationAppRoles(input []interface{}) *[]stable.AppRole {
 	return &result
 }
 
-func expandApplicationGroupMembershipClaims(in []interface{}) nullable.Type[string] {
+func expandApplicationGroupMembershipClaims(in []any) nullable.Type[string] {
 	if len(in) == 0 {
 		return nullable.NoZero("")
 	}
@@ -489,11 +485,11 @@ func expandApplicationGroupMembershipClaims(in []interface{}) nullable.Type[stri
 	return nullable.NoZero(strings.Join(ret, ","))
 }
 
-func expandApplicationImplicitGrantSettings(input []interface{}) *stable.ImplicitGrantSettings {
+func expandApplicationImplicitGrantSettings(input []any) *stable.ImplicitGrantSettings {
 	var enableAccessTokenIssuance, enableIdTokenIssuance bool
 
 	if len(input) > 0 && input[0] != nil {
-		in := input[0].(map[string]interface{})
+		in := input[0].(map[string]any)
 		enableAccessTokenIssuance = in["access_token_issuance_enabled"].(bool)
 		enableIdTokenIssuance = in["id_token_issuance_enabled"].(bool)
 	}
@@ -504,14 +500,14 @@ func expandApplicationImplicitGrantSettings(input []interface{}) *stable.Implici
 	}
 }
 
-func expandApplicationOAuth2PermissionScope(in []interface{}) *[]stable.PermissionScope {
+func expandApplicationOAuth2PermissionScope(in []any) *[]stable.PermissionScope {
 	result := make([]stable.PermissionScope, 0)
 
 	for _, raw := range in {
 		if raw == nil {
 			continue
 		}
-		oauth2Permissions := raw.(map[string]interface{})
+		oauth2Permissions := raw.(map[string]any)
 
 		result = append(result, stable.PermissionScope{
 			AdminConsentDescription: nullable.Value(oauth2Permissions["admin_consent_description"].(string)),
@@ -528,34 +524,34 @@ func expandApplicationOAuth2PermissionScope(in []interface{}) *[]stable.Permissi
 	return &result
 }
 
-func expandApplicationOptionalClaims(in []interface{}) *stable.OptionalClaims {
+func expandApplicationOptionalClaims(in []any) *stable.OptionalClaims {
 	result := stable.OptionalClaims{}
 
 	if len(in) == 0 || in[0] == nil {
 		return &result
 	}
 
-	optionalClaims := in[0].(map[string]interface{})
+	optionalClaims := in[0].(map[string]any)
 
-	result.AccessToken = expandApplicationOptionalClaim(optionalClaims["access_token"].([]interface{}))
-	result.IdToken = expandApplicationOptionalClaim(optionalClaims["id_token"].([]interface{}))
-	result.Saml2Token = expandApplicationOptionalClaim(optionalClaims["saml2_token"].([]interface{}))
+	result.AccessToken = expandApplicationOptionalClaim(optionalClaims["access_token"].([]any))
+	result.IdToken = expandApplicationOptionalClaim(optionalClaims["id_token"].([]any))
+	result.Saml2Token = expandApplicationOptionalClaim(optionalClaims["saml2_token"].([]any))
 
 	return &result
 }
 
-func expandApplicationOptionalClaim(in []interface{}) *[]stable.OptionalClaim {
+func expandApplicationOptionalClaim(in []any) *[]stable.OptionalClaim {
 	result := make([]stable.OptionalClaim, 0)
 
 	for _, optionalClaimRaw := range in {
 		if optionalClaimRaw == nil {
 			continue
 		}
-		optionalClaim := optionalClaimRaw.(map[string]interface{})
+		optionalClaim := optionalClaimRaw.(map[string]any)
 
 		additionalProps := make([]string, 0)
 		if props, ok := optionalClaim["additional_properties"]; ok && props != nil {
-			for _, prop := range props.([]interface{}) {
+			for _, prop := range props.([]any) {
 				additionalProps = append(additionalProps, prop.(string))
 			}
 		}
@@ -576,7 +572,7 @@ func expandApplicationOptionalClaim(in []interface{}) *[]stable.OptionalClaim {
 	return &result
 }
 
-func expandApplicationPublicClient(input []interface{}) (result *stable.PublicClientApplication) {
+func expandApplicationPublicClient(input []any) (result *stable.PublicClientApplication) {
 	result = &stable.PublicClientApplication{
 		RedirectUris: &[]string{},
 	}
@@ -585,25 +581,25 @@ func expandApplicationPublicClient(input []interface{}) (result *stable.PublicCl
 		return
 	}
 
-	in := input[0].(map[string]interface{})
+	in := input[0].(map[string]any)
 	result.RedirectUris = tf.ExpandStringSlicePtr(in["redirect_uris"].(*pluginsdk.Set).List())
 
 	return
 }
 
-func expandApplicationRequiredResourceAccess(in []interface{}) *[]stable.RequiredResourceAccess {
+func expandApplicationRequiredResourceAccess(in []any) *[]stable.RequiredResourceAccess {
 	result := make([]stable.RequiredResourceAccess, 0)
 
 	for _, raw := range in {
 		if raw == nil {
 			continue
 		}
-		requiredResourceAccess := raw.(map[string]interface{})
+		requiredResourceAccess := raw.(map[string]any)
 
 		result = append(result, stable.RequiredResourceAccess{
 			ResourceAppId: pointer.To(requiredResourceAccess["resource_app_id"].(string)),
 			ResourceAccess: expandApplicationResourceAccess(
-				requiredResourceAccess["resource_access"].([]interface{}),
+				requiredResourceAccess["resource_access"].([]any),
 			),
 		})
 	}
@@ -611,14 +607,14 @@ func expandApplicationRequiredResourceAccess(in []interface{}) *[]stable.Require
 	return &result
 }
 
-func expandApplicationResourceAccess(in []interface{}) *[]stable.ResourceAccess {
+func expandApplicationResourceAccess(in []any) *[]stable.ResourceAccess {
 	result := make([]stable.ResourceAccess, 0)
 
 	for _, resourceAccessRaw := range in {
 		if resourceAccessRaw == nil {
 			continue
 		}
-		resourceAccess := resourceAccessRaw.(map[string]interface{})
+		resourceAccess := resourceAccessRaw.(map[string]any)
 
 		result = append(result, stable.ResourceAccess{
 			Id:   pointer.To(resourceAccess["id"].(string)),
@@ -629,7 +625,7 @@ func expandApplicationResourceAccess(in []interface{}) *[]stable.ResourceAccess 
 	return &result
 }
 
-func expandApplicationSpa(input []interface{}) (result *stable.SpaApplication) {
+func expandApplicationSpa(input []any) (result *stable.SpaApplication) {
 	result = &stable.SpaApplication{
 		RedirectUris: &[]string{},
 	}
@@ -638,13 +634,13 @@ func expandApplicationSpa(input []interface{}) (result *stable.SpaApplication) {
 		return
 	}
 
-	in := input[0].(map[string]interface{})
+	in := input[0].(map[string]any)
 	result.RedirectUris = tf.ExpandStringSlicePtr(in["redirect_uris"].(*pluginsdk.Set).List())
 
 	return
 }
 
-func expandApplicationWeb(input []interface{}) (result *stable.WebApplication) {
+func expandApplicationWeb(input []any) (result *stable.WebApplication) {
 	result = &stable.WebApplication{
 		HomePageUrl:           nullable.NoZero(""),
 		ImplicitGrantSettings: expandApplicationImplicitGrantSettings(nil),
@@ -656,18 +652,18 @@ func expandApplicationWeb(input []interface{}) (result *stable.WebApplication) {
 		return
 	}
 
-	in := input[0].(map[string]interface{})
+	in := input[0].(map[string]any)
 	result.HomePageUrl = nullable.NoZero(in["homepage_url"].(string))
 	result.LogoutUrl = nullable.NoZero(in["logout_url"].(string))
-	result.ImplicitGrantSettings = expandApplicationImplicitGrantSettings(in["implicit_grant"].([]interface{}))
+	result.ImplicitGrantSettings = expandApplicationImplicitGrantSettings(in["implicit_grant"].([]any))
 	result.RedirectUris = tf.ExpandStringSlicePtr(in["redirect_uris"].(*pluginsdk.Set).List())
 
 	return
 }
 
-func flattenApplicationApi(in *stable.ApiApplication, dataSource bool) []map[string]interface{} {
+func flattenApplicationApi(in *stable.ApiApplication, dataSource bool) []map[string]any {
 	if in == nil {
-		return []map[string]interface{}{}
+		return []map[string]any{}
 	}
 
 	mappedClaims := in.AcceptMappedClaims.GetOrZero()
@@ -682,7 +678,7 @@ func flattenApplicationApi(in *stable.ApiApplication, dataSource bool) []map[str
 		accessTokenVersion = int(in.RequestedAccessTokenVersion.GetOrZero())
 	}
 
-	return []map[string]interface{}{{
+	return []map[string]any{{
 		"known_client_applications":      tf.FlattenStringSlicePtr(in.KnownClientApplications),
 		"mapped_claims_enabled":          mappedClaims,
 		scopesKey:                        applications.FlattenOAuth2PermissionScopes(in.OAuth2PermissionScopes),
@@ -690,50 +686,50 @@ func flattenApplicationApi(in *stable.ApiApplication, dataSource bool) []map[str
 	}}
 }
 
-func flattenApplicationGroupMembershipClaims(in nullable.Type[string]) []interface{} {
+func flattenApplicationGroupMembershipClaims(in nullable.Type[string]) []any {
 	if in.IsNull() {
-		return []interface{}{}
+		return []any{}
 	}
 
-	ret := make([]interface{}, 0)
-	for _, claim := range strings.Split(in.GetOrZero(), ",") {
+	ret := make([]any, 0)
+	for claim := range strings.SplitSeq(in.GetOrZero(), ",") {
 		ret = append(ret, strings.TrimSpace(claim))
 	}
 
 	return ret
 }
 
-func flattenApplicationImplicitGrant(in *stable.ImplicitGrantSettings) []map[string]interface{} {
+func flattenApplicationImplicitGrant(in *stable.ImplicitGrantSettings) []map[string]any {
 	if in == nil {
-		return []map[string]interface{}{}
+		return []map[string]any{}
 	}
 
-	return []map[string]interface{}{{
+	return []map[string]any{{
 		"access_token_issuance_enabled": in.EnableAccessTokenIssuance.GetOrZero(),
 		"id_token_issuance_enabled":     in.EnableIdTokenIssuance.GetOrZero(),
 	}}
 }
 
-func flattenApplicationOptionalClaims(in *stable.OptionalClaims) []map[string]interface{} {
+func flattenApplicationOptionalClaims(in *stable.OptionalClaims) []map[string]any {
 	if in == nil {
-		return []map[string]interface{}{}
+		return []map[string]any{}
 	}
 
-	return []map[string]interface{}{{
+	return []map[string]any{{
 		"access_token": flattenApplicationOptionalClaim(in.AccessToken),
 		"id_token":     flattenApplicationOptionalClaim(in.IdToken),
 		"saml2_token":  flattenApplicationOptionalClaim(in.Saml2Token),
 	}}
 }
 
-func flattenApplicationOptionalClaim(in *[]stable.OptionalClaim) []interface{} {
+func flattenApplicationOptionalClaim(in *[]stable.OptionalClaim) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	optionalClaims := make([]interface{}, 0)
+	optionalClaims := make([]any, 0)
 	for _, claim := range *in {
-		optionalClaim := map[string]interface{}{
+		optionalClaim := map[string]any{
 			"name":                  claim.Name,
 			"essential":             claim.Essential,
 			"source":                "",
@@ -754,29 +750,26 @@ func flattenApplicationOptionalClaim(in *[]stable.OptionalClaim) []interface{} {
 	return optionalClaims
 }
 
-func flattenApplicationPublicClient(in *stable.PublicClientApplication) []map[string]interface{} {
+func flattenApplicationPublicClient(in *stable.PublicClientApplication) []map[string]any {
 	if in == nil {
-		return []map[string]interface{}{}
+		return []map[string]any{}
 	}
 
-	return []map[string]interface{}{{
+	return []map[string]any{{
 		"redirect_uris": tf.FlattenStringSlicePtr(in.RedirectUris),
 	}}
 }
 
-func flattenApplicationRequiredResourceAccess(in *[]stable.RequiredResourceAccess) []map[string]interface{} {
+func flattenApplicationRequiredResourceAccess(in *[]stable.RequiredResourceAccess) []map[string]any {
 	if in == nil {
-		return []map[string]interface{}{}
+		return []map[string]any{}
 	}
 
-	result := make([]map[string]interface{}, 0)
+	result := make([]map[string]any, 0)
 	for _, requiredResourceAccess := range *in {
-		resourceAppId := ""
-		if requiredResourceAccess.ResourceAppId != nil {
-			resourceAppId = *requiredResourceAccess.ResourceAppId
-		}
+		resourceAppId := pointer.From(requiredResourceAccess.ResourceAppId)
 
-		result = append(result, map[string]interface{}{
+		result = append(result, map[string]any{
 			"resource_app_id": resourceAppId,
 			"resource_access": flattenApplicationResourceAccess(requiredResourceAccess.ResourceAccess),
 		})
@@ -785,14 +778,14 @@ func flattenApplicationRequiredResourceAccess(in *[]stable.RequiredResourceAcces
 	return result
 }
 
-func flattenApplicationResourceAccess(in *[]stable.ResourceAccess) []interface{} {
+func flattenApplicationResourceAccess(in *[]stable.ResourceAccess) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	accesses := make([]interface{}, 0)
+	accesses := make([]any, 0)
 	for _, resourceAccess := range *in {
-		access := make(map[string]interface{})
+		access := make(map[string]any)
 		if resourceAccess.Id != nil {
 			access["id"] = *resourceAccess.Id
 		}
@@ -803,25 +796,25 @@ func flattenApplicationResourceAccess(in *[]stable.ResourceAccess) []interface{}
 	return accesses
 }
 
-func flattenApplicationSpa(in *stable.SpaApplication) []map[string]interface{} {
+func flattenApplicationSpa(in *stable.SpaApplication) []map[string]any {
 	if in == nil {
-		return []map[string]interface{}{}
+		return []map[string]any{}
 	}
 
-	return []map[string]interface{}{{
+	return []map[string]any{{
 		"redirect_uris": tf.FlattenStringSlicePtr(in.RedirectUris),
 	}}
 }
 
-func flattenApplicationPasswordCredentials(input *[]stable.PasswordCredential) []map[string]interface{} {
-	output := make([]map[string]interface{}, 0)
+func flattenApplicationPasswordCredentials(input *[]stable.PasswordCredential) []map[string]any {
+	output := make([]map[string]any, 0)
 
 	if input == nil {
 		return output
 	}
 
 	for _, in := range *input {
-		output = append(output, map[string]interface{}{
+		output = append(output, map[string]any{
 			"key_id":       in.KeyId.GetOrZero(),
 			"display_name": in.DisplayName.GetOrZero(),
 			"start_date":   in.StartDateTime.GetOrZero(),
@@ -833,12 +826,12 @@ func flattenApplicationPasswordCredentials(input *[]stable.PasswordCredential) [
 	return output
 }
 
-func flattenApplicationWeb(in *stable.WebApplication) []map[string]interface{} {
+func flattenApplicationWeb(in *stable.WebApplication) []map[string]any {
 	if in == nil {
-		return []map[string]interface{}{}
+		return []map[string]any{}
 	}
 
-	return []map[string]interface{}{{
+	return []map[string]any{{
 		"homepage_url":   in.HomePageUrl.GetOrZero(),
 		"logout_url":     in.LogoutUrl.GetOrZero(),
 		"redirect_uris":  tf.FlattenStringSlicePtr(in.RedirectUris),

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package sdk
@@ -45,8 +45,9 @@ func (dw *DataSourceWrapper) DataSource() (*schema.Resource, error) {
 	}
 
 	resource := schema.Resource{
-		Schema: *resourceSchema,
-		ReadContext: dw.diagnosticsWrapper(func(ctx context.Context, d *schema.ResourceData, meta interface{}) error {
+		Description: dw.dataSource.Description(),
+		Schema:      *resourceSchema,
+		ReadContext: dw.diagnosticsWrapper(func(ctx context.Context, d *schema.ResourceData, meta any) error {
 			metaData := runArgs(d, meta, dw.logger)
 			return dw.dataSource.Read().Func(ctx, metaData)
 		}),
@@ -71,6 +72,6 @@ and we recommend using the %[2]q datasource instead.
 	return &resource, nil
 }
 
-func (dw *DataSourceWrapper) diagnosticsWrapper(in func(ctx context.Context, d *schema.ResourceData, meta interface{}) error) schema.ReadContextFunc {
+func (dw *DataSourceWrapper) diagnosticsWrapper(in func(ctx context.Context, d *schema.ResourceData, meta any) error) schema.ReadContextFunc {
 	return diagnosticsWrapper(in, dw.logger)
 }

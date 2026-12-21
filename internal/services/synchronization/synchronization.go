@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package synchronization
@@ -22,17 +22,17 @@ func synchronizationRetryFunc() client.RequestRetryFunc {
 	}
 }
 
-func emptySynchronizationSecretKeyStringValuePair(in []interface{}) *[]stable.SynchronizationSecretKeyStringValuePair {
+func emptySynchronizationSecretKeyStringValuePair(in []any) *[]stable.SynchronizationSecretKeyStringValuePair {
 	result := make([]stable.SynchronizationSecretKeyStringValuePair, 0)
 
 	for _, raw := range in {
 		if raw == nil {
 			continue
 		}
-		item := raw.(map[string]interface{})
+		item := raw.(map[string]any)
 
 		result = append(result, stable.SynchronizationSecretKeyStringValuePair{
-			Key:   pointer.To(stable.SynchronizationSecret(item["key"].(string))),
+			Key:   pointer.ToEnum[stable.SynchronizationSecret](item["key"].(string)),
 			Value: nullable.Value(""),
 		})
 	}
@@ -40,17 +40,17 @@ func emptySynchronizationSecretKeyStringValuePair(in []interface{}) *[]stable.Sy
 	return &result
 }
 
-func expandSynchronizationSecretKeyStringValuePair(in []interface{}) *[]stable.SynchronizationSecretKeyStringValuePair {
+func expandSynchronizationSecretKeyStringValuePair(in []any) *[]stable.SynchronizationSecretKeyStringValuePair {
 	result := make([]stable.SynchronizationSecretKeyStringValuePair, 0)
 
 	for _, raw := range in {
 		if raw == nil {
 			continue
 		}
-		item := raw.(map[string]interface{})
+		item := raw.(map[string]any)
 
 		result = append(result, stable.SynchronizationSecretKeyStringValuePair{
-			Key:   pointer.To(stable.SynchronizationSecret(item["key"].(string))),
+			Key:   pointer.ToEnum[stable.SynchronizationSecret](item["key"].(string)),
 			Value: nullable.Value(item["value"].(string)),
 		})
 	}
@@ -58,17 +58,17 @@ func expandSynchronizationSecretKeyStringValuePair(in []interface{}) *[]stable.S
 	return &result
 }
 
-func expandSynchronizationJobApplicationParameters(in []interface{}) *[]stable.SynchronizationJobApplicationParameters {
+func expandSynchronizationJobApplicationParameters(in []any) *[]stable.SynchronizationJobApplicationParameters {
 	result := make([]stable.SynchronizationJobApplicationParameters, 0)
 
 	for _, raw := range in {
 		if raw == nil {
 			continue
 		}
-		item := raw.(map[string]interface{})
+		item := raw.(map[string]any)
 
 		result = append(result, stable.SynchronizationJobApplicationParameters{
-			Subjects: expandSynchronizationJobSubject(item["subject"].([]interface{})),
+			Subjects: expandSynchronizationJobSubject(item["subject"].([]any)),
 			RuleId:   nullable.Value(item["rule_id"].(string)),
 		})
 	}
@@ -76,13 +76,13 @@ func expandSynchronizationJobApplicationParameters(in []interface{}) *[]stable.S
 	return &result
 }
 
-func expandSynchronizationJobSubject(in []interface{}) *[]stable.SynchronizationJobSubject {
+func expandSynchronizationJobSubject(in []any) *[]stable.SynchronizationJobSubject {
 	result := make([]stable.SynchronizationJobSubject, 0)
 	for _, raw := range in {
 		if raw == nil {
 			continue
 		}
-		item := raw.(map[string]interface{})
+		item := raw.(map[string]any)
 
 		result = append(result, stable.SynchronizationJobSubject{
 			ObjectId:       nullable.Value(item["object_id"].(string)),
@@ -93,24 +93,24 @@ func expandSynchronizationJobSubject(in []interface{}) *[]stable.Synchronization
 	return &result
 }
 
-func flattenSynchronizationSchedule(in *stable.SynchronizationSchedule) []map[string]interface{} {
+func flattenSynchronizationSchedule(in *stable.SynchronizationSchedule) []map[string]any {
 	if in == nil {
-		return []map[string]interface{}{}
+		return []map[string]any{}
 	}
 
-	return []map[string]interface{}{{
+	return []map[string]any{{
 		"expiration": in.Expiration.GetOrZero(),
 		"interval":   pointer.From(in.Interval),
 		"state":      pointer.From(in.State),
 	}}
 }
 
-func flattenSynchronizationSecretKeyStringValuePair(in *[]stable.SynchronizationSecretKeyStringValuePair, current []interface{}) []interface{} {
+func flattenSynchronizationSecretKeyStringValuePair(in *[]stable.SynchronizationSecretKeyStringValuePair, current []any) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	credentials := make([]interface{}, 0)
+	credentials := make([]any, 0)
 	for _, item := range *in {
 		value := item.Value.GetOrZero()
 		if value == "*" && current != nil {
@@ -119,13 +119,13 @@ func flattenSynchronizationSecretKeyStringValuePair(in *[]stable.Synchronization
 				if raw == nil {
 					continue
 				}
-				currentItem := raw.(map[string]interface{})
-				if currentItem["key"].(string) == string(pointer.From(item.Key)) {
+				currentItem := raw.(map[string]any)
+				if currentItem["key"].(string) == pointer.FromEnum(item.Key) {
 					value = currentItem["value"].(string)
 				}
 			}
 		}
-		credential := map[string]interface{}{
+		credential := map[string]any{
 			"key":   pointer.From(item.Key),
 			"value": value,
 		}

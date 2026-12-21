@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package pluginsdk
@@ -12,34 +12,17 @@ import (
 // without introducing a merge conflict into every PR.
 
 type (
-	BasicMapReader     = schema.BasicMapReader
-	MapFieldReader     = schema.MapFieldReader
-	MapFieldWriter     = schema.MapFieldWriter
 	Resource           = schema.Resource
 	ResourceData       = schema.ResourceData
 	ResourceDiff       = schema.ResourceDiff
 	StateUpgrader      = schema.StateUpgrader
-	SchemaValidateFunc = func(interface{}, string) ([]string, []error)
-	ValueType          = schema.ValueType
+	SchemaValidateFunc = func(any, string) ([]string, []error)
 )
 
 type (
-	CreateContextFunc = schema.CreateContextFunc
-	DeleteContextFunc = schema.DeleteContextFunc
-	ReadContextFunc   = schema.ReadContextFunc
-	UpdateContextFunc = schema.UpdateContextFunc
+	ReadContextFunc = schema.ReadContextFunc
 )
 
 type (
-	StateChangeConf  = retry.StateChangeConf
-	StateRefreshFunc = retry.StateRefreshFunc
-)
-
-type (
-	// lint:ignore SA1019 SDKv2 migration - staticcheck's own linter directives are currently being ignored under golanci-lint
-	CreateFunc = schema.CreateFunc //nolint:staticcheck
-	DeleteFunc = schema.DeleteFunc //nolint:staticcheck
-	ExistsFunc = schema.ExistsFunc //nolint:staticcheck
-	ReadFunc   = schema.ReadFunc   //nolint:staticcheck
-	UpdateFunc = schema.UpdateFunc //nolint:staticcheck
+	StateChangeConf = retry.StateChangeConf
 )

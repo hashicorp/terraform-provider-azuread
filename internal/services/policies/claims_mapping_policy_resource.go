@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package policies
@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
@@ -22,6 +23,7 @@ import (
 
 func claimsMappingPolicyResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages a Claims Mapping Policy within Azure Active Directory.",
 		CreateContext: claimsMappingPolicyResourceCreate,
 		ReadContext:   claimsMappingPolicyResourceRead,
 		UpdateContext: claimsMappingPolicyResourceUpdate,
@@ -36,11 +38,11 @@ func claimsMappingPolicyResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidatePolicyClaimsMappingPolicyID(id, "id"); len(errs) > 0 {
-				out := ""
+				var out strings.Builder
 				for _, err := range errs {
-					out += err.Error()
+					out.WriteString(err.Error())
 				}
-				return errors.New(out)
+				return errors.New(out.String())
 			}
 			return nil
 		}),
@@ -50,13 +52,12 @@ func claimsMappingPolicyResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceClaimsMappingPolicyInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceClaimsMappingPolicyInstanceStateUpgradeV0,
-				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"definition": {
-				Description: "A string collection containing a JSON string that defines the rules and settings for this policy",
+				Description: "The claims mapping policy. This is a JSON formatted string, for which the [`jsonencode()`](https://developer.hashicorp.com/terraform/language/functions/jsonencode) function can be used.",
 				Type:        pluginsdk.TypeList,
 				Required:    true,
 				Elem: &pluginsdk.Schema{
@@ -66,7 +67,7 @@ func claimsMappingPolicyResource() *pluginsdk.Resource {
 			},
 
 			"display_name": {
-				Description:  "Display name for this policy",
+				Description:  "The display name for this Claims Mapping Policy.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
@@ -75,11 +76,11 @@ func claimsMappingPolicyResource() *pluginsdk.Resource {
 	}
 }
 
-func claimsMappingPolicyResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func claimsMappingPolicyResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Policies.ClaimsMappingPolicyClient
 
 	properties := stable.ClaimsMappingPolicy{
-		Definition:  tf.ExpandStringSlice(d.Get("definition").([]interface{})),
+		Definition:  tf.ExpandStringSlice(d.Get("definition").([]any)),
 		DisplayName: nullable.Value(d.Get("display_name").(string)),
 	}
 
@@ -102,7 +103,7 @@ func claimsMappingPolicyResourceCreate(ctx context.Context, d *pluginsdk.Resourc
 	return claimsMappingPolicyResourceRead(ctx, d, meta)
 }
 
-func claimsMappingPolicyResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func claimsMappingPolicyResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Policies.ClaimsMappingPolicyClient
 
 	id, err := stable.ParsePolicyClaimsMappingPolicyID(d.Id())
@@ -132,7 +133,7 @@ func claimsMappingPolicyResourceRead(ctx context.Context, d *pluginsdk.ResourceD
 	return nil
 }
 
-func claimsMappingPolicyResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func claimsMappingPolicyResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Policies.ClaimsMappingPolicyClient
 
 	id, err := stable.ParsePolicyClaimsMappingPolicyID(d.Id())
@@ -141,7 +142,7 @@ func claimsMappingPolicyResourceUpdate(ctx context.Context, d *pluginsdk.Resourc
 	}
 
 	properties := stable.ClaimsMappingPolicy{
-		Definition:  tf.ExpandStringSlice(d.Get("definition").([]interface{})),
+		Definition:  tf.ExpandStringSlice(d.Get("definition").([]any)),
 		DisplayName: nullable.Value(d.Get("display_name").(string)),
 	}
 
@@ -152,7 +153,7 @@ func claimsMappingPolicyResourceUpdate(ctx context.Context, d *pluginsdk.Resourc
 	return claimsMappingPolicyResourceRead(ctx, d, meta)
 }
 
-func claimsMappingPolicyResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func claimsMappingPolicyResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Policies.ClaimsMappingPolicyClient
 
 	id, err := stable.ParsePolicyClaimsMappingPolicyID(d.Id())

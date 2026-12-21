@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package sdk
 
 import (
+	"errors"
 	"fmt"
 	"reflect"
 )
@@ -11,9 +12,9 @@ import (
 // Encode will encode the specified object into the Terraform State
 // NOTE: this requires that the object passed in is a pointer and
 // all fields contain `tfschema` struct tags
-func (rmd ResourceMetaData) Encode(input interface{}) error {
-	if reflect.TypeOf(input).Kind() != reflect.Ptr {
-		return fmt.Errorf("need a pointer")
+func (rmd ResourceMetaData) Encode(input any) error {
+	if reflect.TypeOf(input).Kind() != reflect.Pointer {
+		return errors.New("need a pointer")
 	}
 
 	objType := reflect.TypeOf(input).Elem()
@@ -26,7 +27,7 @@ func (rmd ResourceMetaData) Encode(input interface{}) error {
 	}
 
 	for k, v := range serialized {
-		//lintignore:R001
+		// lintignore:R001
 		if err := rmd.ResourceData.Set(k, v); err != nil {
 			return fmt.Errorf("setting %q: %+v", k, err)
 		}
@@ -34,7 +35,7 @@ func (rmd ResourceMetaData) Encode(input interface{}) error {
 	return nil
 }
 
-func recurse(objType reflect.Type, objVal reflect.Value, fieldName string, debugLogger Logger) (output map[string]interface{}, errOut error) {
+func recurse(objType reflect.Type, objVal reflect.Value, fieldName string, debugLogger Logger) (output map[string]any, errOut error) {
 	defer func() {
 		if r := recover(); r != nil {
 			debugLogger.Warnf("error setting value for %q: %+v", fieldName, r)
@@ -47,7 +48,7 @@ func recurse(objType reflect.Type, objVal reflect.Value, fieldName string, debug
 		}
 	}()
 
-	output = make(map[string]interface{})
+	output = make(map[string]any)
 	for i := 0; i < objType.NumField(); i++ {
 		field := objType.Field(i)
 		fieldVal := objVal.Field(i)
@@ -75,7 +76,7 @@ func recurse(objType reflect.Type, objVal reflect.Value, fieldName string, debug
 
 			case reflect.Map:
 				iter := fieldVal.MapRange()
-				attr := make(map[string]interface{})
+				attr := make(map[string]any)
 				for iter.Next() {
 					attr[iter.Key().String()] = iter.Value().Interface()
 				}
@@ -83,9 +84,9 @@ func recurse(objType reflect.Type, objVal reflect.Value, fieldName string, debug
 
 			case reflect.Slice:
 				sv := fieldVal.Slice(0, fieldVal.Len())
-				attr := make([]interface{}, sv.Len())
+				attr := make([]any, sv.Len())
 				switch sv.Type() {
-				case reflect.TypeOf([]string{}):
+				case reflect.TypeFor[[]string]():
 					debugLogger.Infof("Setting %q to []string", tfschemaTag)
 					if sv.Len() > 0 {
 						output[tfschemaTag] = sv.Interface()
@@ -93,7 +94,7 @@ func recurse(objType reflect.Type, objVal reflect.Value, fieldName string, debug
 						output[tfschemaTag] = make([]string, 0)
 					}
 
-				case reflect.TypeOf([]int{}):
+				case reflect.TypeFor[[]int]():
 					debugLogger.Infof("Setting %q to []int", tfschemaTag)
 					if sv.Len() > 0 {
 						output[tfschemaTag] = sv.Interface()
@@ -101,7 +102,7 @@ func recurse(objType reflect.Type, objVal reflect.Value, fieldName string, debug
 						output[tfschemaTag] = make([]int, 0)
 					}
 
-				case reflect.TypeOf([]float64{}):
+				case reflect.TypeFor[[]float64]():
 					debugLogger.Infof("Setting %q to []float64", tfschemaTag)
 					if sv.Len() > 0 {
 						output[tfschemaTag] = sv.Interface()
@@ -109,7 +110,7 @@ func recurse(objType reflect.Type, objVal reflect.Value, fieldName string, debug
 						output[tfschemaTag] = make([]float64, 0)
 					}
 
-				case reflect.TypeOf([]bool{}):
+				case reflect.TypeFor[[]bool]():
 					debugLogger.Infof("Setting %q to []bool", tfschemaTag)
 					if sv.Len() > 0 {
 						output[tfschemaTag] = sv.Interface()

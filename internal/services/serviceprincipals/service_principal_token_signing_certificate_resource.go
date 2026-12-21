@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package serviceprincipals
@@ -27,6 +27,7 @@ import (
 
 func servicePrincipalTokenSigningCertificateResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages a token signing certificate associated with a Service Principal within Azure Active Directory.",
 		CreateContext: servicePrincipalTokenSigningCertificateResourceCreate,
 		ReadContext:   servicePrincipalTokenSigningCertificateResourceRead,
 		DeleteContext: servicePrincipalTokenSigningCertificateResourceDelete,
@@ -44,7 +45,7 @@ func servicePrincipalTokenSigningCertificateResource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"service_principal_id": {
-				Description:  "The ID of the service principal for which this certificate should be created",
+				Description:  "The ID of the Service Principal for which this certificate should be created.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -52,7 +53,7 @@ func servicePrincipalTokenSigningCertificateResource() *pluginsdk.Resource {
 			},
 
 			"display_name": {
-				Description:  "A friendly name for the certificate",
+				Description:  "A friendly name for the certificate. Must start with `CN=`.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true,
@@ -61,7 +62,7 @@ func servicePrincipalTokenSigningCertificateResource() *pluginsdk.Resource {
 			},
 
 			"end_date": {
-				Description:  "The end date until which the certificate is valid, formatted as an RFC3339 date string (e.g. `2018-01-01T01:02:03Z`). Default is 3 years from current date.",
+				Description:  "The end date until which the token signing certificate is valid, formatted as an RFC3339 date string (e.g. `2018-01-01T01:02:03Z`).",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true,
@@ -76,7 +77,7 @@ func servicePrincipalTokenSigningCertificateResource() *pluginsdk.Resource {
 			},
 
 			"thumbprint": {
-				Description: "The thumbprint of the certificate.",
+				Description: "A SHA-1 generated thumbprint of the token signing certificate, which can be used to set the preferred signing certificate for a Service Principal.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -88,7 +89,7 @@ func servicePrincipalTokenSigningCertificateResource() *pluginsdk.Resource {
 			},
 
 			"value": {
-				Description: "The certificate data, which is PEM encoded but does not include the header/footer",
+				Description: "The certificate data, which is PEM encoded but does not include the header `-----BEGIN CERTIFICATE-----\\n` or the footer `\\n-----END CERTIFICATE-----`.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 				Sensitive:   true,
@@ -97,7 +98,7 @@ func servicePrincipalTokenSigningCertificateResource() *pluginsdk.Resource {
 	}
 }
 
-func servicePrincipalTokenSigningCertificateResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalTokenSigningCertificateResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
 	servicePrincipalId, err := stable.ParseServicePrincipalID(d.Get("service_principal_id").(string))
@@ -130,13 +131,13 @@ func servicePrincipalTokenSigningCertificateResourceCreate(ctx context.Context, 
 
 	// Wait for the credential to appear in the service principal manifest, this can take several minutes
 	timeout, _ := ctx.Deadline()
-	polledForCredential, err := (&pluginsdk.StateChangeConf{ //nolint:staticcheck
+	polledForCredential, err := (&pluginsdk.StateChangeConf{
 		Pending:                   []string{"Waiting"},
 		Target:                    []string{"Done"},
 		Timeout:                   time.Until(timeout),
 		MinTimeout:                1 * time.Second,
 		ContinuousTargetOccurence: 5,
-		Refresh: func() (interface{}, string, error) {
+		Refresh: func() (any, string, error) {
 			resp, err := client.GetServicePrincipal(ctx, *servicePrincipalId, serviceprincipal.DefaultGetServicePrincipalOperationOptions())
 			if err != nil {
 				return nil, "Error", err
@@ -188,7 +189,7 @@ func servicePrincipalTokenSigningCertificateResourceCreate(ctx context.Context, 
 	return servicePrincipalTokenSigningCertificateResourceRead(ctx, d, meta)
 }
 
-func servicePrincipalTokenSigningCertificateResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalTokenSigningCertificateResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
 	id, err := parse.SigningCertificateID(d.Id())
@@ -244,7 +245,7 @@ func servicePrincipalTokenSigningCertificateResourceRead(ctx context.Context, d 
 	return nil
 }
 
-func servicePrincipalTokenSigningCertificateResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalTokenSigningCertificateResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
 	id, err := parse.SigningCertificateID(d.Id())

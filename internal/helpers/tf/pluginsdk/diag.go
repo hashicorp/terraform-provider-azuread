@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package pluginsdk
@@ -33,7 +33,7 @@ func DiagFromErr(err error) Diagnostics {
 }
 
 // DiagErrorf is a wrapper around the DiagErrorf function in the Plugin SDK diag package
-func DiagErrorf(format string, a ...interface{}) Diagnostics {
+func DiagErrorf(format string, a ...any) Diagnostics {
 	return Diagnostics{
 		Diagnostic{
 			Severity: DiagError,

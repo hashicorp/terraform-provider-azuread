@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package approleassignments
@@ -8,6 +8,7 @@ import (
 	"errors"
 	"log"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -26,6 +27,7 @@ import (
 
 func appRoleAssignmentResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages an app role assignment for a group, user or Service Principal. Can be used to grant admin consent for application permissions.",
 		CreateContext: appRoleAssignmentResourceCreate,
 		ReadContext:   appRoleAssignmentResourceRead,
 		DeleteContext: appRoleAssignmentResourceDelete,
@@ -38,11 +40,11 @@ func appRoleAssignmentResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateServicePrincipalIdAppRoleAssignedToID(id, "id"); len(errs) > 0 {
-				out := ""
+				var out strings.Builder
 				for _, err := range errs {
-					out += err.Error()
+					out.WriteString(err.Error())
 				}
-				return errors.New(out)
+				return errors.New(out.String())
 			}
 			return nil
 		}),
@@ -52,13 +54,12 @@ func appRoleAssignmentResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceAppRoleAssignmentInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceAppRoleAssignmentInstanceStateUpgradeV0,
-				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"app_role_id": {
-				Description:  "The ID of the app role to be assigned",
+				Description:  "The ID of the app role to be assigned, or the default role ID `00000000-0000-0000-0000-000000000000`.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -66,7 +67,7 @@ func appRoleAssignmentResource() *pluginsdk.Resource {
 			},
 
 			"principal_object_id": {
-				Description:  "The object ID of the user, group or service principal to be assigned this app role",
+				Description:  "The object ID of the user, group or Service Principal to be assigned this app role. Supported object types are Users, Groups or Service Principals.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -74,7 +75,7 @@ func appRoleAssignmentResource() *pluginsdk.Resource {
 			},
 
 			"resource_object_id": {
-				Description:  "The object ID of the service principal representing the resource",
+				Description:  "The object ID of the Service Principal representing the resource.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -82,19 +83,19 @@ func appRoleAssignmentResource() *pluginsdk.Resource {
 			},
 
 			"principal_display_name": {
-				Description: "The display name of the principal to which the app role is assigned",
+				Description: "The display name of the principal to which the app role is assigned.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"principal_type": {
-				Description: "The object type of the principal to which the app role is assigned",
+				Description: "The object type of the principal to which the app role is assigned.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"resource_display_name": {
-				Description: "The display name of the application representing the resource",
+				Description: "The display name of the application representing the resource.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -102,7 +103,7 @@ func appRoleAssignmentResource() *pluginsdk.Resource {
 	}
 }
 
-func appRoleAssignmentResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func appRoleAssignmentResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AppRoleAssignments.AppRoleAssignedToClient
 	servicePrincipalClient := meta.(*clients.Client).AppRoleAssignments.ServicePrincipalClient
 
@@ -158,7 +159,7 @@ func appRoleAssignmentResourceCreate(ctx context.Context, d *pluginsdk.ResourceD
 	return appRoleAssignmentResourceRead(ctx, d, meta)
 }
 
-func appRoleAssignmentResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func appRoleAssignmentResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AppRoleAssignments.AppRoleAssignedToClient
 
 	id, err := stable.ParseServicePrincipalIdAppRoleAssignedToID(d.Id())
@@ -191,7 +192,7 @@ func appRoleAssignmentResourceRead(ctx context.Context, d *pluginsdk.ResourceDat
 	return nil
 }
 
-func appRoleAssignmentResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func appRoleAssignmentResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AppRoleAssignments.AppRoleAssignedToClient
 
 	id, err := stable.ParseServicePrincipalIdAppRoleAssignedToID(d.Id())

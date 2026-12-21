@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package sdk
@@ -33,10 +33,13 @@ type resourceBase interface {
 	resourceWithPluginSdkSchema
 
 	// ModelObject is an instance of the object the Schema is decoded/encoded into
-	ModelObject() interface{}
+	ModelObject() any
 
 	// ResourceType is the exposed name of this resource (e.g. `azurerm_example`)
 	ResourceType() string
+
+	// Description is used as the top-level resource description for documentation.
+	Description() string
 }
 
 // A Data Source is an object which looks up information about an existing resource and returns
@@ -58,7 +61,6 @@ type DataSource interface {
 type DataSourceWithDeprecationReplacedBy interface {
 	DataSource
 
-	// nolint gocritic
 	// DeprecatedInFavourOfDataSource returns the name of the resource that this has been deprecated in favour of
 	// NOTE: this must return a non-empty string
 	DeprecatedInFavourOfDataSource() string
@@ -129,7 +131,6 @@ type ResourceWithUpdate interface {
 type ResourceWithDeprecationReplacedBy interface {
 	Resource
 
-	// nolint gocritic
 	// DeprecatedInFavourOfResource returns the name of the resource that this has been deprecated in favour of
 	// NOTE: this must return a non-empty string
 	DeprecatedInFavourOfResource() string
@@ -137,7 +138,6 @@ type ResourceWithDeprecationReplacedBy interface {
 
 // ResourceWithDeprecationAndNoReplacement is an optional interface
 //
-// nolint gocritic
 // Resources implementing this interface will be marked as Deprecated
 // and output the DeprecationMessage during Terraform operations.
 type ResourceWithDeprecationAndNoReplacement interface {

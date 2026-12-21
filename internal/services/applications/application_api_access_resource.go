@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package applications
@@ -40,14 +40,19 @@ func (r ApplicationApiAccessResource) ResourceType() string {
 	return "azuread_application_api_access"
 }
 
-func (r ApplicationApiAccessResource) ModelObject() interface{} {
+func (r ApplicationApiAccessResource) Description() string {
+	return "Manages the API permissions for an application registration.\n\n" +
+		"This resource is analogous to the `required_resource_access` block in the `azuread_application` resource. When using these resources together, you should use the `ignore_changes` [lifecycle meta-argument](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle) (see example below)."
+}
+
+func (r ApplicationApiAccessResource) ModelObject() any {
 	return &ApplicationApiAccessModel{}
 }
 
 func (r ApplicationApiAccessResource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"application_id": {
-			Description:  "The resource ID of the application to which this API access is granted",
+			Description:  "The resource ID of the application registration.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -55,7 +60,7 @@ func (r ApplicationApiAccessResource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"api_client_id": {
-			Description:  "The client ID of the API to which access is being granted",
+			Description:  "The client ID of the API to which access is being granted.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -63,7 +68,7 @@ func (r ApplicationApiAccessResource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"role_ids": {
-			Description:  "A set of role IDs to be granted to the application, as published by the API",
+			Description:  "A set of role IDs to be granted to the application, as published by the API.",
 			Type:         pluginsdk.TypeSet,
 			Optional:     true,
 			AtLeastOneOf: []string{"role_ids", "scope_ids"},
@@ -74,7 +79,7 @@ func (r ApplicationApiAccessResource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"scope_ids": {
-			Description:  "A set of scope IDs to be granted to the application, as published by the API",
+			Description:  "A set of scope IDs to be granted to the application, as published by the API.",
 			Type:         pluginsdk.TypeSet,
 			Optional:     true,
 			AtLeastOneOf: []string{"role_ids", "scope_ids"},
@@ -130,7 +135,7 @@ func (r ApplicationApiAccessResource) Create() sdk.ResourceFunc {
 
 			// Check for existing API
 			for _, api := range newApis {
-				if strings.EqualFold(*api.ResourceAppId, id.ApiClientId) {
+				if strings.EqualFold(pointer.From(api.ResourceAppId), id.ApiClientId) {
 					return metadata.ResourceRequiresImport(r.ResourceType(), id)
 				}
 			}
@@ -205,7 +210,7 @@ func (r ApplicationApiAccessResource) Read() sdk.ResourceFunc {
 			// Identify the API
 			var api *stable.RequiredResourceAccess
 			for _, existingApi := range *app.RequiredResourceAccess {
-				if strings.EqualFold(*existingApi.ResourceAppId, id.ApiClientId) {
+				if strings.EqualFold(pointer.From(existingApi.ResourceAppId), id.ApiClientId) {
 					api = &existingApi
 					break
 				}
@@ -295,7 +300,7 @@ func (r ApplicationApiAccessResource) Update() sdk.ResourceFunc {
 			newApis := make([]stable.RequiredResourceAccess, 0)
 			found := false
 			for _, existingApi := range *app.RequiredResourceAccess {
-				if strings.EqualFold(*existingApi.ResourceAppId, id.ApiClientId) {
+				if strings.EqualFold(pointer.From(existingApi.ResourceAppId), id.ApiClientId) {
 					newApis = append(newApis, api)
 					found = true
 				} else {
@@ -356,7 +361,7 @@ func (r ApplicationApiAccessResource) Delete() sdk.ResourceFunc {
 			newApis := make([]stable.RequiredResourceAccess, 0)
 			found := false
 			for _, existingApi := range *app.RequiredResourceAccess {
-				if strings.EqualFold(*existingApi.ResourceAppId, id.ApiClientId) {
+				if strings.EqualFold(pointer.From(existingApi.ResourceAppId), id.ApiClientId) {
 					found = true
 				} else {
 					newApis = append(newApis, existingApi)

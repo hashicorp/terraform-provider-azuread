@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package serviceprincipals
@@ -25,6 +25,7 @@ import (
 
 func servicePrincipalCertificateResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages a certificate associated with a Service Principal within Azure Active Directory.",
 		CreateContext: servicePrincipalCertificateResourceCreate,
 		ReadContext:   servicePrincipalCertificateResourceRead,
 		DeleteContext: servicePrincipalCertificateResourceDelete,
@@ -42,7 +43,7 @@ func servicePrincipalCertificateResource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"service_principal_id": {
-				Description:  "The object ID of the service principal for which this certificate should be created",
+				Description:  "The ID of the Service Principal for which this certificate should be created.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -50,7 +51,7 @@ func servicePrincipalCertificateResource() *pluginsdk.Resource {
 			},
 
 			"key_id": {
-				Description:  "A UUID used to uniquely identify this certificate. If not specified a UUID will be automatically generated",
+				Description:  "A UUID used to uniquely identify this certificate. If not specified a UUID will be automatically generated.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true,
@@ -59,7 +60,7 @@ func servicePrincipalCertificateResource() *pluginsdk.Resource {
 			},
 
 			"encoding": {
-				Description: "Specifies the encoding used for the supplied certificate data",
+				Description: "The encoding used for the supplied certificate data.",
 				Type:        pluginsdk.TypeString,
 				Optional:    true,
 				ForceNew:    true,
@@ -72,7 +73,7 @@ func servicePrincipalCertificateResource() *pluginsdk.Resource {
 			},
 
 			"start_date": {
-				Description:  "The start date from which the certificate is valid, formatted as an RFC3339 date string (e.g. `2018-01-01T01:02:03Z`). If this isn't specified, the current date is used",
+				Description:  "The start date from which the certificate is valid, formatted as an RFC3339 date string (e.g. `2018-01-01T01:02:03Z`). If this isn't specified, the value is determined by Azure Active Directory and is usually the start date of the certificate for asymmetric keys, or the current timestamp for symmetric keys.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true,
@@ -81,27 +82,27 @@ func servicePrincipalCertificateResource() *pluginsdk.Resource {
 			},
 
 			"end_date": {
-				Description:   "The end date until which the certificate is valid, formatted as an RFC3339 date string (e.g. `2018-01-01T01:02:03Z`)",
+				Description:   "The end date until which the certificate is valid, formatted as an RFC3339 date string (e.g. `2018-01-01T01:02:03Z`).",
 				Type:          pluginsdk.TypeString,
 				Optional:      true,
 				Computed:      true,
 				ForceNew:      true,
-				ConflictsWith: []string{"end_date_relative"},
 				ValidateFunc:  validation.IsRFC3339Time,
+				ConflictsWith: []string{"end_date_relative"},
 			},
 
 			"end_date_relative": {
-				Description:   "A relative duration for which the certificate is valid until, for example `240h` (10 days) or `2400h30m`. Valid time units are \"ns\", \"us\" (or \"µs\"), \"ms\", \"s\", \"m\", \"h\"",
+				Description:   "A relative duration for which the certificate is valid until, for example `240h` (10 days) or `2400h30m`. Valid time units are `ns`, `us` (or `µs`), `ms`, `s`, `m`, `h`.",
 				Type:          pluginsdk.TypeString,
 				Optional:      true,
 				ForceNew:      true,
-				ConflictsWith: []string{"end_date"},
 				ValidateFunc:  validation.StringIsNotEmpty,
+				ConflictsWith: []string{"end_date"},
 				Deprecated:    "The `end_date_relative` property is deprecated and will be removed in a future version of the AzureAD provider. Please instead use the Terraform `timeadd()` function to calculate a value for the `end_date` property.",
 			},
 
 			"type": {
-				Description:  "The type of key/certificate",
+				Description:  "The type of key/certificate.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				ForceNew:     true,
@@ -109,7 +110,7 @@ func servicePrincipalCertificateResource() *pluginsdk.Resource {
 			},
 
 			"value": {
-				Description: "The certificate data, which can be PEM encoded, base64 encoded DER or hexadecimal encoded DER",
+				Description: "The certificate data, which can be PEM encoded, base64 encoded DER or hexadecimal encoded DER. See also the `encoding` argument.",
 				Type:        pluginsdk.TypeString,
 				Required:    true,
 				ForceNew:    true,
@@ -119,7 +120,7 @@ func servicePrincipalCertificateResource() *pluginsdk.Resource {
 	}
 }
 
-func servicePrincipalCertificateResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalCertificateResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
 	servicePrincipalId, err := stable.ParseServicePrincipalID(d.Get("service_principal_id").(string))
@@ -200,7 +201,7 @@ func servicePrincipalCertificateResourceCreate(ctx context.Context, d *pluginsdk
 	return servicePrincipalCertificateResourceRead(ctx, d, meta)
 }
 
-func servicePrincipalCertificateResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalCertificateResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
 	id, err := parse.CertificateID(d.Id())
@@ -241,7 +242,7 @@ func servicePrincipalCertificateResourceRead(ctx context.Context, d *pluginsdk.R
 	return nil
 }
 
-func servicePrincipalCertificateResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func servicePrincipalCertificateResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
 	id, err := parse.CertificateID(d.Id())

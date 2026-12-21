@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -11,18 +11,10 @@ type AdministrativeUnitMemberId struct {
 	MemberId             string
 }
 
-func NewAdministrativeUnitMemberID(groupId, memberId string) AdministrativeUnitMemberId {
-	return AdministrativeUnitMemberId{
-		ObjectSubResourceId:  NewObjectSubResourceID(groupId, "member", memberId),
-		AdministrativeUnitId: groupId,
-		MemberId:             memberId,
-	}
-}
-
 func AdministrativeUnitMemberID(idString string) (*AdministrativeUnitMemberId, error) {
 	id, err := ObjectSubResourceID(idString, "member")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Member ID: %v", err)
+		return nil, fmt.Errorf("unable to parse Member ID: %+v", err)
 	}
 
 	return &AdministrativeUnitMemberId{

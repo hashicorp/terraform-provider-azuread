@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package main
@@ -14,7 +14,7 @@ import (
 	"strings"
 
 	"github.com/hashicorp/terraform-provider-azuread/internal/provider"
-	"github.com/hashicorp/terraform-provider-azuread/internal/sdk" // nolint: typecheck
+	"github.com/hashicorp/terraform-provider-azuread/internal/sdk"
 )
 
 // Packages in this list are deprecated and cannot be run due to breaking API changes
@@ -84,7 +84,7 @@ state-migration:
 type githubLabelsGenerator struct{}
 
 func (githubLabelsGenerator) outputPath(rootDirectory string) string {
-	return fmt.Sprintf("%s/.github/labeler-pull-request-triage.yaml", rootDirectory)
+	return rootDirectory + "/.github/labeler-pull-request-triage.yaml"
 }
 
 func (githubLabelsGenerator) run(outputFileName string, _ map[string]struct{}) error {
@@ -133,7 +133,8 @@ func (githubLabelsGenerator) run(outputFileName string, _ map[string]struct{}) e
 	}
 	sort.Strings(sortedLabels)
 
-	output := strings.TrimSpace(githubLabelsTemplate)
+	var output strings.Builder
+	output.WriteString(strings.TrimSpace(githubLabelsTemplate))
 	for _, labelName := range sortedLabels {
 		pkgs := labelsToPackages[labelName]
 
@@ -141,7 +142,7 @@ func (githubLabelsGenerator) run(outputFileName string, _ map[string]struct{}) e
 		sort.Strings(pkgs)
 
 		out := []string{
-			fmt.Sprintf("%[1]s:", labelName),
+			labelName + ":",
 			"- changed-files:",
 			"  - any-glob-to-any-file:",
 		}
@@ -151,20 +152,20 @@ func (githubLabelsGenerator) run(outputFileName string, _ map[string]struct{}) e
 		}
 
 		out = append(out, "")
-		output += fmt.Sprintf("\n%s", strings.Join(out, "\n"))
+		fmt.Fprintf(&output, "\n%s", strings.Join(out, "\n"))
 	}
 
-	return writeToFile(outputFileName, output)
+	return writeToFile(outputFileName, output.String())
 }
 
 type teamCityServicesListGenerator struct{}
 
 func (teamCityServicesListGenerator) outputPath(rootDirectory string) string {
-	return fmt.Sprintf("%s/.teamcity/components/generated/services.kt", rootDirectory)
+	return rootDirectory + "/.teamcity/components/generated/services.kt"
 }
 
 func (teamCityServicesListGenerator) run(outputFileName string, packagesToSkip map[string]struct{}) error {
-	template := `// Copyright IBM Corp. 2023, 2026
+	template := `// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 // NOTE: this is Generated from the Service Definitions - manual changes will be lost
 //       to re-generate this file, run 'make generate' in the root of the repository
@@ -180,7 +181,6 @@ var services = mapOf(
 	for _, service := range provider.SupportedTypedServices() {
 		info := reflect.TypeOf(service)
 		packageSegments := strings.Split(info.PkgPath(), "/")
-		packageName := packageSegments[len(packageSegments)-1]
 		serviceName := service.Name()
 
 		// Service Registrations are reused across Typed and Untyped Services now
@@ -188,13 +188,12 @@ var services = mapOf(
 			continue
 		}
 
-		services[serviceName] = packageName
+		services[serviceName] = packageSegments[len(packageSegments)-1]
 		serviceNames = append(serviceNames, serviceName)
 	}
 	for _, service := range provider.SupportedUntypedServices() {
 		info := reflect.TypeOf(service)
 		packageSegments := strings.Split(info.PkgPath(), "/")
-		packageName := packageSegments[len(packageSegments)-1]
 		serviceName := service.Name()
 
 		// Service Registrations are reused across Typed and Untyped Services now
@@ -202,7 +201,7 @@ var services = mapOf(
 			continue
 		}
 
-		services[serviceName] = packageName
+		services[serviceName] = packageSegments[len(packageSegments)-1]
 		serviceNames = append(serviceNames, serviceName)
 	}
 
@@ -234,7 +233,7 @@ const providerPrefix = "azuread_"
 type githubIssueLabelsGenerator struct{}
 
 func (g githubIssueLabelsGenerator) outputPath(rootDirectory string) string {
-	return fmt.Sprintf("%s/.github/labeler-issue-triage.yaml", rootDirectory)
+	return rootDirectory + "/.github/labeler-issue-triage.yaml"
 }
 
 type Prefix struct {
@@ -298,7 +297,8 @@ func (githubIssueLabelsGenerator) run(outputFileName string, _ map[string]struct
 	}
 	sort.Strings(sortedLabels)
 
-	output := strings.TrimSpace(githubIssueLabelsTemplate)
+	var output strings.Builder
+	output.WriteString(strings.TrimSpace(githubIssueLabelsTemplate))
 
 	labelToPrefixes := make(map[string][]Prefix)
 
@@ -331,7 +331,7 @@ func (githubIssueLabelsGenerator) run(outputFileName string, _ map[string]struct
 		}
 
 		out := []string{
-			fmt.Sprintf("%[1]s:", labelName),
+			labelName + ":",
 		}
 		prefixes := make([]string, 0)
 
@@ -355,10 +355,10 @@ func (githubIssueLabelsGenerator) run(outputFileName string, _ map[string]struct
 		// NOTE: it's possible for a Service to contain 0 Data Sources/Resources (during initial generation)
 
 		out = append(out, "")
-		output += fmt.Sprintf("\n%s", strings.Join(out, "\n"))
+		fmt.Fprintf(&output, "\n%s", strings.Join(out, "\n"))
 	}
 
-	return writeToFile(outputFileName, output)
+	return writeToFile(outputFileName, output.String())
 }
 
 func writeToFile(filePath string, contents string) error {
@@ -396,7 +396,7 @@ func appendToSliceWithinMap(sliceMap map[string][]string, slice []string, key st
 }
 
 func longestCommonPrefix(names []string) string {
-	longestPrefix := ""
+	var longestPrefix strings.Builder
 	end := false
 
 	if len(names) > 0 {
@@ -406,14 +406,14 @@ func longestCommonPrefix(names []string) string {
 
 		for i := 0; i < len(first); i++ {
 			if !end && string(last[i]) == string(first[i]) {
-				longestPrefix += string(last[i])
+				longestPrefix.WriteString(string(last[i]))
 			} else {
 				end = true
 			}
 		}
 	}
 
-	return longestPrefix
+	return longestPrefix.String()
 }
 
 func commonPrefixGroups(names []string) [][]string {
@@ -423,7 +423,7 @@ func commonPrefixGroups(names []string) [][]string {
 		sort.Strings(names)
 
 		// get the prefix of the first name in the list matching azuread_xxxx or azuread_xxx_* and add it to the first group
-		re := regexp.MustCompile(fmt.Sprintf("%s[a-zA-Z0-9]+($|_)", providerPrefix))
+		re := regexp.MustCompile(providerPrefix + "[a-zA-Z0-9]+($|_)")
 		prefix := ""
 		if match := re.FindStringSubmatch(names[0]); match != nil {
 			prefix = strings.TrimSuffix(match[0], "_")

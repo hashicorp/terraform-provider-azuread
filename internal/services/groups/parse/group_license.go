@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -26,7 +26,7 @@ func (id GroupLicenseId) ID() string {
 func GroupLicenseID(idString string) (*GroupLicenseId, error) {
 	id, err := ObjectSubResourceID(idString, "license")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Group License ID: %v", err)
+		return nil, fmt.Errorf("unable to parse Group License ID: %+v", err)
 	}
 
 	return &GroupLicenseId{
@@ -36,7 +36,7 @@ func GroupLicenseID(idString string) (*GroupLicenseId, error) {
 	}, nil
 }
 
-func ValidateGroupLicenseID(input interface{}, key string) (warnings []string, errors []error) {
+func ValidateGroupLicenseID(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
 		errors = append(errors, fmt.Errorf("expected %q to be a string", key))

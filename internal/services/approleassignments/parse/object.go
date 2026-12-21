@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -17,18 +17,6 @@ type ObjectSubResourceId struct {
 	Type     string
 }
 
-func NewObjectSubResourceID(objectId, typeId, subId string) ObjectSubResourceId {
-	return ObjectSubResourceId{
-		objectId: objectId,
-		Type:     typeId,
-		subId:    subId,
-	}
-}
-
-func (id ObjectSubResourceId) String() string {
-	return fmt.Sprintf("%s/%s/%s", id.objectId, id.Type, id.subId)
-}
-
 func ObjectSubResourceID(idString, expectedType string) (*ObjectSubResourceId, error) {
 	parts := strings.Split(idString, "/")
 	if len(parts) != 3 {
@@ -42,7 +30,7 @@ func ObjectSubResourceID(idString, expectedType string) (*ObjectSubResourceId, e
 	}
 
 	if _, err := uuid.ParseUUID(id.objectId); err != nil {
-		return nil, fmt.Errorf("object ID isn't a valid UUID (%q): %+v", id.objectId, err)
+		return nil, fmt.Errorf("object ID is not a valid UUID (%q): %+v", id.objectId, err)
 	}
 
 	if id.Type == "" {

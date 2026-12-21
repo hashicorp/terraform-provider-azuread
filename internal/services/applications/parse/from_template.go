@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -51,7 +51,7 @@ func ParseFromTemplateID(input string) (*FromTemplateId, error) {
 }
 
 // ValidateFromTemplateID checks that 'input' can be parsed as an Application ID
-func ValidateFromTemplateID(input interface{}, key string) (warnings []string, errors []error) {
+func ValidateFromTemplateID(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
 		errors = append(errors, fmt.Errorf("expected %q to be a string", key))

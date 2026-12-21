@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package conditionalaccess
@@ -22,6 +22,7 @@ import (
 
 func namedLocationDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description: "Gets information about a Named Location within Azure Active Directory.",
 		ReadContext: namedLocationDataSourceRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
@@ -30,60 +31,68 @@ func namedLocationDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name": {
+				Description:  "The display named of the named location to look up.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"ip": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "An `ip` block, which describes an IP-based named location.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"ip_ranges": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "List of IP address ranges in IPv4 CIDR format (e.g. `1.2.3.4/32`) or any allowable IPv6 format from IETF RFC596.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 
 						"trusted": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether the named location is trusted.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 					},
 				},
 			},
 
 			"country": {
-				Type:     pluginsdk.TypeList,
-				Computed: true,
+				Description: "A `country` block, which describes a country-based named location.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"countries_and_regions": {
-							Type:     pluginsdk.TypeList,
-							Computed: true,
+							Description: "List of countries and/or regions in two-letter format specified by ISO 3166-2.",
+							Type:        pluginsdk.TypeList,
+							Computed:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 							},
 						},
 
 						"include_unknown_countries_and_regions": {
-							Type:     pluginsdk.TypeBool,
-							Computed: true,
+							Description: "Whether IP addresses that don't map to a country or region are included in the named location.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
 						},
 
 						"country_lookup_method": {
-							Type:     pluginsdk.TypeString,
-							Computed: true,
+							Description: "Method of detecting country the user is located in.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
 						},
 					},
 				},
 			},
 
 			"object_id": {
-				Description: "The object ID of the named location",
+				Description: "The object ID of the named location.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -91,7 +100,7 @@ func namedLocationDataSource() *pluginsdk.Resource {
 	}
 }
 
-func namedLocationDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func namedLocationDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ConditionalAccess.NamedLocationClient
 
 	displayName := d.Get("display_name").(string)

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package applications
@@ -24,6 +24,7 @@ import (
 
 func applicationPreAuthorizedResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages client applications that are pre-authorized with the specified permissions to access an application's APIs without requiring user consent.",
 		CreateContext: applicationPreAuthorizedResourceCreate,
 		ReadContext:   applicationPreAuthorizedResourceRead,
 		UpdateContext: applicationPreAuthorizedResourceUpdate,
@@ -43,7 +44,7 @@ func applicationPreAuthorizedResource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"application_id": {
-				Description:  "The resource ID of the application to which this pre-authorized application should be added",
+				Description:  "The resource ID of the application for which permissions are being authorized.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -51,7 +52,7 @@ func applicationPreAuthorizedResource() *pluginsdk.Resource {
 			},
 
 			"authorized_client_id": {
-				Description:  "The client ID of the pre-authorized application",
+				Description:  "The client ID of the application being authorized.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -59,7 +60,7 @@ func applicationPreAuthorizedResource() *pluginsdk.Resource {
 			},
 
 			"permission_ids": {
-				Description: "The IDs of the permission scopes required by the pre-authorized application",
+				Description: "A set of permission scope IDs required by the authorized application.",
 				Type:        pluginsdk.TypeSet,
 				Required:    true,
 				Elem: &pluginsdk.Schema{
@@ -71,7 +72,7 @@ func applicationPreAuthorizedResource() *pluginsdk.Resource {
 	}
 }
 
-func applicationPreAuthorizedResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationPreAuthorizedResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 
 	applicationId, err := stable.ParseApplicationID(d.Get("application_id").(string))
@@ -127,7 +128,7 @@ func applicationPreAuthorizedResourceCreate(ctx context.Context, d *pluginsdk.Re
 	return applicationPreAuthorizedResourceRead(ctx, d, meta)
 }
 
-func applicationPreAuthorizedResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationPreAuthorizedResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 	id, err := parse.ApplicationPreAuthorizedID(d.Id())
 	if err != nil {
@@ -180,7 +181,7 @@ func applicationPreAuthorizedResourceUpdate(ctx context.Context, d *pluginsdk.Re
 	return applicationPreAuthorizedResourceRead(ctx, d, meta)
 }
 
-func applicationPreAuthorizedResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationPreAuthorizedResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 
 	id, err := parse.ApplicationPreAuthorizedID(d.Id())
@@ -227,7 +228,7 @@ func applicationPreAuthorizedResourceRead(ctx context.Context, d *pluginsdk.Reso
 	return nil
 }
 
-func applicationPreAuthorizedResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func applicationPreAuthorizedResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 	id, err := parse.ApplicationPreAuthorizedID(d.Id())
 	if err != nil {

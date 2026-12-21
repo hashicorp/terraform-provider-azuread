@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package types
@@ -12,9 +12,4 @@ import (
 
 type TestResource interface {
 	Exists(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error)
-}
-
-type TestResourceVerifyingRemoved interface {
-	TestResource
-	Destroy(ctx context.Context, client *clients.Client, state *pluginsdk.InstanceState) (*bool, error)
 }

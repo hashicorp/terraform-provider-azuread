@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package synchronization
@@ -14,29 +14,28 @@ import (
 	"github.com/hashicorp/go-azure-sdk/microsoft-graph/serviceprincipals/stable/synchronizationjob"
 	"github.com/hashicorp/go-uuid"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
-	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-provider-azuread/internal/clients"
 	"github.com/hashicorp/terraform-provider-azuread/internal/helpers/tf"
+	"github.com/hashicorp/terraform-provider-azuread/internal/helpers/tf/pluginsdk"
 	"github.com/hashicorp/terraform-provider-azuread/internal/helpers/tf/validation"
 )
 
-func synchronizationJobProvisionOnDemandResource() *schema.Resource {
-	return &schema.Resource{
+func synchronizationJobProvisionOnDemandResource() *pluginsdk.Resource {
+	return &pluginsdk.Resource{
+		Description:   "Manages synchronization job on demand provisioning associated with a Service Principal (enterprise application) within Azure Active Directory.",
 		CreateContext: synchronizationProvisionOnDemandResourceCreate,
 		ReadContext:   synchronizationProvisionOnDemandResourceRead,
 		DeleteContext: synchronizationProvisionOnDemandResourceDelete,
 
-		Timeouts: &schema.ResourceTimeout{
-			Create: schema.DefaultTimeout(15 * time.Minute),
-			Read:   schema.DefaultTimeout(1 * time.Minute),
-			Delete: schema.DefaultTimeout(1 * time.Minute),
+		Timeouts: &pluginsdk.ResourceTimeout{
+			Create: pluginsdk.DefaultTimeout(15 * time.Minute),
+			Read:   pluginsdk.DefaultTimeout(1 * time.Minute),
+			Delete: pluginsdk.DefaultTimeout(1 * time.Minute),
 		},
-		SchemaVersion: 0,
-
-		Schema: map[string]*schema.Schema{
+		Schema: map[string]*pluginsdk.Schema{
 			"service_principal_id": {
-				Description:  "The object ID of the service principal for which this synchronization job should be provisioned",
-				Type:         schema.TypeString,
+				Description:  "The object ID of the Service Principal for which this synchronization job should be provisioned.",
+				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
 				ValidateFunc: stable.ValidateServicePrincipalID,
@@ -44,7 +43,7 @@ func synchronizationJobProvisionOnDemandResource() *schema.Resource {
 
 			"synchronization_job_id": {
 				Description:  "The identifier for the synchronization jop.",
-				Type:         schema.TypeString,
+				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
 				ValidateFunc: stable.ValidateServicePrincipalIdSynchronizationJobID,
@@ -52,34 +51,34 @@ func synchronizationJobProvisionOnDemandResource() *schema.Resource {
 
 			"parameter": {
 				Description: "Represents the objects that will be provisioned and the synchronization rules executed. The resource is primarily used for on-demand provisioning.",
-				Type:        schema.TypeList,
+				Type:        pluginsdk.TypeList,
 				Required:    true,
 				ForceNew:    true,
-				Elem: &schema.Resource{
-					Schema: map[string]*schema.Schema{
+				Elem: &pluginsdk.Resource{
+					Schema: map[string]*pluginsdk.Schema{
 						"rule_id": {
 							Description: "The identifier of the synchronization rule to be applied. This rule ID is defined in the schema for a given synchronization job or template.",
-							Type:        schema.TypeString,
+							Type:        pluginsdk.TypeString,
 							Required:    true,
 							ForceNew:    true,
 						},
 
 						"subject": {
 							Description: "The identifiers of one or more objects to which a synchronizationJob is to be applied.",
-							Type:        schema.TypeList,
+							Type:        pluginsdk.TypeList,
 							Required:    true,
 							ForceNew:    true,
-							Elem: &schema.Resource{
-								Schema: map[string]*schema.Schema{
+							Elem: &pluginsdk.Resource{
+								Schema: map[string]*pluginsdk.Schema{
 									"object_id": {
 										Description: "The identifier of an object to which a synchronization job is to be applied. Can be one of the following: (1) An onPremisesDistinguishedName for synchronization from Active Directory to Azure AD. (2) The user ID for synchronization from Azure AD to a third-party. (3) The Worker ID of the Workday worker for synchronization from Workday to either Active Directory or Azure AD.",
-										Type:        schema.TypeString,
+										Type:        pluginsdk.TypeString,
 										Required:    true,
 									},
 
 									"object_type_name": {
 										Description:  "The type of the object to which a synchronization job is to be applied. Can be one of the following: `user` for synchronizing between Active Directory and Azure AD, `User` for synchronizing a user between Azure AD and a third-party application, `Worker` for synchronization a user between Workday and either Active Directory or Azure AD, `Group` for synchronizing a group between Azure AD and a third-party application.",
-										Type:         schema.TypeString,
+										Type:         pluginsdk.TypeString,
 										Required:     true,
 										ValidateFunc: validation.StringInSlice([]string{"Group", "user", "User", "Worker"}, false),
 									},
@@ -91,18 +90,19 @@ func synchronizationJobProvisionOnDemandResource() *schema.Resource {
 			},
 
 			"triggers": {
-				Type:     schema.TypeMap,
-				Optional: true,
-				ForceNew: true,
-				Elem: &schema.Schema{
-					Type: schema.TypeString,
+				Description: "Map of arbitrary keys and values that, when changed, will trigger a re-invocation.",
+				Type:        pluginsdk.TypeMap,
+				Optional:    true,
+				ForceNew:    true,
+				Elem: &pluginsdk.Schema{
+					Type: pluginsdk.TypeString,
 				},
 			},
 		},
 	}
 }
 
-func synchronizationProvisionOnDemandResourceCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+func synchronizationProvisionOnDemandResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*clients.Client).ServicePrincipals.SynchronizationJobClient
 	servicePrincipalClient := meta.(*clients.Client).ServicePrincipals.ServicePrincipalClient
 
@@ -152,7 +152,7 @@ func synchronizationProvisionOnDemandResourceCreate(ctx context.Context, d *sche
 	}
 
 	properties := synchronizationjob.ProvisionSynchronizationJobOnDemandRequest{
-		Parameters: expandSynchronizationJobApplicationParameters(d.Get("parameter").([]interface{})),
+		Parameters: expandSynchronizationJobApplicationParameters(d.Get("parameter").([]any)),
 	}
 
 	if _, err = client.ProvisionSynchronizationJobOnDemand(ctx, *jobId, properties, synchronizationjob.DefaultProvisionSynchronizationJobOnDemandOperationOptions()); err != nil {
@@ -165,12 +165,12 @@ func synchronizationProvisionOnDemandResourceCreate(ctx context.Context, d *sche
 	return synchronizationProvisionOnDemandResourceRead(ctx, d, meta)
 }
 
-func synchronizationProvisionOnDemandResourceRead(_ context.Context, _ *schema.ResourceData, _ interface{}) diag.Diagnostics {
+func synchronizationProvisionOnDemandResourceRead(_ context.Context, _ *pluginsdk.ResourceData, _ any) diag.Diagnostics {
 	// Nothing to read
 	return nil
 }
 
-func synchronizationProvisionOnDemandResourceDelete(_ context.Context, _ *schema.ResourceData, _ interface{}) diag.Diagnostics {
+func synchronizationProvisionOnDemandResourceDelete(_ context.Context, _ *pluginsdk.ResourceData, _ any) diag.Diagnostics {
 	// Nothing to destroy
 	return nil
 }

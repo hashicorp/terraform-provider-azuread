@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package applications
@@ -38,14 +38,20 @@ func (r ApplicationOwnerResource) ResourceType() string {
 	return "azuread_application_owner"
 }
 
-func (r ApplicationOwnerResource) ModelObject() interface{} {
+func (r ApplicationOwnerResource) Description() string {
+	// TODO: Once an SDKv2 documentation metadata object exists, add notes to that instead of this description
+	return "Manages a single owner of an application registration.\n\n" +
+		"~> This resource is incompatible with the `azuread_application` resource, instead use this with the `azuread_application_registration` resource."
+}
+
+func (r ApplicationOwnerResource) ModelObject() any {
 	return &ApplicationOwnerModel{}
 }
 
 func (r ApplicationOwnerResource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"application_id": {
-			Description:  "The resource ID of the application to which the owner should be added",
+			Description:  "The resource ID of the application registration.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -53,7 +59,7 @@ func (r ApplicationOwnerResource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"owner_object_id": {
-			Description:  "Object ID of the principal that will be granted ownership of the application",
+			Description:  "The object ID of the owner to assign to the application, typically a user or Service Principal.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,

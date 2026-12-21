@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package applications_test
@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/base64"
 	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -90,7 +91,7 @@ func (r ApplicationIdentifierUriResource) Exists(ctx context.Context, clients *c
 
 	uriFromIdSegment, err := base64.StdEncoding.DecodeString(id.IdentifierUri)
 	if err != nil {
-		return nil, fmt.Errorf("failed to decode identifierUri from resource ID: %+v", err)
+		return nil, fmt.Errorf("decoding identifierUri from resource ID: %+v", err)
 	}
 
 	resp, err := client.GetApplication(ctx, applicationId, application.DefaultGetApplicationOperationOptions())
@@ -110,10 +111,8 @@ func (r ApplicationIdentifierUriResource) Exists(ctx context.Context, clients *c
 		return pointer.To(false), nil
 	}
 
-	for _, existingUri := range *app.IdentifierUris {
-		if existingUri == string(uriFromIdSegment) {
-			return pointer.To(true), nil
-		}
+	if slices.Contains(*app.IdentifierUris, string(uriFromIdSegment)) {
+		return pointer.To(true), nil
 	}
 
 	return pointer.To(false), nil

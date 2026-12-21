@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package administrativeunits
@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -23,6 +24,7 @@ import (
 
 func administrativeUnitRoleMemberResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages a single directory role assignment scoped to an administrative unit within Azure Active Directory.",
 		CreateContext: administrativeUnitRoleMemberResourceCreate,
 		ReadContext:   administrativeUnitRoleMemberResourceRead,
 		DeleteContext: administrativeUnitRoleMemberResourceDelete,
@@ -35,11 +37,11 @@ func administrativeUnitRoleMemberResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateDirectoryAdministrativeUnitIdScopedRoleMemberID(id, "id"); len(errs) > 0 {
-				out := ""
+				var out strings.Builder
 				for _, err := range errs {
-					out += err.Error()
+					out.WriteString(err.Error())
 				}
-				return errors.New(out)
+				return errors.New(out.String())
 			}
 			return nil
 		}),
@@ -49,13 +51,12 @@ func administrativeUnitRoleMemberResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceAdministrativeUnitRoleMemberInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceAdministrativeUnitRoleMemberInstanceStateUpgradeV0,
-				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"administrative_unit_object_id": {
-				Description:      "The object ID of the administrative unit",
+				Description:      "The object ID of the administrative unit you want to add the member to.",
 				Type:             pluginsdk.TypeString,
 				Required:         true,
 				ForceNew:         true,
@@ -63,7 +64,7 @@ func administrativeUnitRoleMemberResource() *pluginsdk.Resource {
 			},
 
 			"role_object_id": {
-				Description:      "The object ID of the directory role",
+				Description:      "The object ID of the directory role you want to assign.",
 				Type:             pluginsdk.TypeString,
 				Required:         true,
 				ForceNew:         true,
@@ -71,7 +72,7 @@ func administrativeUnitRoleMemberResource() *pluginsdk.Resource {
 			},
 
 			"member_object_id": {
-				Description:      "The object ID of the member",
+				Description:      "The object ID of the user, group or Service Principal you want to add as a member of the administrative unit.",
 				Type:             pluginsdk.TypeString,
 				Required:         true,
 				ForceNew:         true,
@@ -81,7 +82,7 @@ func administrativeUnitRoleMemberResource() *pluginsdk.Resource {
 	}
 }
 
-func administrativeUnitRoleMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitRoleMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitScopedRoleMemberClient
 
 	memberId := d.Get("member_object_id").(string)
@@ -109,7 +110,7 @@ func administrativeUnitRoleMemberResourceCreate(ctx context.Context, d *pluginsd
 	return administrativeUnitRoleMemberResourceRead(ctx, d, meta)
 }
 
-func administrativeUnitRoleMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitRoleMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitScopedRoleMemberClient
 
 	id, err := stable.ParseDirectoryAdministrativeUnitIdScopedRoleMemberID(d.Id())
@@ -139,7 +140,7 @@ func administrativeUnitRoleMemberResourceRead(ctx context.Context, d *pluginsdk.
 	return nil
 }
 
-func administrativeUnitRoleMemberResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitRoleMemberResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitScopedRoleMemberClient
 
 	id, err := stable.ParseDirectoryAdministrativeUnitIdScopedRoleMemberID(d.Id())

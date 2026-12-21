@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -39,7 +40,7 @@ func ParsePrivilegedAccessGroupScheduleID(idString string) (*PrivilegedAccessGro
 
 	if parts[1] != string(stable.PrivilegedAccessGroupRelationships_Member) &&
 		parts[1] != string(stable.PrivilegedAccessGroupRelationships_Owner) {
-		return nil, fmt.Errorf("parsing GroupScheduleId: invalid Relationship")
+		return nil, errors.New("parsing GroupScheduleId: invalid Relationship")
 	}
 
 	if _, err := validation.IsUUID(parts[2], "ScheduleId"); len(err) > 0 {
@@ -51,15 +52,14 @@ func ParsePrivilegedAccessGroupScheduleID(idString string) (*PrivilegedAccessGro
 	return id, nil
 }
 
-func ValidatePrivilegedAccessGroupScheduleID(input interface{}, key string) (warnings []string, errors []error) {
+func ValidatePrivilegedAccessGroupScheduleID(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
 		errors = append(errors, fmt.Errorf("expected %q to be a string", key))
 		return
 	}
 
-	_, err := ParsePrivilegedAccessGroupScheduleID(v)
-	if err != nil {
+	if _, err := ParsePrivilegedAccessGroupScheduleID(v); err != nil {
 		errors = append(errors, err)
 	}
 
@@ -71,5 +71,5 @@ func (id *PrivilegedAccessGroupScheduleId) ID() string {
 }
 
 func (id *PrivilegedAccessGroupScheduleId) String() string {
-	return fmt.Sprintf("Privileged Access Group Assigment Schedule ID: %q", id.ID())
+	return fmt.Sprintf("Privileged Access Group Assignment Schedule ID: %q", id.ID())
 }

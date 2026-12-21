@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package directoryroles
@@ -28,6 +28,7 @@ import (
 
 func directoryRoleEligibilityScheduleRequestResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages a single directory role eligibility schedule request within Azure Active Directory.",
 		CreateContext: directoryRoleEligibilityScheduleRequestResourceCreate,
 		ReadContext:   directoryRoleEligibilityScheduleRequestResourceRead,
 		DeleteContext: directoryRoleEligibilityScheduleRequestResourceDelete,
@@ -40,14 +41,14 @@ func directoryRoleEligibilityScheduleRequestResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, err := uuid.ParseUUID(id); err != nil {
-				return fmt.Errorf("specified ID (%q) is not valid: %s", id, err)
+				return fmt.Errorf("specified ID (%q) is not valid: %+v", id, err)
 			}
 			return nil
 		}),
 
 		Schema: map[string]*pluginsdk.Schema{
 			"role_definition_id": {
-				Description:  "The object ID of the directory role for this role eligibility schedule request",
+				Description:  "The template ID (in the case of built-in roles) or object ID (in the case of custom roles) of the directory role you want to assign.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -55,7 +56,7 @@ func directoryRoleEligibilityScheduleRequestResource() *pluginsdk.Resource {
 			},
 
 			"principal_id": {
-				Description:  "The object ID of the member principal",
+				Description:  "The object ID of the principal to granted the role eligibility.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -63,7 +64,7 @@ func directoryRoleEligibilityScheduleRequestResource() *pluginsdk.Resource {
 			},
 
 			"directory_scope_id": {
-				Description:  "Identifier of the directory object representing the scope of the role eligibility schedule request",
+				Description:  "Identifier of the directory object representing the scope of the role eligibility.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -71,7 +72,7 @@ func directoryRoleEligibilityScheduleRequestResource() *pluginsdk.Resource {
 			},
 
 			"justification": {
-				Description:  "Justification for why the role is assigned",
+				Description:  "Justification for why the principal is granted the role eligibility.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -81,7 +82,7 @@ func directoryRoleEligibilityScheduleRequestResource() *pluginsdk.Resource {
 	}
 }
 
-func directoryRoleEligibilityScheduleRequestResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func directoryRoleEligibilityScheduleRequestResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleEligibilityScheduleRequestClient
 
 	roleDefinitionId := d.Get("role_definition_id").(string)
@@ -141,7 +142,7 @@ func directoryRoleEligibilityScheduleRequestResourceCreate(ctx context.Context, 
 	return directoryRoleEligibilityScheduleRequestResourceRead(ctx, d, meta)
 }
 
-func directoryRoleEligibilityScheduleRequestResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func directoryRoleEligibilityScheduleRequestResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleEligibilityScheduleRequestClient
 	scheduleClient := meta.(*clients.Client).DirectoryRoles.DirectoryRoleEligibilityScheduleClient
 	id := stable.NewRoleManagementDirectoryRoleEligibilityScheduleRequestID(d.Id())
@@ -191,7 +192,7 @@ func directoryRoleEligibilityScheduleRequestResourceRead(ctx context.Context, d 
 	return nil
 }
 
-func directoryRoleEligibilityScheduleRequestResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func directoryRoleEligibilityScheduleRequestResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).DirectoryRoles.DirectoryRoleEligibilityScheduleRequestClient
 	id := stable.NewRoleManagementDirectoryRoleEligibilityScheduleRequestID(d.Id())
 

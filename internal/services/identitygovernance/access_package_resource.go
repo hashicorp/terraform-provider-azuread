@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package identitygovernance
@@ -28,6 +28,7 @@ const accessPackageResourceName = "azuread_access_package"
 
 func accessPackageResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages an Access Package within Identity Governance in Azure Active Directory.",
 		CreateContext: accessPackageResourceCreate,
 		ReadContext:   accessPackageResourceRead,
 		UpdateContext: accessPackageResourceUpdate,
@@ -42,14 +43,14 @@ func accessPackageResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, err := uuid.ParseUUID(id); err != nil {
-				return fmt.Errorf("specified ID (%q) is not valid: %s", id, err)
+				return fmt.Errorf("specified ID (%q) is not valid: %+v", id, err)
 			}
 			return nil
 		}),
 
 		Schema: map[string]*pluginsdk.Schema{
 			"catalog_id": {
-				Description:  "The ID of the Catalog this access package will be created in",
+				Description:  "The ID of the Catalog this access package will be created in.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -57,21 +58,21 @@ func accessPackageResource() *pluginsdk.Resource {
 			},
 
 			"display_name": {
-				Description:  "The display name of the access package",
+				Description:  "The display name of the access package.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"description": {
-				Description:  "The description of the access package",
+				Description:  "The description of the access package.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"hidden": {
-				Description: "Whether the access package is hidden from the requestor",
+				Description: "Whether the access package is hidden from the requestor.",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				Default:     false,
@@ -80,7 +81,7 @@ func accessPackageResource() *pluginsdk.Resource {
 	}
 }
 
-func accessPackageResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageClient
 	accessPackageCatalogClient := meta.(*clients.Client).IdentityGovernance.AccessPackageCatalogClient
 
@@ -120,7 +121,7 @@ func accessPackageResourceCreate(ctx context.Context, d *pluginsdk.ResourceData,
 	return accessPackageResourceRead(ctx, d, meta)
 }
 
-func accessPackageResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageClient
 	accessPackageCatalogClient := meta.(*clients.Client).IdentityGovernance.AccessPackageCatalogClient
 
@@ -156,7 +157,7 @@ func accessPackageResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData,
 	return accessPackageResourceRead(ctx, d, meta)
 }
 
-func accessPackageResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageClient
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageID(d.Id())
@@ -185,7 +186,7 @@ func accessPackageResourceRead(ctx context.Context, d *pluginsdk.ResourceData, m
 	return nil
 }
 
-func accessPackageResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageClient
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageID(d.Id())

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -34,7 +34,7 @@ func AccessPackageResourceCatalogAssociationID(idString string) (*AccessPackageR
 
 	for i, p := range parts {
 		if _, err := uuid.ParseUUID(p); err != nil {
-			return nil, fmt.Errorf("specified ID segment #%d (%q) is not a valid UUID: %s", i, p, err)
+			return nil, fmt.Errorf("specified ID segment #%d (%q) is not a valid UUID: %+v", i, p, err)
 		}
 	}
 

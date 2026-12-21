@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package directoryroles_test
@@ -18,11 +18,11 @@ import (
 	"github.com/hashicorp/terraform-provider-azuread/internal/clients"
 )
 
-type RoleEligibilityScheduleRequestResource struct{}
+type DirectoryRoleEligibilityScheduleRequestResource struct{}
 
 func TestAccRoleEligibilityScheduleRequest_builtin(t *testing.T) {
 	data := acceptance.BuildTestData(t, "azuread_directory_role_eligibility_schedule_request", "test")
-	r := RoleEligibilityScheduleRequestResource{}
+	r := DirectoryRoleEligibilityScheduleRequestResource{}
 
 	data.ResourceTestIgnoreDangling(t, r, []acceptance.TestStep{
 		{
@@ -34,7 +34,7 @@ func TestAccRoleEligibilityScheduleRequest_builtin(t *testing.T) {
 	})
 }
 
-func (r RoleEligibilityScheduleRequestResource) Exists(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) (*bool, error) {
+func (r DirectoryRoleEligibilityScheduleRequestResource) Exists(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) (*bool, error) {
 	client := clients.DirectoryRoles.DirectoryRoleEligibilityScheduleRequestClient
 	id := stable.NewRoleManagementDirectoryRoleEligibilityScheduleRequestID(state.ID)
 
@@ -49,7 +49,7 @@ func (r RoleEligibilityScheduleRequestResource) Exists(ctx context.Context, clie
 	return pointer.To(true), nil
 }
 
-func (r RoleEligibilityScheduleRequestResource) builtin(data acceptance.TestData) string {
+func (r DirectoryRoleEligibilityScheduleRequestResource) builtin(data acceptance.TestData) string {
 	return fmt.Sprintf(`
 provider "azuread" {}
 

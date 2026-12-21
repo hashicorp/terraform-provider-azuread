@@ -1,2 +1,4 @@
+*.go eol=lf
+
 # Do not mangle vendored files
 vendor/** -text

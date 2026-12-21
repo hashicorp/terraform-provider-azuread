@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package applications
@@ -25,6 +25,7 @@ import (
 
 func applicationFederatedIdentityCredentialResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages a Federated Identity Credential associated with an application within Azure Active Directory.",
 		CreateContext: applicationFederatedIdentityCredentialResourceCreate,
 		UpdateContext: applicationFederatedIdentityCredentialResourceUpdate,
 		ReadContext:   applicationFederatedIdentityCredentialResourceRead,
@@ -44,7 +45,7 @@ func applicationFederatedIdentityCredentialResource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"application_id": {
-				Description:  "The resource ID of the application for which this federated identity credential should be created",
+				Description:  "The resource ID of the application for which this Federated Identity Credential should be created.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -64,7 +65,7 @@ func applicationFederatedIdentityCredentialResource() *pluginsdk.Resource {
 			},
 
 			"display_name": {
-				Description:  "A unique display name for the federated identity credential",
+				Description:  "A unique display name for the Federated Identity Credential.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -84,13 +85,13 @@ func applicationFederatedIdentityCredentialResource() *pluginsdk.Resource {
 			},
 
 			"description": {
-				Description: "A description for the federated identity credential",
+				Description: "A description for the Federated Identity Credential.",
 				Type:        pluginsdk.TypeString,
 				Optional:    true,
 			},
 
 			"credential_id": {
-				Description: "A UUID used to uniquely identify this federated identity credential",
+				Description: "A UUID used to uniquely identify this Federated Identity Credential.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -98,7 +99,7 @@ func applicationFederatedIdentityCredentialResource() *pluginsdk.Resource {
 	}
 }
 
-func applicationFederatedIdentityCredentialResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics { //nolint
+func applicationFederatedIdentityCredentialResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Applications.ApplicationClient
 	federatedIdentityCredentialClient := meta.(*clients.Client).Applications.ApplicationFederatedIdentityCredential
 
@@ -121,7 +122,7 @@ func applicationFederatedIdentityCredentialResourceCreate(ctx context.Context, d
 	}
 
 	credential := stable.FederatedIdentityCredential{
-		Audiences:   tf.ExpandStringSlice(d.Get("audiences").([]interface{})),
+		Audiences:   tf.ExpandStringSlice(d.Get("audiences").([]any)),
 		Description: nullable.Value(d.Get("description").(string)),
 		Issuer:      d.Get("issuer").(string),
 		Name:        d.Get("display_name").(string),
@@ -145,13 +146,13 @@ func applicationFederatedIdentityCredentialResourceCreate(ctx context.Context, d
 
 	// Wait for the credential to replicate
 	timeout, _ := ctx.Deadline()
-	polledForCredential, err := (&pluginsdk.StateChangeConf{ //nolint:staticcheck
+	polledForCredential, err := (&pluginsdk.StateChangeConf{
 		Pending:                   []string{"Waiting"},
 		Target:                    []string{"Done"},
 		Timeout:                   time.Until(timeout),
 		MinTimeout:                1 * time.Second,
 		ContinuousTargetOccurence: 5,
-		Refresh: func() (interface{}, string, error) {
+		Refresh: func() (any, string, error) {
 			resp, err := federatedIdentityCredentialClient.GetFederatedIdentityCredential(ctx, id, federatedidentitycredential.DefaultGetFederatedIdentityCredentialOperationOptions())
 			if err != nil {
 				if response.WasNotFound(resp.HttpResponse) {
@@ -181,7 +182,7 @@ func applicationFederatedIdentityCredentialResourceCreate(ctx context.Context, d
 	return applicationFederatedIdentityCredentialResourceRead(ctx, d, meta)
 }
 
-func applicationFederatedIdentityCredentialResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics { //nolint
+func applicationFederatedIdentityCredentialResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	federatedIdentityCredentialClient := meta.(*clients.Client).Applications.ApplicationFederatedIdentityCredential
 
 	id, err := parse.FederatedIdentityCredentialID(d.Id())
@@ -194,7 +195,7 @@ func applicationFederatedIdentityCredentialResourceUpdate(ctx context.Context, d
 
 	credential := stable.FederatedIdentityCredential{
 		Id:          pointer.To(id.KeyId),
-		Audiences:   tf.ExpandStringSlice(d.Get("audiences").([]interface{})),
+		Audiences:   tf.ExpandStringSlice(d.Get("audiences").([]any)),
 		Description: nullable.Value(d.Get("description").(string)),
 		Issuer:      d.Get("issuer").(string),
 		Subject:     d.Get("subject").(string),
@@ -212,7 +213,7 @@ func applicationFederatedIdentityCredentialResourceUpdate(ctx context.Context, d
 	return applicationFederatedIdentityCredentialResourceRead(ctx, d, meta)
 }
 
-func applicationFederatedIdentityCredentialResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics { //nolint
+func applicationFederatedIdentityCredentialResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	federatedIdentityCredentialClient := meta.(*clients.Client).Applications.ApplicationFederatedIdentityCredential
 
 	id, err := parse.FederatedIdentityCredentialID(d.Id())
@@ -250,7 +251,7 @@ func applicationFederatedIdentityCredentialResourceRead(ctx context.Context, d *
 	return nil
 }
 
-func applicationFederatedIdentityCredentialResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics { //nolint
+func applicationFederatedIdentityCredentialResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	federatedIdentityCredentialClient := meta.(*clients.Client).Applications.ApplicationFederatedIdentityCredential
 
 	id, err := parse.FederatedIdentityCredentialID(d.Id())

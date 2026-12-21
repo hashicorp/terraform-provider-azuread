@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package identitygovernance
@@ -25,6 +25,7 @@ import (
 
 func accessPackageCatalogRoleAssignmentResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages a single catalog role assignment within Azure Active Directory.",
 		CreateContext: accessPackageCatalogRoleAssignmentResourceCreate,
 		ReadContext:   accessPackageCatalogRoleAssignmentResourceRead,
 		DeleteContext: accessPackageCatalogRoleAssignmentResourceDelete,
@@ -38,14 +39,14 @@ func accessPackageCatalogRoleAssignmentResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, err := uuid.ParseUUID(id); err != nil {
-				return fmt.Errorf("specified ID (%q) is not valid: %s", id, err)
+				return fmt.Errorf("specified ID (%q) is not valid: %+v", id, err)
 			}
 			return nil
 		}),
 
 		Schema: map[string]*pluginsdk.Schema{
 			"role_id": {
-				Description:  "The object ID of the catalog role for this assignment",
+				Description:  "The object ID of the catalog role you want to assign.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -53,7 +54,7 @@ func accessPackageCatalogRoleAssignmentResource() *pluginsdk.Resource {
 			},
 
 			"principal_object_id": {
-				Description:  "The object ID of the member principal",
+				Description:  "The object ID of the principal for you want to create a role assignment. Supported object types are Users, Groups or Service Principals.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -61,7 +62,7 @@ func accessPackageCatalogRoleAssignmentResource() *pluginsdk.Resource {
 			},
 
 			"catalog_id": {
-				Description:  "The unique ID of the access package catalog.",
+				Description:  "The ID of the Catalog this role assignment will be scoped to.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ForceNew:     true,
@@ -71,7 +72,7 @@ func accessPackageCatalogRoleAssignmentResource() *pluginsdk.Resource {
 	}
 }
 
-func accessPackageCatalogRoleAssignmentResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogRoleAssignmentResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.RoleAssignmentClient
 
 	catalogId := d.Get("catalog_id").(string)
@@ -83,7 +84,7 @@ func accessPackageCatalogRoleAssignmentResourceCreate(ctx context.Context, d *pl
 		DirectoryScopeId: nullable.Value("/"),
 		PrincipalId:      nullable.Value(principalId),
 		RoleDefinitionId: nullable.Value(roleId.UnifiedRoleDefinitionId),
-		AppScopeId:       nullable.Value(fmt.Sprintf("/AccessPackageCatalog/%s", catalogId)),
+		AppScopeId:       nullable.Value("/AccessPackageCatalog/" + catalogId),
 
 		OmitDiscriminatedValue: true,
 	}
@@ -108,7 +109,7 @@ func accessPackageCatalogRoleAssignmentResourceCreate(ctx context.Context, d *pl
 	return accessPackageCatalogRoleAssignmentResourceRead(ctx, d, meta)
 }
 
-func accessPackageCatalogRoleAssignmentResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogRoleAssignmentResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.RoleAssignmentClient
 
 	id := beta.NewRoleManagementEntitlementManagementRoleAssignmentID(d.Id())
@@ -137,7 +138,7 @@ func accessPackageCatalogRoleAssignmentResourceRead(ctx context.Context, d *plug
 	return nil
 }
 
-func accessPackageCatalogRoleAssignmentResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogRoleAssignmentResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.RoleAssignmentClient
 
 	id := beta.NewRoleManagementEntitlementManagementRoleAssignmentID(d.Id())

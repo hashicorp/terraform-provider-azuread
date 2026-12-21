@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package groups
@@ -25,6 +25,7 @@ import (
 
 func groupsDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description: "Gets Object IDs or Display Names for multiple Azure Active Directory groups.",
 		ReadContext: groupsDataSourceRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
@@ -33,7 +34,7 @@ func groupsDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"object_ids": {
-				Description:  "The object IDs of the groups",
+				Description:  "The object IDs of the groups.",
 				Type:         pluginsdk.TypeList,
 				Optional:     true,
 				Computed:     true,
@@ -45,7 +46,7 @@ func groupsDataSource() *pluginsdk.Resource {
 			},
 
 			"display_names": {
-				Description:  "The display names of the groups",
+				Description:  "The display names of the groups.",
 				Type:         pluginsdk.TypeList,
 				Optional:     true,
 				Computed:     true,
@@ -57,16 +58,49 @@ func groupsDataSource() *pluginsdk.Resource {
 			},
 
 			"display_name_prefix": {
-				Description:  "Common display name prefix of the groups",
+				Description:  "A common display name prefix to match when returning groups.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true,
-				ExactlyOneOf: []string{"display_names", "display_name_prefix", "object_ids", "return_all"},
 				ValidateFunc: validation.StringIsNotEmpty,
+				ExactlyOneOf: []string{"display_names", "display_name_prefix", "object_ids", "return_all"},
+			},
+
+			"groups": {
+				Description: "A list of groups.",
+				Type:        pluginsdk.TypeList,
+				Computed:    true,
+				Elem: &pluginsdk.Resource{
+					Schema: map[string]*pluginsdk.Schema{
+						"display_name": {
+							Description: "The display name of the group.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
+						},
+
+						"mail_enabled": {
+							Description: "Whether the group is mail-enabled.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
+						},
+
+						"object_id": {
+							Description: "The object ID of the group.",
+							Type:        pluginsdk.TypeString,
+							Computed:    true,
+						},
+
+						"security_enabled": {
+							Description: "Whether the group is security-enabled.",
+							Type:        pluginsdk.TypeBool,
+							Computed:    true,
+						},
+					},
+				},
 			},
 
 			"ignore_missing": {
-				Description:   "Ignore missing groups and return groups that were found. The data source will still fail if no groups are found",
+				Description:   "Ignore missing groups and return groups that were found. The data source will still fail if no groups are found.",
 				Type:          pluginsdk.TypeBool,
 				Optional:      true,
 				Default:       false,
@@ -74,7 +108,7 @@ func groupsDataSource() *pluginsdk.Resource {
 			},
 
 			"return_all": {
-				Description:   "Retrieve all groups with no filter",
+				Description:   "A flag to denote if all groups should be fetched and returned.",
 				Type:          pluginsdk.TypeBool,
 				Optional:      true,
 				ConflictsWith: []string{"ignore_missing"},
@@ -82,7 +116,7 @@ func groupsDataSource() *pluginsdk.Resource {
 			},
 
 			"mail_enabled": {
-				Description:   "Whether the groups are mail-enabled",
+				Description:   "Whether the returned groups should be mail-enabled. By itself this does not exclude security-enabled groups. Setting this to `true` ensures all groups are mail-enabled, and setting to `false` ensures that all groups are _not_ mail-enabled. To ignore this filter, omit the property or set it to null.",
 				Type:          pluginsdk.TypeBool,
 				Optional:      true,
 				Computed:      true,
@@ -90,7 +124,7 @@ func groupsDataSource() *pluginsdk.Resource {
 			},
 
 			"security_enabled": {
-				Description:   "Whether the groups are security-enabled",
+				Description:   "Whether the returned groups should be security-enabled. By itself this does not exclude mail-enabled groups. Setting this to `true` ensures all groups are security-enabled, and setting to `false` ensures that all groups are _not_ security-enabled. To ignore this filter, omit the property or set it to null.",
 				Type:          pluginsdk.TypeBool,
 				Optional:      true,
 				Computed:      true,
@@ -100,7 +134,7 @@ func groupsDataSource() *pluginsdk.Resource {
 	}
 }
 
-func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Groups.GroupClientBeta
 
 	var groups []beta.Group
@@ -109,9 +143,9 @@ func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta i
 	returnAll := d.Get("return_all").(bool)
 	displayNamePrefix := d.Get("display_name_prefix").(string)
 
-	var displayNames []interface{}
+	var displayNames []any
 	if v, ok := d.GetOk("display_names"); ok {
-		displayNames = v.([]interface{})
+		displayNames = v.([]any)
 	}
 
 	var filter []string
@@ -182,7 +216,7 @@ func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta i
 
 			groups = append(groups, (*resp.Model)[0])
 		}
-	} else if objectIds, ok := d.Get("object_ids").([]interface{}); ok && len(objectIds) > 0 {
+	} else if objectIds, ok := d.Get("object_ids").([]any); ok && len(objectIds) > 0 {
 		expectedCount = len(objectIds)
 		for _, v := range objectIds {
 			id := beta.NewGroupID(v.(string))
@@ -210,6 +244,8 @@ func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta i
 
 	newDisplayNames := make([]string, 0)
 	newObjectIds := make([]string, 0)
+	groupList := make([]map[string]any, 0)
+
 	for _, group := range groups {
 		if group.Id == nil {
 			return tf.ErrorDiagF(errors.New("group ID was nil"), "Bad API response")
@@ -220,6 +256,13 @@ func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta i
 
 		newObjectIds = append(newObjectIds, *group.Id)
 		newDisplayNames = append(newDisplayNames, group.DisplayName.GetOrZero())
+
+		g := make(map[string]any)
+		g["display_name"] = group.DisplayName.GetOrZero()
+		g["mail_enabled"] = group.MailEnabled.GetOrZero()
+		g["object_id"] = group.Id
+		g["security_enabled"] = group.SecurityEnabled.GetOrZero()
+		groupList = append(groupList, g)
 	}
 
 	h := sha1.New()
@@ -232,6 +275,7 @@ func groupsDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta i
 	tf.Set(d, "object_ids", newObjectIds)
 	tf.Set(d, "display_names", newDisplayNames)
 	tf.Set(d, "display_name_prefix", displayNamePrefix)
+	tf.Set(d, "groups", groupList)
 
 	return nil
 }

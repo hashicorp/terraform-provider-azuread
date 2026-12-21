@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package validation
@@ -6,24 +6,17 @@ package validation
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strings"
 
 	"github.com/hashicorp/terraform-provider-azuread/internal/helpers/tf/pluginsdk"
 )
 
-func IsAppUri(i interface{}, k string) (warnings []string, errors []error) {
-	return IsUriFunc([]string{"http", "https", "api", "ms-appx"}, true, false, false)(i, k)
-}
-
-func IsHttpOrHttpsUrl(i interface{}, k string) (warnings []string, errors []error) {
+func IsHttpOrHttpsUrl(i any, k string) (warnings []string, errors []error) {
 	return IsUriFunc([]string{"http", "https"}, false, true, false)(i, k)
 }
 
-func IsHttpsUrl(i interface{}, k string) (warnings []string, errors []error) {
-	return IsUriFunc([]string{"https"}, false, true, false)(i, k)
-}
-
-func IsLogoutUrl(i interface{}, k string) (warnings []string, errors []error) {
+func IsLogoutUrl(i any, k string) (warnings []string, errors []error) {
 	warnings, errors = IsUriFunc([]string{"http", "https"}, false, true, false)(i, k)
 	if len(errors) > 0 {
 		return
@@ -37,8 +30,8 @@ func IsLogoutUrl(i interface{}, k string) (warnings []string, errors []error) {
 }
 
 func IsRedirectUriFunc(urnAllowed bool, allowAllSchemes bool) pluginsdk.SchemaValidateFunc {
-	return func(i interface{}, k string) (warnings []string, errors []error) {
-		// See https://docs.microsoft.com/en-us/azure/active-directory-b2c/tutorial-create-user-flows?pivots=b2c-custom-policy#register-the-proxyidentityexperienceframework-application
+	return func(i any, k string) (warnings []string, errors []error) {
+		// See https://learn.microsoft.com/azure/active-directory-b2c/tutorial-create-user-flows?pivots=b2c-custom-policy#register-the-proxyidentityexperienceframework-application
 		var allowedSchemes []string
 		if !allowAllSchemes {
 			allowedSchemes = []string{"http", "https", "ms-appx-web", "brk-multihub"}
@@ -58,7 +51,7 @@ func IsRedirectUriFunc(urnAllowed bool, allowAllSchemes bool) pluginsdk.SchemaVa
 }
 
 func IsUriFunc(validUriSchemes []string, urnAllowed bool, allowTrailingSlash bool, forceTrailingSlash bool) pluginsdk.SchemaValidateFunc {
-	return func(i interface{}, k string) ([]string, []error) {
+	return func(i any, k string) ([]string, []error) {
 		v, ok := i.(string)
 		if !ok {
 			return nil, []error{fmt.Errorf("expected a string value for %q", k)}
@@ -96,10 +89,8 @@ func IsUriFunc(validUriSchemes []string, urnAllowed bool, allowTrailingSlash boo
 			return nil, []error{fmt.Errorf("URI must have a trailing slash when there is no path segment for %q", k)}
 		}
 
-		for _, s := range validUriSchemes {
-			if u.Scheme == s {
-				return nil, nil
-			}
+		if slices.Contains(validUriSchemes, u.Scheme) {
+			return nil, nil
 		}
 
 		return nil, []error{fmt.Errorf("unexpected URI scheme for %q, expected one of: %s", k, strings.Join(validUriSchemes, ", "))}

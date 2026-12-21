@@ -1,54 +1,59 @@
-# Copyright IBM Corp. 2023, 2026
+# Copyright IBM Corp. 2019, 2026
 # SPDX-License-Identifier: MPL-2.0
 
+# NOTE: this config enables the azproviderlint and tfproviderlint module plugins, which only
+# exist in the custom-built binary produced by 'make golangci-with-modules' (see
+# .tools/.custom-gcl.yml) — run lints via 'make lint' / '.tools/bin/golangci-with-modules run',
+# not stock golangci-lint.
 version: "2"
 run:
   modules-download-mode: vendor
+
+issues:
+  uniq-by-line: false # show every report on a line: all azproviderlint rules count as one linter, so one rule's report would hide another's
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
 linters:
   default: none
   enable:
-    - asasalint
-    - asciicheck
-    - bidichk
-    - decorder
-    - dupword
-    - durationcheck
-    - errcheck
-    - gocritic
-    - govet
-    - ineffassign
-    - misspell
-    - nilerr
-    - predeclared
-    - reassign
-    - staticcheck
-    - tagalign
-    - unconvert
-    - unparam
-    - unused
-    - wastedassign
-    - whitespace
-  settings:
-    errcheck:
-      exclude-functions:
-        - (*github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema.ResourceDiff).ForceNew
-        - (*github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema.ResourceDiff).SetNew
-        - (*github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema.ResourceDiff).SetNewComputed
-        - (*github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema.ResourceData).Set
-        - io.Close
-    nakedret:
-      max-func-lines: 40
-    predeclared:
-      ignore:
-        - new
-        - min
-        - max
-    tagalign:
-      sort: true
-      order:
-        - json
-        - tfschema
-        - computed
+    - asasalint                 # check for pass []any as any in variadic func(...any)
+    - asciicheck                # ensure code does not contain non-ASCII identifiers
+    - azproviderlint            # custom azure provider checks (AZG/AZP/AZR/AZS/AZT), module plugin - see .tools/.custom-gcl.yml
+    - bidichk                   # checks for dangerous unicode character sequences
+    - copyloopvar               # detects redundant x := x copies of loop variables (unnecessary since Go 1.22)
+    - decorder                  # check declaration order and count of types, constants, variables and functions
+    - depguard                  # stops packages being imported where they should not be - see settings below
+    - dupword                   # check for duplicated words in comments
+    - durationcheck             # check for common mistakes when working with time.Duration
+    - errcheck                  # checking for unchecked errors
+    - errname                   # checks sentinel errors are named ErrFoo and error types FooError
+    - fatcontext                # detects nested contexts accidentally rebuilt in loops and function literals
+    - gocheckcompilerdirectives # checks //go: compiler directive comments are valid
+    - gocritic                  # linter for Go source code that specializes in simplifying code
+    - govet                     # reports suspicious constructs, roughly the same as 'go vet'
+    - ineffassign               # detects when assignments to existing variables are not used
+    - makezero                  # finds slices created with non-zero length that are later appended to (leaving zero-value elements)
+    - mirror                    # reports mismatched bytes/strings function pairs causing needless conversions
+    - misspell                  # finds commonly misspelled English words
+    - modernize                 # suggests modern Go idioms (range-over-int, slices/maps/strings helpers), autofixable - see settings below
+    - nilerr                    # finds code that returns nil after it checks that the error is not nil
+    - nilnesserr                # finds code that checks one error but mistakenly returns a different nil error
+    - noctx                     # finds http requests and exec commands made without a context.Context
+    - nolintlint                # checks nolint comments are well formed, name a linter and still suppress something - see settings below
+    - nosprintfhostport         # checks for misuse of Sprintf to construct host:port in a URL
+    - perfsprint                # swaps fmt calls for the plain errors/strconv/string call that does the same job, autofixable - see settings below
+    - predeclared               # find code that shadows one of Go's predeclared identifiers
+    - reassign                  # checks that package variables are not reassigned
+    - staticcheck               # checks rules from staticcheck (not the same thing as the staticcheck binary)
+    - tagalign                  # checks struct tags are aligned and sorted (json/tfschema/computed first, per settings below)
+    - tfproviderlint            # terraform provider checks (AT/R/S/V + extended X*), module plugin - see .tools/.custom-gcl.yml
+    - unconvert                 # checks for unnecessary type conversions
+    - unparam                   # reports unused function parameters
+    - unused                    # checks Go code for unused constants, variables, functions and types
+    - wastedassign              # finds wasted assignment statements
+    - whitespace                # checks for unnecessary newlines at the start and end of functions, if, for, etc.
+
   exclusions:
     generated: lax
     presets:
@@ -57,26 +62,137 @@ linters:
       - legacy
       - std-error-handling
     paths:
-      - vendor$
       - internal/services/.*/.*_gen.go$
-      - /sdk/
-      - third_party$
-      - builtin$
-      - examples$
-issues:
-  max-issues-per-linter: 0
-  max-same-issues: 0
+    rules:
+      # the sdk's own tests build a throwaway resource the old way, with no descriptions, to check the encoder/decoder against it
+      - linters: [staticcheck]
+        path: internal/sdk/.*_test\.go$
+        text: '/(pluginsdk|schema)\.Resource\)\.(Create|Read|Update|Delete) is deprecated: Use'
+      - linters: [tfproviderlint]
+        path: internal/sdk/.*_test\.go$
+        text: '^(XR005|XS001):'
+      # the sdk's own tests use int model fields on purpose, to check the encoder/decoder still handles them
+      - linters: [azproviderlint]
+        path: internal/sdk/.*_test\.go$
+        text: '^AZS001:'
+      # the V* checks want custom SchemaValidateFuncs replaced with the helper/validation ones;
+      # this package *is* azuread's validation helpers (wrapping/extending those), so exempt it
+      - path: internal/helpers/tf/validation/
+        linters:
+          - tfproviderlint
+        text: '^V[0-9]+:'
+
+  settings:
+    depguard:
+      rules:
+        services: # pluginsdk has the same types under one name, so services have one place to import them from
+          files:
+            - '**/internal/services/**'
+          deny:
+            - pkg: github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema
+              desc: use internal/helpers/tf/pluginsdk, adding the type there if it is missing
+    errcheck:
+      exclude-functions: # d.Set/SetNew/ForceNew only error on schema-key typos (caught by tests)
+        - (*github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema.ResourceDiff).ForceNew
+        - (*github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema.ResourceDiff).SetNew
+        - (*github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema.ResourceDiff).SetNewComputed
+        - (*github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema.ResourceData).Set
+        - io.Close
+    govet:
+      enable:
+        - nilness # reports impossible/redundant nil comparisons and nil pointer dereferences
+    modernize:
+      disable:
+        - newexpr # flags pointer.To(x) -> new(x), azuread standardises on pointer.To
+    nolintlint:
+      require-specific: true # a nolint that names no linter switches off every linter for the code below it
+    perfsprint:
+      err-error: true # fmt.Sprintf("%s", err) -> err.Error(), off by default as the two differ when err is nil
+    predeclared:
+      ignore: # widely used as ordinary variable/parameter names across the provider (old/new in diffs, min/max in validation)
+        - new
+        - min
+        - max
+    tagalign:
+      sort: true # fixed order below first, any remaining tags alphabetically after
+      order:
+        - json
+        - tfschema
+        - computed
+
+    custom:
+      azproviderlint:
+        type: module
+        settings:
+          disable: # rules with findings left to fix, each to be switched on once they are
+            - AZM001 # state migration schemas keep fields old state does not need - 130 findings, to fix in its own pr
+            - AZP002 # resources with no data source - 48 findings, to decide if they should have one
+            - AZP003 # data sources missing their resource's properties - 6 findings
+            - AZR007 # StateChangeConf rather than a custom poller - 13 findings, to migrate over time
+            - AZR012 # the overwrite-on-create provider feature this asks about is azurerm's, azuread has none
+            - AZR024 # creates that never check the resource already exists - 37 findings, each changes behaviour so needs its own test run
+            - AZS003 # blocks that can be empty - 16 findings
+            - AZS007 # Optional+Computed fields with no '// Note: O+C because ...' comment - 123 findings
+            - AZS024 # strings with no validation - 75 findings, to fix with the next major version as azurerm does
+            - AZS025 # numbers with no validation - 4 findings, to fix with the next major version as azurerm does
+            - AZS035 # provider properties named for a secret that are not sensitive - 4 findings, to fix with the next major version as azurerm does
+            - AZT002 # tests reading credentials with os.Getenv - 3 findings
+            - AZT012 # test steps with no exists check or import step - 49 findings, each needs an acceptance test run
+          AZG002:
+            use: pointer.To # rather than the go1.26 new(<expr>) builtin
+          AZG006:
+            # only inline temporaries into calls whose other arguments are all basic literals
+            # (e.g. d.Set("key", x)) - among identifier/expression siblings the name adds context
+            only-when-literals: true
+          AZG010:
+            allow-pattern: ['Beta$'] # groupBeta, ownerBeta: aliases that mark an import as the beta Graph API, kept so its use shows at every call
+          AZP008:
+            quoted-error: none # disabled as the check cannot tell a value (%q) from a name (backticks) - todo improve linter and turn back on
+          AZS005:
+            state-migrations: false # a state migration's schema is a copy of what old state looked like, so it is left as written
+          AZS004:
+            # exact-match only: report hand-written lists that exactly match the enum (a pure
+            # PossibleValuesFor<Enum>() swap); deliberate subsets/supersets are left alone
+            allow-missing-values: true
+            allow-extra-values: true
+          AZS007:
+            exclude-packages: "migrations"
+          AZS015:
+            line-break: properties # a resource's own description keeps its paragraphs, a property's stays on one line
+          AZS016:
+            ignore: # azurerm product names that mean something else here: an app role's assignment or definition, the Entra app gallery, a licence's service plans
+              - Role Assignment
+              - Role Definition
+              - Gallery Application
+              - Service Plan
+      tfproviderlint:
+        type: module
+        settings: # all checks run (including the tfproviderlintx X* checks, via extended) except those disabled below
+          extended: true
+          disable:
+            - AT004 # flags TestStep Configs declaring provider blocks, but azuread test configs intentionally declare provider "azuread" {}
+            - R009 # avoid panic() — intentional panics in the internal/acceptance test framework and internal/tools generators
+            - R018 # prefer retry/wait helpers over time.Sleep() — deliberate eventual-consistency waits in acceptance test helpers
+            - XS002 # schema attributes in alphabetical order - only matches schemas written as schema.Schema, not the pluginsdk.Schema alias used by every other resource, so it would enforce ordering on a single file
+          flags:
+            - check: AT001 # TestCases should define CheckDestroy, check only ignores the data_source_ prefix by default and azuread suffixes their tests
+              flag: ignored-filename-suffixes
+              value: _data_source_test.go
+
 formatters:
   enable:
+    - gci
     - gofmt
     - gofumpt
     - goimports
+  settings:
+    gci: # gci enforces canonical import sections (goimports alone preserves existing groups)
+      sections:
+        - standard
+        - blank
+        - default
+      custom-order: true
   exclusions:
     generated: lax
     paths:
-      - vendor$
       - internal/services/.*/.*_gen.go$
-      - /sdk/
-      - third_party$
-      - builtin$
-      - examples$

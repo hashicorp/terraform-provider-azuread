@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package credentials
@@ -10,6 +10,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/pem"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -59,7 +60,7 @@ func GetPasswordCredential(passwordCredentials *[]stable.PasswordCredential, id 
 func GetTokenSigningCertificateThumbprint(certByte []byte) (string, error) {
 	block, _ := pem.Decode(certByte)
 	if block == nil {
-		return "", fmt.Errorf("decoding certificate block")
+		return "", errors.New("decoding certificate block")
 	}
 	cert, err := x509.ParseCertificate(block.Bytes)
 	if err != nil {
@@ -84,7 +85,7 @@ func KeyCredentialForResource(d *pluginsdk.ResourceData) (*stable.KeyCredential,
 	case "base64":
 		der, err := base64.StdEncoding.DecodeString(strings.TrimSpace(value))
 		if err != nil {
-			return nil, fmt.Errorf("failed to decode base64 certificate data")
+			return nil, errors.New("decoding base64 certificate data")
 		}
 		block := pem.Block{
 			Type:  "CERTIFICATE",
@@ -92,7 +93,7 @@ func KeyCredentialForResource(d *pluginsdk.ResourceData) (*stable.KeyCredential,
 		}
 		pemVal := pem.EncodeToMemory(&block)
 		if pemVal == nil {
-			return nil, fmt.Errorf("failed to PEM-encode certificate")
+			return nil, errors.New("PEM-encoding certificate")
 		}
 		encodedValue = base64.StdEncoding.EncodeToString(pemVal)
 	case "hex":
@@ -100,7 +101,7 @@ func KeyCredentialForResource(d *pluginsdk.ResourceData) (*stable.KeyCredential,
 		der := make([]byte, hex.DecodedLen(len(bytesVal)))
 		_, err := hex.Decode(der, bytesVal)
 		if err != nil {
-			return nil, fmt.Errorf("failed to decode hexadecimal certificate data: %+v", err)
+			return nil, fmt.Errorf("decoding hexadecimal certificate data: %+v", err)
 		}
 		block := pem.Block{
 			Type:  "CERTIFICATE",
@@ -108,7 +109,7 @@ func KeyCredentialForResource(d *pluginsdk.ResourceData) (*stable.KeyCredential,
 		}
 		pemVal := pem.EncodeToMemory(&block)
 		if pemVal == nil {
-			return nil, fmt.Errorf("failed to PEM-encode certificate")
+			return nil, errors.New("PEM-encoding certificate")
 		}
 		encodedValue = base64.StdEncoding.EncodeToString(pemVal)
 	case "pem":
@@ -176,7 +177,7 @@ func KeyCredentialForResource(d *pluginsdk.ResourceData) (*stable.KeyCredential,
 	return &credential, nil
 }
 
-func PasswordCredential(in map[string]interface{}) (*stable.PasswordCredential, error) {
+func PasswordCredential(in map[string]any) (*stable.PasswordCredential, error) {
 	credential := stable.PasswordCredential{}
 
 	if v, ok := in["display_name"]; ok {
@@ -213,7 +214,7 @@ func PasswordCredential(in map[string]interface{}) (*stable.PasswordCredential, 
 }
 
 func PasswordCredentialForResource(d *pluginsdk.ResourceData) (*stable.PasswordCredential, error) {
-	data := make(map[string]interface{})
+	data := make(map[string]any)
 
 	// display_name, start_date and end_date support intentionally remains for if/when the API supports user-specified values for these
 	if v, ok := d.GetOk("display_name"); ok {

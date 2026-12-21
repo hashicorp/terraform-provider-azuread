@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package administrativeunits
@@ -34,6 +34,7 @@ const administrativeUnitResourceName = "azuread_administrative_unit"
 
 func administrativeUnitResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages an Administrative Unit within Azure Active Directory.",
 		CreateContext: administrativeUnitResourceCreate,
 		ReadContext:   administrativeUnitResourceRead,
 		UpdateContext: administrativeUnitResourceUpdate,
@@ -50,11 +51,11 @@ func administrativeUnitResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateDirectoryAdministrativeUnitID(id, "id"); len(errs) > 0 {
-				out := ""
+				var out strings.Builder
 				for _, err := range errs {
-					out += err.Error()
+					out.WriteString(err.Error())
 				}
-				return errors.New(out)
+				return errors.New(out.String())
 			}
 			return nil
 		}),
@@ -64,26 +65,25 @@ func administrativeUnitResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceAdministrativeUnitInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceAdministrativeUnitInstanceStateUpgradeV0,
-				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name": {
-				Description:  "The display name for the administrative unit",
+				Description:  "The display name of the administrative unit.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"description": {
-				Description: "The description for the administrative unit",
+				Description: "The description of the administrative unit.",
 				Type:        pluginsdk.TypeString,
 				Optional:    true,
 			},
 
 			"members": {
-				Description: "A set of object IDs of members who should be present in this administrative unit. Supported object types are Users or Groups",
+				Description: "A set of object IDs of members who should be present in this administrative unit. Supported object types are Users or Groups.",
 				Type:        pluginsdk.TypeSet,
 				Optional:    true,
 				Computed:    true,
@@ -95,20 +95,20 @@ func administrativeUnitResource() *pluginsdk.Resource {
 			},
 
 			"prevent_duplicate_names": {
-				Description: "If `true`, will return an error if an existing administrative unit is found with the same name",
+				Description: "If `true`, will return an error if an existing administrative unit is found with the same name.",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				Default:     false,
 			},
 
 			"hidden_membership_enabled": {
-				Description: "Whether the administrative unit and its members are hidden or publicly viewable in the directory",
+				Description: "Whether the administrative unit and its members are hidden or publicly viewable in the directory.",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 			},
 
 			"object_id": {
-				Description: "The object ID of the administrative unit",
+				Description: "The object ID of the administrative unit.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -116,7 +116,7 @@ func administrativeUnitResource() *pluginsdk.Resource {
 	}
 }
 
-func administrativeUnitResourceCustomizeDiff(ctx context.Context, diff *pluginsdk.ResourceDiff, meta interface{}) error {
+func administrativeUnitResourceCustomizeDiff(ctx context.Context, diff *pluginsdk.ResourceDiff, meta any) error {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClient
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
 	defer cancel()
@@ -132,7 +132,7 @@ func administrativeUnitResourceCustomizeDiff(ctx context.Context, diff *pluginsd
 		if result != nil && len(*result) > 0 {
 			for _, existingAu := range *result {
 				if existingAu.Id == nil {
-					return fmt.Errorf("API error: administrative unit returned with nil object ID during duplicate name check")
+					return errors.New("API error: administrative unit returned with nil object ID during duplicate name check")
 				}
 				if diff.Id() == "" || diff.Id() == *existingAu.Id {
 					return tf.ImportAsDuplicateError("azuread_administrative_unit", *existingAu.Id, newDisplayName.(string))
@@ -144,7 +144,7 @@ func administrativeUnitResourceCustomizeDiff(ctx context.Context, diff *pluginsd
 	return nil
 }
 
-func administrativeUnitResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClient
 	memberClient := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitMemberClient
 
@@ -199,7 +199,7 @@ func administrativeUnitResourceCreate(ctx context.Context, d *pluginsdk.Resource
 	if err != nil {
 		return tf.ErrorDiagF(err, "Failed to generate a UUID")
 	}
-	tempDisplayName := fmt.Sprintf("TERRAFORM_UPDATE_%s", uid)
+	tempDisplayName := "TERRAFORM_UPDATE_" + uid
 
 	// Attempt to patch the newly created administrative unit with a temporary name, which will tell us whether it
 	// exists yet. After, reset the name back to the correct name.
@@ -251,7 +251,7 @@ func administrativeUnitResourceCreate(ctx context.Context, d *pluginsdk.Resource
 	return administrativeUnitResourceRead(ctx, d, meta)
 }
 
-func administrativeUnitResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClient
 	memberClient := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitMemberClient
 
@@ -334,7 +334,7 @@ func administrativeUnitResourceUpdate(ctx context.Context, d *pluginsdk.Resource
 	return administrativeUnitResourceRead(ctx, d, meta)
 }
 
-func administrativeUnitResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClient
 	memberClient := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitMemberClient
 
@@ -381,7 +381,7 @@ func administrativeUnitResourceRead(ctx context.Context, d *pluginsdk.ResourceDa
 	return nil
 }
 
-func administrativeUnitResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClient
 	clientBeta := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClientBeta
 

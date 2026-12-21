@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package directoryroles
@@ -40,10 +40,10 @@ func directoryRoleGetMember(ctx context.Context, client *member.MemberClient, id
 	return nil, nil
 }
 
-func expandCustomRolePermissions(in []interface{}) []stable.UnifiedRolePermission {
+func expandCustomRolePermissions(in []any) []stable.UnifiedRolePermission {
 	result := make([]stable.UnifiedRolePermission, 0)
 	for _, permRaw := range in {
-		perm := permRaw.(map[string]interface{})
+		perm := permRaw.(map[string]any)
 
 		var allowedResourceActions []string
 		if v, ok := perm["allowed_resource_actions"]; ok {
@@ -58,10 +58,10 @@ func expandCustomRolePermissions(in []interface{}) []stable.UnifiedRolePermissio
 	return result
 }
 
-func flattenCustomRolePermissions(in []stable.UnifiedRolePermission) []interface{} {
-	result := make([]interface{}, 0)
+func flattenCustomRolePermissions(in []stable.UnifiedRolePermission) []any {
+	result := make([]any, 0)
 	for _, perm := range in {
-		result = append(result, map[string]interface{}{
+		result = append(result, map[string]any{
 			"allowed_resource_actions": tf.FlattenStringSlice(perm.AllowedResourceActions),
 		})
 	}

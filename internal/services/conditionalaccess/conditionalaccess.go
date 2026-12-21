@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package conditionalaccess
@@ -16,18 +16,21 @@ import (
 
 func schemaConditionalAccessFilter() *pluginsdk.Schema {
 	return &pluginsdk.Schema{
-		Type:     pluginsdk.TypeList,
-		Optional: true,
-		MaxItems: 1,
+		Description: "A `filter` block, which includes or excludes the items that match a rule.",
+		Type:        pluginsdk.TypeList,
+		Optional:    true,
+		MaxItems:    1,
 		Elem: &pluginsdk.Resource{
 			Schema: map[string]*pluginsdk.Schema{
 				"mode": {
+					Description:  "Whether to include in, or exclude from, matching items from the policy.",
 					Type:         pluginsdk.TypeString,
 					Required:     true,
 					ValidateFunc: validation.StringInSlice(stable.PossibleValuesForFilterMode(), false),
 				},
 
 				"rule": {
+					Description:  "Condition filter to match items.",
 					Type:         pluginsdk.TypeString,
 					Required:     true,
 					ValidateFunc: validation.StringIsNotEmpty,
@@ -37,9 +40,9 @@ func schemaConditionalAccessFilter() *pluginsdk.Schema {
 	}
 }
 
-func flattenConditionalAccessConditionSet(in *stable.ConditionalAccessConditionSet) []interface{} {
+func flattenConditionalAccessConditionSet(in *stable.ConditionalAccessConditionSet) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
 	clientAppTypes := make([]string, 0)
@@ -64,11 +67,11 @@ func flattenConditionalAccessConditionSet(in *stable.ConditionalAccessConditionS
 
 	insiderRiskLevels := ""
 	if in.InsiderRiskLevels != nil {
-		insiderRiskLevels = string(pointer.From(in.InsiderRiskLevels))
+		insiderRiskLevels = pointer.FromEnum(in.InsiderRiskLevels)
 	}
 
-	return []interface{}{
-		map[string]interface{}{
+	return []any{
+		map[string]any{
 			"applications":                         flattenConditionalAccessApplications(in.Applications),
 			"authentication_flow_transfer_methods": flattenAuthenticationFlowTransferMethods(in.AuthenticationFlows),
 			"client_applications":                  flattenConditionalAccessClientApplications(in.ClientApplications),
@@ -85,9 +88,9 @@ func flattenConditionalAccessConditionSet(in *stable.ConditionalAccessConditionS
 	}
 }
 
-func flattenConditionalAccessApplications(in stable.ConditionalAccessApplications) []interface{} {
-	return []interface{}{
-		map[string]interface{}{
+func flattenConditionalAccessApplications(in stable.ConditionalAccessApplications) []any {
+	return []any{
+		map[string]any{
 			"included_applications": tf.FlattenStringSlicePtr(in.IncludeApplications),
 			"excluded_applications": tf.FlattenStringSlicePtr(in.ExcludeApplications),
 			"included_user_actions": tf.FlattenStringSlicePtr(in.IncludeUserActions),
@@ -96,13 +99,13 @@ func flattenConditionalAccessApplications(in stable.ConditionalAccessApplication
 	}
 }
 
-func flattenConditionalAccessClientApplications(in *stable.ConditionalAccessClientApplications) []interface{} {
+func flattenConditionalAccessClientApplications(in *stable.ConditionalAccessClientApplications) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	return []interface{}{
-		map[string]interface{}{
+	return []any{
+		map[string]any{
 			"included_service_principals": tf.FlattenStringSlicePtr(in.IncludeServicePrincipals),
 			"excluded_service_principals": tf.FlattenStringSlicePtr(in.ExcludeServicePrincipals),
 			"filter":                      flattenConditionalAccessFilter(in.ServicePrincipalFilter),
@@ -110,13 +113,13 @@ func flattenConditionalAccessClientApplications(in *stable.ConditionalAccessClie
 	}
 }
 
-func flattenConditionalAccessUsers(in *stable.ConditionalAccessUsers) []interface{} {
+func flattenConditionalAccessUsers(in *stable.ConditionalAccessUsers) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	return []interface{}{
-		map[string]interface{}{
+	return []any{
+		map[string]any{
 			"included_users":                    tf.FlattenStringSlicePtr(in.IncludeUsers),
 			"excluded_users":                    tf.FlattenStringSlicePtr(in.ExcludeUsers),
 			"included_groups":                   tf.FlattenStringSlicePtr(in.IncludeGroups),
@@ -129,34 +132,34 @@ func flattenConditionalAccessUsers(in *stable.ConditionalAccessUsers) []interfac
 	}
 }
 
-func flattenConditionalAccessDevices(in *stable.ConditionalAccessDevices) []interface{} {
+func flattenConditionalAccessDevices(in *stable.ConditionalAccessDevices) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	return []interface{}{
-		map[string]interface{}{
+	return []any{
+		map[string]any{
 			"filter": flattenConditionalAccessFilter(in.DeviceFilter),
 		},
 	}
 }
 
-func flattenConditionalAccessLocations(in *stable.ConditionalAccessLocations) []interface{} {
+func flattenConditionalAccessLocations(in *stable.ConditionalAccessLocations) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	return []interface{}{
-		map[string]interface{}{
+	return []any{
+		map[string]any{
 			"included_locations": tf.FlattenStringSlicePtr(in.IncludeLocations),
 			"excluded_locations": tf.FlattenStringSlicePtr(in.ExcludeLocations),
 		},
 	}
 }
 
-func flattenConditionalAccessPlatforms(in *stable.ConditionalAccessPlatforms) []interface{} {
+func flattenConditionalAccessPlatforms(in *stable.ConditionalAccessPlatforms) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
 	includePlatforms := make([]string, 0)
@@ -169,17 +172,17 @@ func flattenConditionalAccessPlatforms(in *stable.ConditionalAccessPlatforms) []
 		excludePlatforms = append(excludePlatforms, string(v))
 	}
 
-	return []interface{}{
-		map[string]interface{}{
+	return []any{
+		map[string]any{
 			"included_platforms": includePlatforms,
 			"excluded_platforms": excludePlatforms,
 		},
 	}
 }
 
-func flattenConditionalAccessGrantControls(in *stable.ConditionalAccessGrantControls) []interface{} {
+func flattenConditionalAccessGrantControls(in *stable.ConditionalAccessGrantControls) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
 	var authenticationStrengthPolicyId string
@@ -192,8 +195,8 @@ func flattenConditionalAccessGrantControls(in *stable.ConditionalAccessGrantCont
 		builtInControls = append(builtInControls, string(v))
 	}
 
-	return []interface{}{
-		map[string]interface{}{
+	return []any{
+		map[string]any{
 			"operator":                          in.Operator.GetOrZero(),
 			"built_in_controls":                 builtInControls,
 			"authentication_strength_policy_id": authenticationStrengthPolicyId,
@@ -203,9 +206,9 @@ func flattenConditionalAccessGrantControls(in *stable.ConditionalAccessGrantCont
 	}
 }
 
-func flattenConditionalAccessSessionControls(in *stable.ConditionalAccessSessionControls) []interface{} {
+func flattenConditionalAccessSessionControls(in *stable.ConditionalAccessSessionControls) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
 	applicationEnforceRestrictions := false
@@ -215,7 +218,7 @@ func flattenConditionalAccessSessionControls(in *stable.ConditionalAccessSession
 
 	cloudAppSecurity := ""
 	if in.CloudAppSecurity != nil {
-		cloudAppSecurity = string(pointer.From(in.CloudAppSecurity.CloudAppSecurityType))
+		cloudAppSecurity = pointer.FromEnum(in.CloudAppSecurity.CloudAppSecurityType)
 	}
 
 	disableResilienceDefaults := false
@@ -233,17 +236,17 @@ func flattenConditionalAccessSessionControls(in *stable.ConditionalAccessSession
 			signInFrequencyPeriod = string(*in.SignInFrequency.Type)
 		}
 
-		signInFrequencyAuthenticationType = string(pointer.From(in.SignInFrequency.AuthenticationType))
-		signInFrequencyInterval = string(pointer.From(in.SignInFrequency.FrequencyInterval))
+		signInFrequencyAuthenticationType = pointer.FromEnum(in.SignInFrequency.AuthenticationType)
+		signInFrequencyInterval = pointer.FromEnum(in.SignInFrequency.FrequencyInterval)
 	}
 
 	persistentBrowserMode := ""
 	if in.PersistentBrowser != nil {
-		persistentBrowserMode = string(pointer.From(in.PersistentBrowser.Mode))
+		persistentBrowserMode = pointer.FromEnum(in.PersistentBrowser.Mode)
 	}
 
-	return []interface{}{
-		map[string]interface{}{
+	return []any{
+		map[string]any{
 			"application_enforced_restrictions_enabled": applicationEnforceRestrictions,
 			"cloud_app_security_policy":                 cloudAppSecurity,
 			"disable_resilience_defaults":               disableResilienceDefaults,
@@ -256,69 +259,66 @@ func flattenConditionalAccessSessionControls(in *stable.ConditionalAccessSession
 	}
 }
 
-func flattenConditionalAccessFilter(in *stable.ConditionalAccessFilter) []interface{} {
+func flattenConditionalAccessFilter(in *stable.ConditionalAccessFilter) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	return []interface{}{
-		map[string]interface{}{
+	return []any{
+		map[string]any{
 			"mode": in.Mode,
 			"rule": in.Rule,
 		},
 	}
 }
 
-func flattenGuestsOrExternalUsers(in *stable.ConditionalAccessGuestsOrExternalUsers) []interface{} {
+func flattenGuestsOrExternalUsers(in *stable.ConditionalAccessGuestsOrExternalUsers) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
 	guestOrExternalUserTypes := make([]string, 0)
-	for _, v := range strings.Split(string(pointer.From(in.GuestOrExternalUserTypes)), ",") {
+	for v := range strings.SplitSeq(pointer.FromEnum(in.GuestOrExternalUserTypes), ",") {
 		guestOrExternalUserTypes = append(guestOrExternalUserTypes, strings.TrimSpace(v))
 	}
 
-	return []interface{}{
-		map[string]interface{}{
+	return []any{
+		map[string]any{
 			"guest_or_external_user_types": guestOrExternalUserTypes,
 			"external_tenants":             flattenExternalTenants(in.ExternalTenants),
 		},
 	}
 }
 
-func flattenExternalTenants(in stable.ConditionalAccessExternalTenants) []interface{} {
+func flattenExternalTenants(in stable.ConditionalAccessExternalTenants) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
 	externalTenants := in.ConditionalAccessExternalTenants()
 
-	return []interface{}{
-		map[string]interface{}{
+	return []any{
+		map[string]any{
 			"membership_kind": externalTenants.MembershipKind,
 			"members":         tf.FlattenStringSlicePtr(externalTenants.Members),
 		},
 	}
 }
 
-func flattenCountryNamedLocation(in *stable.CountryNamedLocation) []interface{} {
+func flattenCountryNamedLocation(in *stable.CountryNamedLocation) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	includeUnknown := false
-	if in.IncludeUnknownCountriesAndRegions != nil {
-		includeUnknown = *in.IncludeUnknownCountriesAndRegions
-	}
+	includeUnknown := pointer.From(in.IncludeUnknownCountriesAndRegions)
 
 	countryLookupMethod := stable.CountryLookupMethodType_ClientIPAddress
 	if in.CountryLookupMethod != nil {
 		countryLookupMethod = *in.CountryLookupMethod
 	}
 
-	return []interface{}{
-		map[string]interface{}{
+	return []any{
+		map[string]any{
 			"countries_and_regions":                 tf.FlattenStringSlice(in.CountriesAndRegions),
 			"include_unknown_countries_and_regions": includeUnknown,
 			"country_lookup_method":                 countryLookupMethod,
@@ -326,27 +326,24 @@ func flattenCountryNamedLocation(in *stable.CountryNamedLocation) []interface{} 
 	}
 }
 
-func flattenIPNamedLocation(in *stable.IPNamedLocation) []interface{} {
+func flattenIPNamedLocation(in *stable.IPNamedLocation) []any {
 	if in == nil {
-		return []interface{}{}
+		return []any{}
 	}
 
-	trusted := false
-	if in.IsTrusted != nil {
-		trusted = *in.IsTrusted
-	}
+	trusted := pointer.From(in.IsTrusted)
 
-	return []interface{}{
-		map[string]interface{}{
+	return []any{
+		map[string]any{
 			"ip_ranges": flattenIPNamedLocationIPRange(in.IPRanges),
 			"trusted":   trusted,
 		},
 	}
 }
 
-func flattenIPNamedLocationIPRange(in []stable.IPRange) []interface{} {
+func flattenIPNamedLocationIPRange(in []stable.IPRange) []any {
 	if len(in) == 0 {
-		return []interface{}{}
+		return []any{}
 	}
 
 	result := make([]string, 0)
@@ -366,58 +363,58 @@ func flattenIPNamedLocationIPRange(in []stable.IPRange) []interface{} {
 	return tf.FlattenStringSlice(result)
 }
 
-func flattenAuthenticationFlowTransferMethods(in *stable.ConditionalAccessAuthenticationFlows) []interface{} {
-	result := make([]interface{}, 0)
+func flattenAuthenticationFlowTransferMethods(in *stable.ConditionalAccessAuthenticationFlows) []any {
+	result := make([]any, 0)
 
 	if in == nil || in.TransferMethods == nil {
 		return result
 	}
 
-	for _, m := range strings.Split(pointer.FromEnum(in.TransferMethods), ",") {
+	for m := range strings.SplitSeq(pointer.FromEnum(in.TransferMethods), ",") {
 		result = append(result, m)
 	}
 
 	return result
 }
 
-func expandConditionalAccessConditionSet(in []interface{}) *stable.ConditionalAccessConditionSet {
+func expandConditionalAccessConditionSet(in []any) *stable.ConditionalAccessConditionSet {
 	if len(in) == 0 || in[0] == nil {
 		return nil
 	}
 
 	result := stable.ConditionalAccessConditionSet{}
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 
-	applications := config["applications"].([]interface{})
+	applications := config["applications"].([]any)
 	authenticationFlowTransferMethods := config["authentication_flow_transfer_methods"].(*pluginsdk.Set).List()
-	clientApplications := config["client_applications"].([]interface{})
-	devices := config["devices"].([]interface{})
-	locations := config["locations"].([]interface{})
-	platforms := config["platforms"].([]interface{})
-	users := config["users"].([]interface{})
+	clientApplications := config["client_applications"].([]any)
+	devices := config["devices"].([]any)
+	locations := config["locations"].([]any)
+	platforms := config["platforms"].([]any)
+	users := config["users"].([]any)
 
 	clientAppTypes := make([]stable.ConditionalAccessClientApp, 0)
-	for _, elem := range config["client_app_types"].([]interface{}) {
+	for _, elem := range config["client_app_types"].([]any) {
 		clientAppTypes = append(clientAppTypes, stable.ConditionalAccessClientApp(elem.(string)))
 	}
 
 	servicePrincipalRiskLevels := make([]stable.RiskLevel, 0)
-	for _, elem := range config["service_principal_risk_levels"].([]interface{}) {
+	for _, elem := range config["service_principal_risk_levels"].([]any) {
 		servicePrincipalRiskLevels = append(servicePrincipalRiskLevels, stable.RiskLevel(elem.(string)))
 	}
 
 	signInRiskLevels := make([]stable.RiskLevel, 0)
-	for _, elem := range config["sign_in_risk_levels"].([]interface{}) {
+	for _, elem := range config["sign_in_risk_levels"].([]any) {
 		signInRiskLevels = append(signInRiskLevels, stable.RiskLevel(elem.(string)))
 	}
 
 	userRiskLevels := make([]stable.RiskLevel, 0)
-	for _, elem := range config["user_risk_levels"].([]interface{}) {
+	for _, elem := range config["user_risk_levels"].([]any) {
 		userRiskLevels = append(userRiskLevels, stable.RiskLevel(elem.(string)))
 	}
 
 	if insiderRiskLevel, ok := config["insider_risk_levels"]; ok && insiderRiskLevel.(string) != "" {
-		result.InsiderRiskLevels = pointer.To(stable.ConditionalAccessInsiderRiskLevels(insiderRiskLevel.(string)))
+		result.InsiderRiskLevels = pointer.ToEnum[stable.ConditionalAccessInsiderRiskLevels](insiderRiskLevel.(string))
 	}
 
 	result.Applications = expandConditionalAccessApplications(applications)
@@ -435,17 +432,17 @@ func expandConditionalAccessConditionSet(in []interface{}) *stable.ConditionalAc
 	return &result
 }
 
-func expandConditionalAccessClientApplications(in []interface{}) *stable.ConditionalAccessClientApplications {
+func expandConditionalAccessClientApplications(in []any) *stable.ConditionalAccessClientApplications {
 	if len(in) == 0 || in[0] == nil {
 		return nil
 	}
 
 	result := stable.ConditionalAccessClientApplications{}
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 
-	includeServicePrincipals := config["included_service_principals"].([]interface{})
-	excludeServicePrincipals := config["excluded_service_principals"].([]interface{})
-	servicePrincipalFilter := config["filter"].([]interface{})
+	includeServicePrincipals := config["included_service_principals"].([]any)
+	excludeServicePrincipals := config["excluded_service_principals"].([]any)
+	servicePrincipalFilter := config["filter"].([]any)
 
 	result.IncludeServicePrincipals = tf.ExpandStringSlicePtr(includeServicePrincipals)
 	result.ExcludeServicePrincipals = tf.ExpandStringSlicePtr(excludeServicePrincipals)
@@ -457,18 +454,18 @@ func expandConditionalAccessClientApplications(in []interface{}) *stable.Conditi
 	return &result
 }
 
-func expandConditionalAccessApplications(in []interface{}) stable.ConditionalAccessApplications {
+func expandConditionalAccessApplications(in []any) stable.ConditionalAccessApplications {
 	result := stable.ConditionalAccessApplications{}
 	if len(in) == 0 || in[0] == nil {
 		return result
 	}
 
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 
-	includeApplications := config["included_applications"].([]interface{})
-	excludeApplications := config["excluded_applications"].([]interface{})
-	includeUserActions := config["included_user_actions"].([]interface{})
-	filter := config["filter"].([]interface{})
+	includeApplications := config["included_applications"].([]any)
+	excludeApplications := config["excluded_applications"].([]any)
+	includeUserActions := config["included_user_actions"].([]any)
+	filter := config["filter"].([]any)
 
 	result.IncludeApplications = tf.ExpandStringSlicePtr(includeApplications)
 	result.ExcludeApplications = tf.ExpandStringSlicePtr(excludeApplications)
@@ -481,20 +478,20 @@ func expandConditionalAccessApplications(in []interface{}) stable.ConditionalAcc
 	return result
 }
 
-func expandConditionalAccessUsers(in []interface{}) *stable.ConditionalAccessUsers {
+func expandConditionalAccessUsers(in []any) *stable.ConditionalAccessUsers {
 	if len(in) == 0 || in[0] == nil {
 		return nil
 	}
 
 	result := stable.ConditionalAccessUsers{}
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 
-	includeUsers := config["included_users"].([]interface{})
-	excludeUsers := config["excluded_users"].([]interface{})
-	includeGroups := config["included_groups"].([]interface{})
-	excludeGroups := config["excluded_groups"].([]interface{})
-	includeRoles := config["included_roles"].([]interface{})
-	excludeRoles := config["excluded_roles"].([]interface{})
+	includeUsers := config["included_users"].([]any)
+	excludeUsers := config["excluded_users"].([]any)
+	includeGroups := config["included_groups"].([]any)
+	excludeGroups := config["excluded_groups"].([]any)
+	includeRoles := config["included_roles"].([]any)
+	excludeRoles := config["excluded_roles"].([]any)
 
 	result.IncludeUsers = tf.ExpandStringSlicePtr(includeUsers)
 	result.ExcludeUsers = tf.ExpandStringSlicePtr(excludeUsers)
@@ -503,21 +500,21 @@ func expandConditionalAccessUsers(in []interface{}) *stable.ConditionalAccessUse
 	result.IncludeRoles = tf.ExpandStringSlicePtr(includeRoles)
 	result.ExcludeRoles = tf.ExpandStringSlicePtr(excludeRoles)
 
-	result.IncludeGuestsOrExternalUsers = expandGuestsOrExternalUsers(config["included_guests_or_external_users"].([]interface{}))
-	result.ExcludeGuestsOrExternalUsers = expandGuestsOrExternalUsers(config["excluded_guests_or_external_users"].([]interface{}))
+	result.IncludeGuestsOrExternalUsers = expandGuestsOrExternalUsers(config["included_guests_or_external_users"].([]any))
+	result.ExcludeGuestsOrExternalUsers = expandGuestsOrExternalUsers(config["excluded_guests_or_external_users"].([]any))
 
 	return &result
 }
 
-func expandConditionalAccessDevices(in []interface{}) *stable.ConditionalAccessDevices {
+func expandConditionalAccessDevices(in []any) *stable.ConditionalAccessDevices {
 	if len(in) == 0 || in[0] == nil {
 		return nil
 	}
 
 	result := stable.ConditionalAccessDevices{}
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 
-	deviceFilter := config["filter"].([]interface{})
+	deviceFilter := config["filter"].([]any)
 	if len(deviceFilter) > 0 {
 		result.DeviceFilter = expandConditionalAccessFilter(deviceFilter)
 	}
@@ -525,16 +522,16 @@ func expandConditionalAccessDevices(in []interface{}) *stable.ConditionalAccessD
 	return &result
 }
 
-func expandConditionalAccessLocations(in []interface{}) *stable.ConditionalAccessLocations {
+func expandConditionalAccessLocations(in []any) *stable.ConditionalAccessLocations {
 	if len(in) == 0 || in[0] == nil {
 		return nil
 	}
 
 	result := stable.ConditionalAccessLocations{}
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 
-	includeLocations := config["included_locations"].([]interface{})
-	excludeLocations := config["excluded_locations"].([]interface{})
+	includeLocations := config["included_locations"].([]any)
+	excludeLocations := config["excluded_locations"].([]any)
 
 	result.IncludeLocations = tf.ExpandStringSlicePtr(includeLocations)
 	result.ExcludeLocations = tf.ExpandStringSlicePtr(excludeLocations)
@@ -542,21 +539,21 @@ func expandConditionalAccessLocations(in []interface{}) *stable.ConditionalAcces
 	return &result
 }
 
-func expandConditionalAccessPlatforms(in []interface{}) *stable.ConditionalAccessPlatforms {
+func expandConditionalAccessPlatforms(in []any) *stable.ConditionalAccessPlatforms {
 	if len(in) == 0 || in[0] == nil {
 		return nil
 	}
 
 	result := stable.ConditionalAccessPlatforms{}
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 
 	includePlatforms := make([]stable.ConditionalAccessDevicePlatform, 0)
-	for _, elem := range config["included_platforms"].([]interface{}) {
+	for _, elem := range config["included_platforms"].([]any) {
 		includePlatforms = append(includePlatforms, stable.ConditionalAccessDevicePlatform(elem.(string)))
 	}
 
 	excludePlatforms := make([]stable.ConditionalAccessDevicePlatform, 0)
-	for _, elem := range config["excluded_platforms"].([]interface{}) {
+	for _, elem := range config["excluded_platforms"].([]any) {
 		excludePlatforms = append(excludePlatforms, stable.ConditionalAccessDevicePlatform(elem.(string)))
 	}
 
@@ -566,13 +563,13 @@ func expandConditionalAccessPlatforms(in []interface{}) *stable.ConditionalAcces
 	return &result
 }
 
-func expandConditionalAccessGrantControls(in []interface{}) (*stable.ConditionalAccessGrantControls, error) {
+func expandConditionalAccessGrantControls(in []any) (*stable.ConditionalAccessGrantControls, error) {
 	if len(in) == 0 || in[0] == nil {
 		return nil, nil
 	}
 
 	result := stable.ConditionalAccessGrantControls{}
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 
 	if id := config["authentication_strength_policy_id"].(string); id != "" {
 		policyId, err := stable.ParsePolicyAuthenticationStrengthPolicyID(id)
@@ -585,45 +582,45 @@ func expandConditionalAccessGrantControls(in []interface{}) (*stable.Conditional
 	}
 
 	builtInControls := make([]stable.ConditionalAccessGrantControl, 0)
-	for _, elem := range config["built_in_controls"].([]interface{}) {
+	for _, elem := range config["built_in_controls"].([]any) {
 		builtInControls = append(builtInControls, stable.ConditionalAccessGrantControl(elem.(string)))
 	}
 
 	result.BuiltInControls = &builtInControls
-	result.CustomAuthenticationFactors = tf.ExpandStringSlicePtr(config["custom_authentication_factors"].([]interface{}))
+	result.CustomAuthenticationFactors = tf.ExpandStringSlicePtr(config["custom_authentication_factors"].([]any))
 	result.Operator = nullable.Value(config["operator"].(string))
-	result.TermsOfUse = tf.ExpandStringSlicePtr(config["terms_of_use"].([]interface{}))
+	result.TermsOfUse = tf.ExpandStringSlicePtr(config["terms_of_use"].([]any))
 
 	return &result, nil
 }
 
-func expandConditionalAccessSessionControls(in []interface{}) *stable.ConditionalAccessSessionControls {
+func expandConditionalAccessSessionControls(in []any) *stable.ConditionalAccessSessionControls {
 	result := stable.ConditionalAccessSessionControls{}
 
 	if len(in) == 0 || in[0] == nil {
 		return &result
 	}
 
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 
 	if cloudAppSecurity := config["cloud_app_security_policy"]; cloudAppSecurity.(string) != "" {
 		result.CloudAppSecurity = &stable.CloudAppSecuritySessionControl{
 			IsEnabled:            nullable.Value(true),
-			CloudAppSecurityType: pointer.To(stable.CloudAppSecuritySessionControlType(cloudAppSecurity.(string))),
+			CloudAppSecurityType: pointer.ToEnum[stable.CloudAppSecuritySessionControlType](cloudAppSecurity.(string)),
 		}
 	}
 
 	if persistentBrowserMode := config["persistent_browser_mode"]; persistentBrowserMode.(string) != "" {
 		result.PersistentBrowser = &stable.PersistentBrowserSessionControl{
 			IsEnabled: nullable.Value(true),
-			Mode:      pointer.To(stable.PersistentBrowserSessionMode(persistentBrowserMode.(string))),
+			Mode:      pointer.ToEnum[stable.PersistentBrowserSessionMode](persistentBrowserMode.(string)),
 		}
 	}
 
 	signInFrequency := stable.SignInFrequencySessionControl{}
 	if frequencyValue := config["sign_in_frequency"].(int); frequencyValue > 0 {
 		signInFrequency.IsEnabled = nullable.Value(true)
-		signInFrequency.Type = pointer.To(stable.SigninFrequencyType(config["sign_in_frequency_period"].(string)))
+		signInFrequency.Type = pointer.ToEnum[stable.SigninFrequencyType](config["sign_in_frequency_period"].(string))
 		signInFrequency.Value = nullable.Value(int64(frequencyValue))
 
 		signInFrequency.AuthenticationType = pointer.To(stable.SignInFrequencyAuthenticationType_PrimaryAndSecondaryAuthentication)
@@ -631,7 +628,7 @@ func expandConditionalAccessSessionControls(in []interface{}) *stable.Conditiona
 	}
 
 	if authenticationType, ok := config["sign_in_frequency_authentication_type"]; ok && authenticationType.(string) != "" {
-		signInFrequency.AuthenticationType = pointer.To(stable.SignInFrequencyAuthenticationType(authenticationType.(string)))
+		signInFrequency.AuthenticationType = pointer.ToEnum[stable.SignInFrequencyAuthenticationType](authenticationType.(string))
 	}
 
 	if interval, ok := config["sign_in_frequency_interval"]; ok && interval.(string) != "" {
@@ -640,7 +637,7 @@ func expandConditionalAccessSessionControls(in []interface{}) *stable.Conditiona
 		if authType := config["sign_in_frequency_authentication_type"].(string); authType != "" {
 			signInFrequency.AuthenticationType = pointer.ToEnum[stable.SignInFrequencyAuthenticationType](authType)
 		}
-		signInFrequency.FrequencyInterval = pointer.To(stable.SignInFrequencyInterval(interval.(string)))
+		signInFrequency.FrequencyInterval = pointer.ToEnum[stable.SignInFrequencyInterval](interval.(string))
 	}
 
 	applicationEnforcedRestrictions := config["application_enforced_restrictions_enabled"].(bool)
@@ -656,7 +653,7 @@ func expandConditionalAccessSessionControls(in []interface{}) *stable.Conditiona
 	}
 
 	// API returns 400 error if signInFrequency is set with all default/zero values
-	if (signInFrequency.IsEnabled.GetOrZero()) ||
+	if signInFrequency.IsEnabled.GetOrZero() ||
 		(signInFrequency.FrequencyInterval != nil && *signInFrequency.FrequencyInterval != stable.SignInFrequencyInterval_TimeBased) ||
 		(signInFrequency.AuthenticationType != nil && *signInFrequency.AuthenticationType != stable.SignInFrequencyAuthenticationType_PrimaryAndSecondaryAuthentication) {
 		result.SignInFrequency = &signInFrequency
@@ -672,49 +669,49 @@ func expandConditionalAccessSessionControls(in []interface{}) *stable.Conditiona
 	return &result
 }
 
-func expandConditionalAccessFilter(in []interface{}) *stable.ConditionalAccessFilter {
+func expandConditionalAccessFilter(in []any) *stable.ConditionalAccessFilter {
 	result := stable.ConditionalAccessFilter{}
 
 	if len(in) == 0 || in[0] == nil {
 		return &result
 	}
 
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 
-	result.Mode = pointer.To(stable.FilterMode(config["mode"].(string)))
+	result.Mode = pointer.ToEnum[stable.FilterMode](config["mode"].(string))
 	result.Rule = pointer.To(config["rule"].(string))
 
 	return &result
 }
 
-func expandGuestsOrExternalUsers(in []interface{}) *stable.ConditionalAccessGuestsOrExternalUsers {
+func expandGuestsOrExternalUsers(in []any) *stable.ConditionalAccessGuestsOrExternalUsers {
 	if len(in) == 0 || in[0] == nil {
 		return nil
 	}
 
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 	result := stable.ConditionalAccessGuestsOrExternalUsers{}
 
 	var guestOrExternalUserTypes *stable.ConditionalAccessGuestOrExternalUserTypes
-	if len(config["guest_or_external_user_types"].([]interface{})) > 0 {
-		values := strings.Join(tf.ExpandStringSlice(config["guest_or_external_user_types"].([]interface{})), ",")
-		guestOrExternalUserTypes = pointer.To(stable.ConditionalAccessGuestOrExternalUserTypes(values))
+	if len(config["guest_or_external_user_types"].([]any)) > 0 {
+		values := strings.Join(tf.ExpandStringSlice(config["guest_or_external_user_types"].([]any)), ",")
+		guestOrExternalUserTypes = pointer.ToEnum[stable.ConditionalAccessGuestOrExternalUserTypes](values)
 	}
 
 	result.GuestOrExternalUserTypes = guestOrExternalUserTypes
-	result.ExternalTenants = expandExternalTenants(config["external_tenants"].([]interface{}))
+	result.ExternalTenants = expandExternalTenants(config["external_tenants"].([]any))
 
 	return &result
 }
 
-func expandExternalTenants(in []interface{}) stable.ConditionalAccessExternalTenants {
+func expandExternalTenants(in []any) stable.ConditionalAccessExternalTenants {
 	if len(in) == 0 || in[0] == nil {
 		return nil
 	}
 
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 
-	members := config["members"].([]interface{})
+	members := config["members"].([]any)
 	membershipKind := stable.ConditionalAccessExternalTenantsMembershipKind(config["membership_kind"].(string))
 
 	// only membership_kind enumerated is allowed to have members field set
@@ -733,36 +730,36 @@ func expandExternalTenants(in []interface{}) stable.ConditionalAccessExternalTen
 	return &result
 }
 
-func expandCountryNamedLocation(in []interface{}) *stable.CountryNamedLocation {
+func expandCountryNamedLocation(in []any) *stable.CountryNamedLocation {
 	if len(in) == 0 || in[0] == nil {
 		return nil
 	}
 
 	result := stable.CountryNamedLocation{}
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 
-	countriesAndRegions := config["countries_and_regions"].([]interface{})
+	countriesAndRegions := config["countries_and_regions"].([]any)
 	includeUnknown := config["include_unknown_countries_and_regions"]
 
 	result.CountriesAndRegions = tf.ExpandStringSlice(countriesAndRegions)
 	result.IncludeUnknownCountriesAndRegions = pointer.To(includeUnknown.(bool))
 
 	if countryLookupMethodType, ok := config["country_lookup_method"]; ok && countryLookupMethodType.(string) != "" {
-		result.CountryLookupMethod = pointer.To(stable.CountryLookupMethodType(countryLookupMethodType.(string)))
+		result.CountryLookupMethod = pointer.ToEnum[stable.CountryLookupMethodType](countryLookupMethodType.(string))
 	}
 
 	return &result
 }
 
-func expandIPNamedLocation(in []interface{}) *stable.IPNamedLocation {
+func expandIPNamedLocation(in []any) *stable.IPNamedLocation {
 	if len(in) == 0 || in[0] == nil {
 		return nil
 	}
 
 	result := stable.IPNamedLocation{}
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 
-	ipRanges := config["ip_ranges"].([]interface{})
+	ipRanges := config["ip_ranges"].([]any)
 	trusted := config["trusted"]
 
 	result.IPRanges = expandIPNamedLocationIPRange(ipRanges)
@@ -771,7 +768,7 @@ func expandIPNamedLocation(in []interface{}) *stable.IPNamedLocation {
 	return &result
 }
 
-func expandIPNamedLocationIPRange(in []interface{}) []stable.IPRange {
+func expandIPNamedLocationIPRange(in []any) []stable.IPRange {
 	result := make([]stable.IPRange, 0)
 	for _, cidr := range in {
 		result = append(result, stable.IPv4CIDRRange{
@@ -782,7 +779,7 @@ func expandIPNamedLocationIPRange(in []interface{}) []stable.IPRange {
 	return result
 }
 
-func expandAuthenticationFlowTransferMethods(in []interface{}) *stable.ConditionalAccessAuthenticationFlows {
+func expandAuthenticationFlowTransferMethods(in []any) *stable.ConditionalAccessAuthenticationFlows {
 	if len(in) == 0 {
 		return nil
 	}

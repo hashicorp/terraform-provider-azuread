@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package groups
@@ -18,7 +18,7 @@ import (
 func groupDefaultMailNickname() string {
 	charSet := "0123456789abcdef"
 	result := make([]byte, 9)
-	for i := 0; i < 9; i++ {
+	for i := range 9 {
 		result[i] = charSet[rand.Intn(len(charSet))]
 	}
 	resultString := string(result)
@@ -32,7 +32,7 @@ func groupFindByName(ctx context.Context, client *groupBeta.GroupClient, display
 
 	resp, err := client.ListGroups(ctx, options)
 	if err != nil {
-		return nil, fmt.Errorf("unable to list Groups with filter %q: %v", *options.Filter, err)
+		return nil, fmt.Errorf("unable to list Groups with filter %q: %+v", *options.Filter, err)
 	}
 
 	result := make([]beta.Group, 0)

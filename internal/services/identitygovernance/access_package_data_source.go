@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package identitygovernance
@@ -22,6 +22,7 @@ import (
 
 func accessPackageDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description: "Use this data source to retrieve information for an existing access package within Identity Governance in Azure Active Directory.",
 		ReadContext: accessPackageDataRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
@@ -30,7 +31,7 @@ func accessPackageDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"object_id": {
-				Description:  "The ID of this access package",
+				Description:  "The ID of this access package.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true,
@@ -39,34 +40,34 @@ func accessPackageDataSource() *pluginsdk.Resource {
 			},
 
 			"display_name": {
-				Description:   "The display name of the access package",
+				Description:   "The display name of the access package.",
 				Type:          pluginsdk.TypeString,
 				Optional:      true,
 				Computed:      true,
 				ValidateFunc:  validation.StringIsNotEmpty,
-				AtLeastOneOf:  []string{"object_id", "display_name", "catalog_id"},
-				ConflictsWith: []string{"object_id"},
 				RequiredWith:  []string{"catalog_id"},
+				ConflictsWith: []string{"object_id"},
+				AtLeastOneOf:  []string{"object_id", "display_name", "catalog_id"},
 			},
 
 			"catalog_id": {
-				Description:   "The ID of the Catalog this access package is in",
+				Description:   "The ID of the Catalog this access package is in.",
 				Type:          pluginsdk.TypeString,
 				Optional:      true,
 				ValidateFunc:  validation.IsUUID,
-				AtLeastOneOf:  []string{"object_id", "display_name", "catalog_id"},
-				ConflictsWith: []string{"object_id"},
 				RequiredWith:  []string{"display_name"},
+				ConflictsWith: []string{"object_id"},
+				AtLeastOneOf:  []string{"object_id", "display_name", "catalog_id"},
 			},
 
 			"description": {
-				Description: "The description of the access package",
+				Description: "The description of the access package.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"hidden": {
-				Description: "Whether the access package is hidden from the requestor",
+				Description: "Whether the access package is hidden from the requestor.",
 				Type:        pluginsdk.TypeBool,
 				Computed:    true,
 			},
@@ -74,7 +75,7 @@ func accessPackageDataSource() *pluginsdk.Resource {
 	}
 }
 
-func accessPackageDataRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageDataRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageClient
 
 	objectId := d.Get("object_id").(string)
@@ -121,10 +122,10 @@ func accessPackageDataRead(ctx context.Context, d *pluginsdk.ResourceData, meta 
 	}
 
 	if accessPackage == nil {
-		return tf.ErrorDiagF(fmt.Errorf("no access package matched with specified parameters"), "Access package not found")
+		return tf.ErrorDiagF(errors.New("no access package matched with specified parameters"), "Access package not found")
 	}
 	if accessPackage.Id == nil {
-		return tf.ErrorDiagF(fmt.Errorf("model has nil ID"), "Access package not found")
+		return tf.ErrorDiagF(errors.New("model has nil ID"), "Access package not found")
 	}
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageID(*accessPackage.Id)

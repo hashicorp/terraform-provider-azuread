@@ -1,6 +1,8 @@
 name: Markdown Lint
 
 # markdownlint over the repo's markdown (docs guides and index, README, .github).
+# Link checking is separate: pr-check-links-local.yaml (internal, PRs) and
+# main-check-links.yaml (external, pushes to main).
 
 permissions:
   contents: read
@@ -15,6 +17,7 @@ on:
       - '.markdownlint.yml'
       - '.github/workflows/pr-check-markdown.yaml'
       - 'GNUmakefile'
+      - '.tools/npm/**'
 
 concurrency:
   group: 'pr-check-markdown-${{ github.head_ref || github.ref }}'
@@ -22,9 +25,11 @@ concurrency:
 
 jobs:
   markdownlint:
+    name: markdownlint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - name: Install markdownlint-cli2
-        run: npm install -g markdownlint-cli2@0.23.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # make npm installs the markdownlint-cli2 version pinned in .tools/npm/package.json into .tools
       - run: make markdownlint

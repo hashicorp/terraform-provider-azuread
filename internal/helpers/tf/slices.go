@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package tf
@@ -20,21 +20,10 @@ func Difference(a, b []string) []string {
 	return diff
 }
 
-// FromCommaSeparated returns a []string from the supplied comma-separated-values
-func FromCommaSeparated(in string) []string {
-	out := make([]string, 0)
-	for _, v := range strings.Split(in, ",") {
-		if v = strings.TrimSpace(v); v != "" {
-			out = append(out, v)
-		}
-	}
-	return out
-}
-
 // FromSpaceSeparated returns a []string from the supplied space-separated-values
 func FromSpaceSeparated(in string) []string {
 	out := make([]string, 0)
-	for _, v := range strings.Split(in, " ") {
+	for v := range strings.SplitSeq(in, " ") {
 		if v = strings.TrimSpace(v); v != "" {
 			out = append(out, v)
 		}

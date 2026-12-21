@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package pluginsdk
@@ -10,7 +10,7 @@ const PluginSdkUnknownValue = "74D93920-ED26-11E3-AC10-0800200C9A66"
 
 // ValueIsNotEmptyOrUnknown returns false if provided a blank string or a string that looks "unknown". Intended for use
 // in CustomizeDiff functions to avoid validating a field that can't be validated.
-func ValueIsNotEmptyOrUnknown(in interface{}) bool {
+func ValueIsNotEmptyOrUnknown(in any) bool {
 	switch val := in.(type) {
 	case string:
 		// consider strings potentially unknown if empty or set to the SDK dummy value

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -16,17 +16,6 @@ type SynchronizationJobId struct {
 	JobId              string
 }
 
-func NewSynchronizationJobID(servicePrincipalId string, jobId string) SynchronizationJobId {
-	return SynchronizationJobId{
-		ServicePrincipalId: servicePrincipalId,
-		JobId:              jobId,
-	}
-}
-
-func (id SynchronizationJobId) String() string {
-	return id.ServicePrincipalId + "/job/" + id.JobId
-}
-
 func SynchronizationJobID(idString string) (*SynchronizationJobId, error) {
 	parts := strings.Split(idString, "/")
 	if len(parts) != 3 {
@@ -39,7 +28,7 @@ func SynchronizationJobID(idString string) (*SynchronizationJobId, error) {
 	}
 
 	if _, err := uuid.ParseUUID(id.ServicePrincipalId); err != nil {
-		return nil, fmt.Errorf("servicePrincipalId isn't a valid UUID (%q): %+v", id.ServicePrincipalId, err)
+		return nil, fmt.Errorf("servicePrincipalId is not a valid UUID (%q): %+v", id.ServicePrincipalId, err)
 	}
 
 	if parts[1] == "" {

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package identitygovernance
@@ -28,6 +28,7 @@ const accessPackageCatalogResourceName = "azuread_access_package_catalog"
 
 func accessPackageCatalogResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages an access package catalog within Identity Governance in Azure Active Directory.",
 		CreateContext: accessPackageCatalogResourceCreate,
 		ReadContext:   accessPackageCatalogResourceRead,
 		UpdateContext: accessPackageCatalogResourceUpdate,
@@ -42,35 +43,35 @@ func accessPackageCatalogResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, err := uuid.ParseUUID(id); err != nil {
-				return fmt.Errorf("specified ID (%q) is not valid: %s", id, err)
+				return fmt.Errorf("specified ID (%q) is not valid: %+v", id, err)
 			}
 			return nil
 		}),
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name": {
-				Description:  "The display name of the access package catalog",
+				Description:  "The display name of the access package catalog.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"description": {
-				Description:  "The description of the access package catalog",
+				Description:  "The description of the access package catalog.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"externally_visible": {
-				Description: "Whether the access packages in this catalog can be requested by users outside the tenant",
+				Description: "Whether the access packages in this catalog can be requested by users outside the tenant.",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				Default:     true,
 			},
 
 			"published": {
-				Description: "Whether the access packages in this catalog are available for management",
+				Description: "Whether the access packages in this catalog are available for management.",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 				Default:     true,
@@ -79,7 +80,7 @@ func accessPackageCatalogResource() *pluginsdk.Resource {
 	}
 }
 
-func accessPackageCatalogResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageCatalogClient
 
 	status := CatalogStatusUnpublished
@@ -103,6 +104,9 @@ func accessPackageCatalogResourceCreate(ctx context.Context, d *pluginsdk.Resour
 	if catalog == nil {
 		return tf.ErrorDiagF(errors.New("model was nil"), "Creating access package catalog")
 	}
+	if catalog.Id == nil {
+		return tf.ErrorDiagF(errors.New("model ID was nil"), "Creating access package catalog")
+	}
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageCatalogID(*catalog.Id)
 	d.SetId(id.AccessPackageCatalogId)
@@ -110,7 +114,7 @@ func accessPackageCatalogResourceCreate(ctx context.Context, d *pluginsdk.Resour
 	return accessPackageCatalogResourceRead(ctx, d, meta)
 }
 
-func accessPackageCatalogResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageCatalogClient
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageCatalogID(d.Id())
@@ -137,7 +141,7 @@ func accessPackageCatalogResourceUpdate(ctx context.Context, d *pluginsdk.Resour
 	return accessPackageCatalogResourceRead(ctx, d, meta)
 }
 
-func accessPackageCatalogResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageCatalogClient
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageCatalogID(d.Id())
@@ -168,7 +172,7 @@ func accessPackageCatalogResourceRead(ctx context.Context, d *pluginsdk.Resource
 	return nil
 }
 
-func accessPackageCatalogResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.AccessPackageCatalogClient
 
 	id := beta.NewIdentityGovernanceEntitlementManagementAccessPackageCatalogID(d.Id())

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package consistency
@@ -21,19 +21,19 @@ func WaitForDeletion(ctx context.Context, f ChangeFunc) error {
 	}
 
 	timeout := time.Until(deadline)
-	_, err := (&pluginsdk.StateChangeConf{ //nolint:staticcheck
+	_, err := (&pluginsdk.StateChangeConf{
 		Pending:                   []string{"Waiting"},
 		Target:                    []string{"Deleted"},
 		Timeout:                   timeout,
 		MinTimeout:                5 * time.Second,
 		ContinuousTargetOccurence: 5,
-		Refresh: func() (interface{}, string, error) {
+		Refresh: func() (any, string, error) {
 			exists, err := f(ctx)
 			if err != nil {
 				return nil, "Error", fmt.Errorf("retrieving resource: %+v", err)
 			}
 			if exists == nil {
-				return nil, "Error", fmt.Errorf("retrieving resource: exists was nil")
+				return nil, "Error", errors.New("retrieving resource: exists was nil")
 			}
 			if *exists {
 				return "stub", "Waiting", nil
@@ -56,19 +56,19 @@ func WaitForUpdate(ctx context.Context, f ChangeFunc) error {
 }
 
 func WaitForUpdateWithTimeout(ctx context.Context, timeout time.Duration, f ChangeFunc) (bool, error) {
-	res, err := (&pluginsdk.StateChangeConf{ //nolint:staticcheck
+	res, err := (&pluginsdk.StateChangeConf{
 		Pending:                   []string{"Waiting"},
 		Target:                    []string{"Done"},
 		Timeout:                   timeout,
 		MinTimeout:                5 * time.Second,
 		ContinuousTargetOccurence: 5,
-		Refresh: func() (interface{}, string, error) {
+		Refresh: func() (any, string, error) {
 			updated, err := f(ctx)
 			if err != nil {
 				return nil, "Error", fmt.Errorf("retrieving resource: %+v", err)
 			}
 			if updated == nil {
-				return nil, "Error", fmt.Errorf("retrieving resource: updated was nil")
+				return nil, "Error", errors.New("retrieving resource: updated was nil")
 			}
 			if *updated {
 				return true, "Done", nil
@@ -94,20 +94,20 @@ func WaitForUpdateDelayStart(ctx context.Context, delay time.Duration, f ChangeF
 }
 
 func WaitForUpdateWithTimeoutDelayStart(ctx context.Context, timeout, delay time.Duration, f ChangeFunc) (bool, error) {
-	res, err := (&pluginsdk.StateChangeConf{ //nolint:staticcheck
+	res, err := (&pluginsdk.StateChangeConf{
 		Delay:                     delay,
 		Pending:                   []string{"Waiting"},
 		Target:                    []string{"Done"},
 		Timeout:                   timeout,
 		MinTimeout:                5 * time.Second,
 		ContinuousTargetOccurence: 5,
-		Refresh: func() (interface{}, string, error) {
+		Refresh: func() (any, string, error) {
 			updated, err := f(ctx)
 			if err != nil {
 				return nil, "Error", fmt.Errorf("retrieving resource: %+v", err)
 			}
 			if updated == nil {
-				return nil, "Error", fmt.Errorf("retrieving resource: updated was nil")
+				return nil, "Error", errors.New("retrieving resource: updated was nil")
 			}
 			if *updated {
 				return true, "Done", nil

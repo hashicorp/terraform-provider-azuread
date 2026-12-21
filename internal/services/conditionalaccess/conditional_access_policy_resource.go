@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package conditionalaccess
@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -24,6 +25,10 @@ import (
 
 func conditionalAccessPolicyResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		// TODO: Once an SDKv2 documentation metadata object exists, add notes to that instead of this description
+		Description: "Manages a Conditional Access Policy within Azure Active Directory.\n\n" +
+			"-> **Licensing Requirements** Specifying `client_applications` property requires the activation of Microsoft Entra on your tenant and the availability of sufficient Workload Identities Premium licences (one per Service Principal managed by a conditional access).\n\n" +
+			"-> **API Limits** This resource is subject to a restrictive API request limit of 1 request/second. Whilst Terraform will automatically back-off and retry throttled requests, if you have a large number of resource changes to make, you may wish to [reduce parallelism](https://developer.hashicorp.com/terraform/cli/commands/apply#apply-options) or specify extended [custom resource timeouts](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts).",
 		CreateContext: conditionalAccessPolicyResourceCreate,
 		ReadContext:   conditionalAccessPolicyResourceRead,
 		UpdateContext: conditionalAccessPolicyResourceUpdate,
@@ -40,11 +45,11 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateIdentityConditionalAccessPolicyID(id, "id"); len(errs) > 0 {
-				out := ""
+				var out strings.Builder
 				for _, err := range errs {
-					out += err.Error()
+					out.WriteString(err.Error())
 				}
-				return errors.New(out)
+				return errors.New(out.String())
 			}
 			return nil
 		}),
@@ -54,36 +59,40 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceConditionalAccessPolicyInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceConditionalAccessPolicyInstanceStateUpgradeV0,
-				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name": {
+				Description:  "The friendly name for this Conditional Access Policy.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"state": {
+				Description:  "The state of the policy object.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringInSlice(stable.PossibleValuesForConditionalAccessPolicyState(), false),
 			},
 
 			"conditions": {
-				Type:     pluginsdk.TypeList,
-				Required: true,
-				MaxItems: 1,
+				Description: "A `conditions` block, which specifies the rules that must be met for the policy to apply.",
+				Type:        pluginsdk.TypeList,
+				Required:    true,
+				MaxItems:    1,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"applications": {
-							Type:     pluginsdk.TypeList,
-							Required: true,
-							MaxItems: 1,
+							Description: "An `applications` block, which specifies applications and user actions included in and excluded from the policy.",
+							Type:        pluginsdk.TypeList,
+							Required:    true,
+							MaxItems:    1,
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"included_applications": {
+										Description:  "A list of application IDs the policy applies to, unless explicitly excluded (in `excluded_applications`). Can also be set to `All`, `None` or `Office365`.",
 										Type:         pluginsdk.TypeList,
 										Optional:     true,
 										ExactlyOneOf: []string{"conditions.0.applications.0.included_applications", "conditions.0.applications.0.included_user_actions"},
@@ -94,8 +103,9 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 									},
 
 									"excluded_applications": {
-										Type:     pluginsdk.TypeList,
-										Optional: true,
+										Description: "A list of application IDs explicitly excluded from the policy. Can also be set to `Office365`.",
+										Type:        pluginsdk.TypeList,
+										Optional:    true,
 										Elem: &pluginsdk.Schema{
 											Type:         pluginsdk.TypeString,
 											ValidateFunc: validation.StringIsNotEmpty,
@@ -103,6 +113,7 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 									},
 
 									"included_user_actions": {
+										Description:  "A list of user actions to include.",
 										Type:         pluginsdk.TypeList,
 										Optional:     true,
 										ExactlyOneOf: []string{"conditions.0.applications.0.included_applications", "conditions.0.applications.0.included_user_actions"},
@@ -118,8 +129,9 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 						},
 
 						"authentication_flow_transfer_methods": {
-							Type:     pluginsdk.TypeSet,
-							Optional: true,
+							Description: "A list of authentication flow transfer methods included in the policy.",
+							Type:        pluginsdk.TypeSet,
+							Optional:    true,
 							Elem: &pluginsdk.Schema{
 								Type: pluginsdk.TypeString,
 								ValidateFunc: validation.StringInSlice([]string{
@@ -130,14 +142,16 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 						},
 
 						"client_applications": {
-							Type:     pluginsdk.TypeList,
-							Optional: true,
-							MaxItems: 1,
+							Description: "A `client_applications` block, which specifies Service Principals included in and excluded from the policy.",
+							Type:        pluginsdk.TypeList,
+							Optional:    true,
+							MaxItems:    1,
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"included_service_principals": {
-										Type:     pluginsdk.TypeList,
-										Optional: true,
+										Description: "A list of Service Principal IDs explicitly included in the policy. Can be set to `ServicePrincipalsInMyTenant` to include all Service Principals. This is mandatory value when at least one `excluded_service_principals` is set.",
+										Type:        pluginsdk.TypeList,
+										Optional:    true,
 										Elem: &pluginsdk.Schema{
 											Type:         pluginsdk.TypeString,
 											ValidateFunc: validation.StringIsNotEmpty,
@@ -145,8 +159,9 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 									},
 
 									"excluded_service_principals": {
-										Type:     pluginsdk.TypeList,
-										Optional: true,
+										Description: "A list of Service Principal IDs explicitly excluded in the policy.",
+										Type:        pluginsdk.TypeList,
+										Optional:    true,
 										Elem: &pluginsdk.Schema{
 											Type:         pluginsdk.TypeString,
 											ValidateFunc: validation.StringIsNotEmpty,
@@ -159,12 +174,14 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 						},
 
 						"users": {
-							Type:     pluginsdk.TypeList,
-							Required: true,
-							MaxItems: 1,
+							Description: "A `users` block, which specifies users, groups, and roles included in and excluded from the policy.",
+							Type:        pluginsdk.TypeList,
+							Required:    true,
+							MaxItems:    1,
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"included_users": {
+										Description:  "A list of user IDs in scope of policy unless explicitly excluded, or `None` or `All` or `GuestsOrExternalUsers`.",
 										Type:         pluginsdk.TypeList,
 										Optional:     true,
 										AtLeastOneOf: []string{"conditions.0.users.0.included_groups", "conditions.0.users.0.included_roles", "conditions.0.users.0.included_users", "conditions.0.users.0.included_guests_or_external_users"},
@@ -175,8 +192,9 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 									},
 
 									"excluded_users": {
-										Type:     pluginsdk.TypeList,
-										Optional: true,
+										Description: "A list of user IDs excluded from scope of policy and/or `GuestsOrExternalUsers`.",
+										Type:        pluginsdk.TypeList,
+										Optional:    true,
 										Elem: &pluginsdk.Schema{
 											Type:         pluginsdk.TypeString,
 											ValidateFunc: validation.StringIsNotEmpty,
@@ -184,6 +202,7 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 									},
 
 									"included_groups": {
+										Description:  "A list of group IDs in scope of policy unless explicitly excluded.",
 										Type:         pluginsdk.TypeList,
 										Optional:     true,
 										AtLeastOneOf: []string{"conditions.0.users.0.included_groups", "conditions.0.users.0.included_roles", "conditions.0.users.0.included_users", "conditions.0.users.0.included_guests_or_external_users"},
@@ -194,8 +213,9 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 									},
 
 									"excluded_groups": {
-										Type:     pluginsdk.TypeList,
-										Optional: true,
+										Description: "A list of group IDs excluded from scope of policy.",
+										Type:        pluginsdk.TypeList,
+										Optional:    true,
 										Elem: &pluginsdk.Schema{
 											Type:         pluginsdk.TypeString,
 											ValidateFunc: validation.StringIsNotEmpty,
@@ -203,6 +223,7 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 									},
 
 									"included_roles": {
+										Description:  "A list of role template IDs in scope of policy unless explicitly excluded.",
 										Type:         pluginsdk.TypeList,
 										Optional:     true,
 										AtLeastOneOf: []string{"conditions.0.users.0.included_groups", "conditions.0.users.0.included_roles", "conditions.0.users.0.included_users", "conditions.0.users.0.included_guests_or_external_users"},
@@ -213,8 +234,9 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 									},
 
 									"excluded_roles": {
-										Type:     pluginsdk.TypeList,
-										Optional: true,
+										Description: "A list of role template IDs excluded from scope of policy.",
+										Type:        pluginsdk.TypeList,
+										Optional:    true,
 										Elem: &pluginsdk.Schema{
 											Type:         pluginsdk.TypeString,
 											ValidateFunc: validation.StringIsNotEmpty,
@@ -222,14 +244,16 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 									},
 
 									"included_guests_or_external_users": {
+										Description:  "An `included_guests_or_external_users` block, which specifies internal guests and external users in scope of the policy.",
 										Type:         pluginsdk.TypeList,
 										Optional:     true,
 										AtLeastOneOf: []string{"conditions.0.users.0.included_groups", "conditions.0.users.0.included_roles", "conditions.0.users.0.included_users", "conditions.0.users.0.included_guests_or_external_users"},
 										Elem: &pluginsdk.Resource{
 											Schema: map[string]*pluginsdk.Schema{
 												"guest_or_external_user_types": {
-													Type:     pluginsdk.TypeList,
-													Required: true,
+													Description: "A list of guest or external user types.",
+													Type:        pluginsdk.TypeList,
+													Required:    true,
 													Elem: &pluginsdk.Schema{
 														Type:         pluginsdk.TypeString,
 														ValidateFunc: validation.StringInSlice(stable.PossibleValuesForConditionalAccessGuestOrExternalUserTypes(), false),
@@ -237,19 +261,22 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 												},
 
 												"external_tenants": {
-													Type:     pluginsdk.TypeList,
-													Optional: true,
+													Description: "An `external_tenants` block, which specifies external tenants in the policy scope.",
+													Type:        pluginsdk.TypeList,
+													Optional:    true,
 													Elem: &pluginsdk.Resource{
 														Schema: map[string]*pluginsdk.Schema{
 															"membership_kind": {
+																Description:  "The external tenant membership kind.",
 																Type:         pluginsdk.TypeString,
 																Required:     true,
 																ValidateFunc: validation.StringInSlice(stable.PossibleValuesForConditionalAccessExternalTenantsMembershipKind(), false),
 															},
 
 															"members": {
-																Type:     pluginsdk.TypeList,
-																Optional: true,
+																Description: "A list tenant IDs. Can only be specified if `membership_kind` is `enumerated`.",
+																Type:        pluginsdk.TypeList,
+																Optional:    true,
 																Elem: &pluginsdk.Schema{
 																	Type:         pluginsdk.TypeString,
 																	ValidateFunc: validation.StringIsNotEmpty,
@@ -263,13 +290,15 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 									},
 
 									"excluded_guests_or_external_users": {
-										Type:     pluginsdk.TypeList,
-										Optional: true,
+										Description: "An `excluded_guests_or_external_users` block, which specifies internal guests and external users excluded from the scope of the policy.",
+										Type:        pluginsdk.TypeList,
+										Optional:    true,
 										Elem: &pluginsdk.Resource{
 											Schema: map[string]*pluginsdk.Schema{
 												"guest_or_external_user_types": {
-													Type:     pluginsdk.TypeList,
-													Required: true,
+													Description: "A list of guest or external user types.",
+													Type:        pluginsdk.TypeList,
+													Required:    true,
 													Elem: &pluginsdk.Schema{
 														Type:         pluginsdk.TypeString,
 														ValidateFunc: validation.StringInSlice(stable.PossibleValuesForConditionalAccessGuestOrExternalUserTypes(), false),
@@ -277,19 +306,22 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 												},
 
 												"external_tenants": {
-													Type:     pluginsdk.TypeList,
-													Optional: true,
+													Description: "An `external_tenants` block, which specifies external tenants in the policy scope.",
+													Type:        pluginsdk.TypeList,
+													Optional:    true,
 													Elem: &pluginsdk.Resource{
 														Schema: map[string]*pluginsdk.Schema{
 															"membership_kind": {
+																Description:  "The external tenant membership kind.",
 																Type:         pluginsdk.TypeString,
 																Required:     true,
 																ValidateFunc: validation.StringInSlice(stable.PossibleValuesForConditionalAccessExternalTenantsMembershipKind(), false),
 															},
 
 															"members": {
-																Type:     pluginsdk.TypeList,
-																Optional: true,
+																Description: "A list tenant IDs. Can only be specified if `membership_kind` is `enumerated`.",
+																Type:        pluginsdk.TypeList,
+																Optional:    true,
 																Elem: &pluginsdk.Schema{
 																	Type:         pluginsdk.TypeString,
 																	ValidateFunc: validation.StringIsNotEmpty,
@@ -306,8 +338,9 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 						},
 
 						"client_app_types": {
-							Type:     pluginsdk.TypeList,
-							Required: true,
+							Description: "A list of client application types included in the policy.",
+							Type:        pluginsdk.TypeList,
+							Required:    true,
 							Elem: &pluginsdk.Schema{
 								Type:         pluginsdk.TypeString,
 								ValidateFunc: validation.StringInSlice(stable.PossibleValuesForConditionalAccessClientApp(), false),
@@ -315,9 +348,10 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 						},
 
 						"devices": {
-							Type:     pluginsdk.TypeList,
-							Optional: true,
-							MaxItems: 1,
+							Description: "A `devices` block can be added to an existing policy, but removing the `devices` block forces a new resource to be created.",
+							Type:        pluginsdk.TypeList,
+							Optional:    true,
+							MaxItems:    1,
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"filter": schemaConditionalAccessFilter(),
@@ -327,17 +361,19 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 
 						// The Microsoft Entra admin center renamed this condition from "Location" to "Network", however this is
 						// a portal label change only and the underlying Microsoft Graph API is unchanged (still `locations`).
-						// See https://learn.microsoft.com/en-us/entra/identity/conditional-access/concept-assignment-network
+						// See https://learn.microsoft.com/entra/identity/conditional-access/concept-assignment-network
 						// TODO: consider renaming this block to `network` in v4.0 to align with the portal terminology.
 						"locations": {
-							Type:     pluginsdk.TypeList,
-							Optional: true,
-							MaxItems: 1,
+							Description: "A `locations` block, which specifies locations included in and excluded from the policy. In the Microsoft Entra admin center this condition was renamed from **Location** to **Network**; this is a portal label change only and the underlying API is unchanged. See [Conditional Access Policy: Using Network Signals](https://learn.microsoft.com/entra/identity/conditional-access/concept-assignment-network) for more information.",
+							Type:        pluginsdk.TypeList,
+							Optional:    true,
+							MaxItems:    1,
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"included_locations": {
-										Type:     pluginsdk.TypeList,
-										Required: true,
+										Description: "A list of location IDs in scope of policy unless explicitly excluded. Can also be set to `All`, or `AllTrusted`.",
+										Type:        pluginsdk.TypeList,
+										Required:    true,
 										Elem: &pluginsdk.Schema{
 											Type:         pluginsdk.TypeString,
 											ValidateFunc: validation.StringIsNotEmpty,
@@ -345,8 +381,9 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 									},
 
 									"excluded_locations": {
-										Type:     pluginsdk.TypeList,
-										Optional: true,
+										Description: "A list of location IDs excluded from scope of policy. Can also be set to `AllTrusted`.",
+										Type:        pluginsdk.TypeList,
+										Optional:    true,
 										Elem: &pluginsdk.Schema{
 											Type:         pluginsdk.TypeString,
 											ValidateFunc: validation.StringIsNotEmpty,
@@ -357,14 +394,16 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 						},
 
 						"platforms": {
-							Type:     pluginsdk.TypeList,
-							Optional: true,
-							MaxItems: 1,
+							Description: "A `platforms` block, which specifies platforms included in and excluded from the policy.",
+							Type:        pluginsdk.TypeList,
+							Optional:    true,
+							MaxItems:    1,
 							Elem: &pluginsdk.Resource{
 								Schema: map[string]*pluginsdk.Schema{
 									"included_platforms": {
-										Type:     pluginsdk.TypeList,
-										Required: true,
+										Description: "A list of platforms the policy applies to, unless explicitly excluded.",
+										Type:        pluginsdk.TypeList,
+										Required:    true,
 										Elem: &pluginsdk.Schema{
 											Type:         pluginsdk.TypeString,
 											ValidateFunc: validation.StringInSlice(stable.PossibleValuesForConditionalAccessDevicePlatform(), false),
@@ -372,8 +411,9 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 									},
 
 									"excluded_platforms": {
-										Type:     pluginsdk.TypeList,
-										Optional: true,
+										Description: "A list of platforms explicitly excluded from the policy.",
+										Type:        pluginsdk.TypeList,
+										Optional:    true,
 										Elem: &pluginsdk.Schema{
 											Type:         pluginsdk.TypeString,
 											ValidateFunc: validation.StringInSlice(stable.PossibleValuesForConditionalAccessDevicePlatform(), false),
@@ -384,8 +424,9 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 						},
 
 						"service_principal_risk_levels": {
-							Type:     pluginsdk.TypeList,
-							Optional: true,
+							Description: "A list of Service Principal sign-in risk levels included in the policy.",
+							Type:        pluginsdk.TypeList,
+							Optional:    true,
 							Elem: &pluginsdk.Schema{
 								Type:         pluginsdk.TypeString,
 								ValidateFunc: validation.StringInSlice(stable.PossibleValuesForRiskLevel(), false),
@@ -393,8 +434,9 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 						},
 
 						"sign_in_risk_levels": {
-							Type:     pluginsdk.TypeList,
-							Optional: true,
+							Description: "A list of user sign-in risk levels included in the policy.",
+							Type:        pluginsdk.TypeList,
+							Optional:    true,
 							Elem: &pluginsdk.Schema{
 								Type:         pluginsdk.TypeString,
 								ValidateFunc: validation.StringInSlice(stable.PossibleValuesForRiskLevel(), false),
@@ -402,8 +444,9 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 						},
 
 						"user_risk_levels": {
-							Type:     pluginsdk.TypeList,
-							Optional: true,
+							Description: "A list of user risk levels included in the policy.",
+							Type:        pluginsdk.TypeList,
+							Optional:    true,
 							Elem: &pluginsdk.Schema{
 								Type:         pluginsdk.TypeString,
 								ValidateFunc: validation.StringInSlice(stable.PossibleValuesForRiskLevel(), false),
@@ -411,6 +454,7 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 						},
 
 						"insider_risk_levels": {
+							Description:  "The insider risk level in the policy.",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
 							Computed:     true,
@@ -421,19 +465,22 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 			},
 
 			"grant_controls": {
+				Description:  "A `grant_controls` block, which specifies the grant controls that must be fulfilled to pass the policy.",
 				Type:         pluginsdk.TypeList,
 				Optional:     true,
-				AtLeastOneOf: []string{"grant_controls", "session_controls"},
 				MaxItems:     1,
+				AtLeastOneOf: []string{"grant_controls", "session_controls"},
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"operator": {
+							Description:  "The relationship of the grant controls.",
 							Type:         pluginsdk.TypeString,
 							Required:     true,
 							ValidateFunc: validation.StringInSlice([]string{"AND", "OR"}, false),
 						},
 
 						"built_in_controls": {
+							Description:  "List of built-in controls required by the policy.",
 							Type:         pluginsdk.TypeList,
 							Optional:     true,
 							AtLeastOneOf: []string{"grant_controls.0.built_in_controls", "grant_controls.0.authentication_strength_policy_id", "grant_controls.0.terms_of_use"},
@@ -444,15 +491,17 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 						},
 
 						"authentication_strength_policy_id": {
-							AtLeastOneOf: []string{"grant_controls.0.built_in_controls", "grant_controls.0.authentication_strength_policy_id", "grant_controls.0.terms_of_use"},
+							Description:  "ID of an Authentication Strength Policy to use in this policy. When using a hard-coded ID, the UUID value should be prefixed with: `/policies/authenticationStrengthPolicies/`.",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
 							ValidateFunc: stable.ValidatePolicyAuthenticationStrengthPolicyID,
+							AtLeastOneOf: []string{"grant_controls.0.built_in_controls", "grant_controls.0.authentication_strength_policy_id", "grant_controls.0.terms_of_use"},
 						},
 
 						"custom_authentication_factors": {
-							Type:     pluginsdk.TypeList,
-							Optional: true,
+							Description: "List of custom controls IDs required by the policy.",
+							Type:        pluginsdk.TypeList,
+							Optional:    true,
 							Elem: &pluginsdk.Schema{
 								Type:         pluginsdk.TypeString,
 								ValidateFunc: validation.StringIsNotEmpty,
@@ -460,6 +509,7 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 						},
 
 						"terms_of_use": {
+							Description:  "List of terms of use IDs required by the policy.",
 							Type:         pluginsdk.TypeList,
 							Optional:     true,
 							AtLeastOneOf: []string{"grant_controls.0.built_in_controls", "grant_controls.0.authentication_strength_policy_id", "grant_controls.0.terms_of_use"},
@@ -473,43 +523,50 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 			},
 
 			"session_controls": {
+				Description:      "A `session_controls` block, which specifies the session controls that are enforced after sign-in.",
 				Type:             pluginsdk.TypeList,
 				Optional:         true,
-				AtLeastOneOf:     []string{"grant_controls", "session_controls"},
 				MaxItems:         1,
 				DiffSuppressFunc: conditionalAccessPolicyDiffSuppress,
+				AtLeastOneOf:     []string{"grant_controls", "session_controls"},
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"application_enforced_restrictions_enabled": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
+							Description: "Whether application enforced restrictions are enabled.",
+							Type:        pluginsdk.TypeBool,
+							Optional:    true,
 						},
 
 						"cloud_app_security_policy": {
+							Description:  "Enables cloud app security and specifies the cloud app security policy to use.",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
 							ValidateFunc: validation.StringInSlice(stable.PossibleValuesForCloudAppSecuritySessionControlType(), false),
 						},
 
 						"disable_resilience_defaults": {
-							Type:     pluginsdk.TypeBool,
-							Optional: true,
+							Description: "Disables [resilience defaults](https://learn.microsoft.com/azure/active-directory/conditional-access/resilience-defaults).",
+							Type:        pluginsdk.TypeBool,
+							Optional:    true,
 						},
 
 						"persistent_browser_mode": {
+							Description:  "Session control to define whether to persist cookies.",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
 							ValidateFunc: validation.StringInSlice(stable.PossibleValuesForPersistentBrowserSessionMode(), false),
 						},
 
 						"sign_in_frequency": {
+							Description:  "Number of days or hours to enforce sign-in frequency.",
 							Type:         pluginsdk.TypeInt,
 							Optional:     true,
-							RequiredWith: []string{"session_controls.0.sign_in_frequency_period"},
 							ValidateFunc: validation.IntAtLeast(0),
+							RequiredWith: []string{"session_controls.0.sign_in_frequency_period"},
 						},
 
 						"sign_in_frequency_authentication_type": {
+							Description:  "Authentication type for enforcing sign-in frequency.",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
 							Computed:     true,
@@ -517,6 +574,7 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 						},
 
 						"sign_in_frequency_interval": {
+							Description:  "The interval to apply to sign-in frequency control.",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
 							Computed:     true,
@@ -524,17 +582,18 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 						},
 
 						"sign_in_frequency_period": {
+							Description:  "The time period to enforce sign-in frequency.",
 							Type:         pluginsdk.TypeString,
 							Optional:     true,
-							RequiredWith: []string{"session_controls.0.sign_in_frequency"},
 							ValidateFunc: validation.StringInSlice(stable.PossibleValuesForSigninFrequencyType(), false),
+							RequiredWith: []string{"session_controls.0.sign_in_frequency"},
 						},
 					},
 				},
 			},
 
 			"object_id": {
-				Description: "The object ID of the policy",
+				Description: "The object ID of the policy.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -542,7 +601,7 @@ func conditionalAccessPolicyResource() *pluginsdk.Resource {
 	}
 }
 
-func conditionalAccessPolicyCustomizeDiff(_ context.Context, diff *pluginsdk.ResourceDiff, _ interface{}) error {
+func conditionalAccessPolicyCustomizeDiff(_ context.Context, diff *pluginsdk.ResourceDiff, _ any) error {
 	// The API does not like sessionControls being set with ineffectual properties, so this additional validation complements
 	// AtLeastOneOf: []string{"grant_controls", "session_controls"} by helping to ensure that either `grant_controls` or a
 	// _useful_ `session_controls` block has been set in the configuration.
@@ -555,7 +614,7 @@ func conditionalAccessPolicyCustomizeDiff(_ context.Context, diff *pluginsdk.Res
 		sessionControlsSetButIneffective = true
 	}
 	if diff.Get("grant_controls.#").(int) == 0 && sessionControlsSetButIneffective {
-		return fmt.Errorf("when specifying `session_controls` but not `grant_controls`, one of the properties in the `session_controls` block must be set to an effective value in order for session controls to work")
+		return errors.New("when specifying `session_controls` but not `grant_controls`, one of the properties in the `session_controls` block must be set to an effective value in order for session controls to work")
 	}
 
 	if diff.Get("session_controls.#").(int) == 1 {
@@ -575,9 +634,9 @@ func conditionalAccessPolicyDiffSuppress(k, old, new string, d *pluginsdk.Resour
 	// When ineffectual `session_controls` are specified, you must send `sessionControls: null`, and when policy has ineffectual
 	// `sessionControls`, the API condenses it to `sessionControls: null` in the response.
 	if k == "session_controls.#" && old == "0" && new == "1" {
-		sessionControlsRaw := d.Get("session_controls").([]interface{})
+		sessionControlsRaw := d.Get("session_controls").([]any)
 		if len(sessionControlsRaw) == 1 && sessionControlsRaw[0] != nil {
-			sessionControls := sessionControlsRaw[0].(map[string]interface{})
+			sessionControls := sessionControlsRaw[0].(map[string]any)
 
 			// Suppress by default, but only if all the block properties have a non-default value
 			suppress = true
@@ -611,14 +670,14 @@ func conditionalAccessPolicyDiffSuppress(k, old, new string, d *pluginsdk.Resour
 	return suppress
 }
 
-func conditionalAccessPolicyResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func conditionalAccessPolicyResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ConditionalAccess.PolicyClient
 
 	var err error
 
 	var grantControls *stable.ConditionalAccessGrantControls
 	if v, ok := d.GetOk("grant_controls"); ok {
-		grantControls, err = expandConditionalAccessGrantControls(v.([]interface{}))
+		grantControls, err = expandConditionalAccessGrantControls(v.([]any))
 		if err != nil {
 			return tf.ErrorDiagPathF(err, "grant_controls", "Parsing `grant_controls`")
 		}
@@ -626,13 +685,13 @@ func conditionalAccessPolicyResourceCreate(ctx context.Context, d *pluginsdk.Res
 
 	var sessionControls *stable.ConditionalAccessSessionControls
 	if v, ok := d.GetOk("session_controls"); ok {
-		sessionControls = expandConditionalAccessSessionControls(v.([]interface{}))
+		sessionControls = expandConditionalAccessSessionControls(v.([]any))
 	}
 
 	properties := stable.ConditionalAccessPolicy{
 		DisplayName:     pointer.To(d.Get("display_name").(string)),
-		State:           pointer.To(stable.ConditionalAccessPolicyState(d.Get("state").(string))),
-		Conditions:      expandConditionalAccessConditionSet(d.Get("conditions").([]interface{})),
+		State:           pointer.ToEnum[stable.ConditionalAccessPolicyState](d.Get("state").(string)),
+		Conditions:      expandConditionalAccessConditionSet(d.Get("conditions").([]any)),
 		GrantControls:   grantControls,
 		SessionControls: sessionControls,
 	}
@@ -672,7 +731,7 @@ func conditionalAccessPolicyResourceCreate(ctx context.Context, d *pluginsdk.Res
 	return conditionalAccessPolicyResourceRead(ctx, d, meta)
 }
 
-func conditionalAccessPolicyResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func conditionalAccessPolicyResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ConditionalAccess.PolicyClient
 
 	id, err := stable.ParseIdentityConditionalAccessPolicyID(d.Id())
@@ -682,7 +741,7 @@ func conditionalAccessPolicyResourceUpdate(ctx context.Context, d *pluginsdk.Res
 
 	var grantControls *stable.ConditionalAccessGrantControls
 	if v, ok := d.GetOk("grant_controls"); ok {
-		grantControls, err = expandConditionalAccessGrantControls(v.([]interface{}))
+		grantControls, err = expandConditionalAccessGrantControls(v.([]any))
 		if err != nil {
 			return tf.ErrorDiagPathF(err, "grant_controls", "Parsing `grant_controls`")
 		}
@@ -690,13 +749,13 @@ func conditionalAccessPolicyResourceUpdate(ctx context.Context, d *pluginsdk.Res
 
 	var sessionControls *stable.ConditionalAccessSessionControls
 	if v, ok := d.GetOk("session_controls"); ok {
-		sessionControls = expandConditionalAccessSessionControls(v.([]interface{}))
+		sessionControls = expandConditionalAccessSessionControls(v.([]any))
 	}
 
 	properties := stable.ConditionalAccessPolicy{
 		DisplayName:     pointer.To(d.Get("display_name").(string)),
-		State:           pointer.To(stable.ConditionalAccessPolicyState(d.Get("state").(string))),
-		Conditions:      expandConditionalAccessConditionSet(d.Get("conditions").([]interface{})),
+		State:           pointer.ToEnum[stable.ConditionalAccessPolicyState](d.Get("state").(string)),
+		Conditions:      expandConditionalAccessConditionSet(d.Get("conditions").([]any)),
 		GrantControls:   grantControls,
 		SessionControls: sessionControls,
 	}
@@ -709,13 +768,13 @@ func conditionalAccessPolicyResourceUpdate(ctx context.Context, d *pluginsdk.Res
 	// in a timeout loop, instead we're hoping that this allows enough time/activity for the update to be reflected.
 	log.Printf("[DEBUG] Waiting for conditional access policy %q to be updated", d.Id())
 	timeout, _ := ctx.Deadline()
-	stateConf := &pluginsdk.StateChangeConf{ //nolint:staticcheck
+	stateConf := &pluginsdk.StateChangeConf{
 		Pending:                   []string{"Pending"},
 		Target:                    []string{"Done"},
 		Timeout:                   time.Until(timeout),
 		MinTimeout:                5 * time.Second,
 		ContinuousTargetOccurence: 5,
-		Refresh: func() (interface{}, string, error) {
+		Refresh: func() (any, string, error) {
 			resp, err := client.GetConditionalAccessPolicy(ctx, *id, conditionalaccesspolicy.DefaultGetConditionalAccessPolicyOperationOptions())
 			if err != nil {
 				return nil, "Error", err
@@ -742,7 +801,7 @@ func conditionalAccessPolicyResourceUpdate(ctx context.Context, d *pluginsdk.Res
 	return nil
 }
 
-func conditionalAccessPolicyResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func conditionalAccessPolicyResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ConditionalAccess.PolicyClient
 
 	id, err := stable.ParseIdentityConditionalAccessPolicyID(d.Id())
@@ -776,7 +835,7 @@ func conditionalAccessPolicyResourceRead(ctx context.Context, d *pluginsdk.Resou
 	return nil
 }
 
-func conditionalAccessPolicyResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func conditionalAccessPolicyResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).ConditionalAccess.PolicyClient
 
 	id, err := stable.ParseIdentityConditionalAccessPolicyID(d.Id())

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package tf
@@ -10,11 +10,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 )
 
-func ErrorDiagF(err error, format string, a ...interface{}) diag.Diagnostics {
+func ErrorDiagF(err error, format string, a ...any) diag.Diagnostics {
 	return ErrorDiagPathF(err, "", format, a...)
 }
 
-func ErrorDiagPathF(err error, attr string, summary string, a ...interface{}) diag.Diagnostics {
+func ErrorDiagPathF(err error, attr string, summary string, a ...any) diag.Diagnostics {
 	d := diag.Diagnostic{
 		Severity: diag.Error,
 		Summary:  fmt.Sprintf(summary, a...),
@@ -28,8 +28,8 @@ func ErrorDiagPathF(err error, attr string, summary string, a ...interface{}) di
 	return diag.Diagnostics{d}
 }
 
-func CheckDelegatedAuthDiagF(err error, format string, a ...interface{}) diag.Diagnostics {
-	err = fmt.Errorf("%v\n\n%s", err, "This error is known to occur when using an unsupported authentication mechanism. Please check that you are using delegated authentication, i.e. that you are authenticating as a user via Azure CLI, and try again.")
+func CheckDelegatedAuthDiagF(err error, format string, a ...any) diag.Diagnostics {
+	err = fmt.Errorf("%+v\n\n%s", err, "This error is known to occur when using an unsupported authentication mechanism. Please check that you are using delegated authentication, i.e. that you are authenticating as a user via Azure CLI, and try again.")
 	return ErrorDiagF(err, format, a...)
 }
 

@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package identitygovernance
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -32,7 +33,7 @@ type PrivilegedAccessGroupScheduleModel struct {
 func privilegedAccessGroupScheduleArguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"group_id": {
-			Description:      "The ID of the Group representing the scope of the assignment",
+			Description:      "The ID of the Group representing the scope of the assignment.",
 			Type:             pluginsdk.TypeString,
 			Required:         true,
 			ForceNew:         true,
@@ -40,7 +41,7 @@ func privilegedAccessGroupScheduleArguments() map[string]*pluginsdk.Schema {
 		},
 
 		"principal_id": {
-			Description:      "The ID of the Principal assigned to the schedule",
+			Description:      "The ID of the Principal assigned to the schedule.",
 			Type:             pluginsdk.TypeString,
 			Required:         true,
 			ForceNew:         true,
@@ -48,7 +49,7 @@ func privilegedAccessGroupScheduleArguments() map[string]*pluginsdk.Schema {
 		},
 
 		"assignment_type": {
-			Description:      "The ID of the assignment to the group",
+			Description:      "The ID of the assignment to the group.",
 			Type:             pluginsdk.TypeString,
 			Required:         true,
 			ForceNew:         true,
@@ -56,12 +57,11 @@ func privilegedAccessGroupScheduleArguments() map[string]*pluginsdk.Schema {
 		},
 
 		"start_date": {
-			Description:           "The date that this assignment starts, formatted as an RFC3339 date string in UTC (e.g. 2018-01-01T01:02:03Z)",
-			Type:                  pluginsdk.TypeString,
-			Optional:              true,
-			Computed:              true,
-			ValidateDiagFunc:      validation.ValidateDiag(validation.IsRFC3339Time),
-			DiffSuppressOnRefresh: true,
+			Description:      "The date that this assignment starts, formatted as an RFC3339 date string in UTC (e.g. 2018-01-01T01:02:03Z).",
+			Type:             pluginsdk.TypeString,
+			Optional:         true,
+			Computed:         true,
+			ValidateDiagFunc: validation.ValidateDiag(validation.IsRFC3339Time),
 			DiffSuppressFunc: func(k, old, new string, d *pluginsdk.ResourceData) bool {
 				// Suppress diffs if the start date is in the past
 				oldTime, err := time.Parse(time.RFC3339, old)
@@ -76,53 +76,54 @@ func privilegedAccessGroupScheduleArguments() map[string]*pluginsdk.Schema {
 				}
 				return false
 			},
+			DiffSuppressOnRefresh: true,
 		},
 
 		"expiration_date": {
-			Description:      "The date that this assignment expires, formatted as an RFC3339 date string in UTC (e.g. 2018-01-01T01:02:03Z)",
+			Description:      "The date that this assignment expires, formatted as an RFC3339 date string in UTC (e.g. 2018-01-01T01:02:03Z).",
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
 			Computed:         true,
-			ConflictsWith:    []string{"duration"},
 			ValidateDiagFunc: validation.ValidateDiag(validation.IsRFC3339Time),
+			ConflictsWith:    []string{"duration"},
 		},
 
 		"duration": {
-			Description:      "The duration of the assignment, formatted as an ISO8601 duration string (e.g. P3D for 3 days)",
+			Description:      "The duration of the assignment, formatted as an ISO8601 duration string (e.g. P3D for 3 days).",
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
-			ConflictsWith:    []string{"expiration_date"},
 			ValidateDiagFunc: validation.ValidateDiag(validation.StringIsNotEmpty),
+			ConflictsWith:    []string{"expiration_date"},
 		},
 
 		"permanent_assignment": {
-			Description: "Is the assignment permanent",
+			Description: "Whether the assignment is permanent.",
 			Type:        pluginsdk.TypeBool,
 			Optional:    true,
 			Computed:    true,
 		},
 
 		"justification": {
-			Description:      "The justification for the assignment",
+			Description:      "The justification for the assignment.",
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
 			ValidateDiagFunc: validation.ValidateDiag(validation.StringIsNotEmpty),
 		},
 
 		"ticket_number": {
-			Description:      "The ticket number authorising the assignment",
+			Description:      "The ticket number authorising the assignment.",
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
-			RequiredWith:     []string{"ticket_system"},
 			ValidateDiagFunc: validation.ValidateDiag(validation.StringIsNotEmpty),
+			RequiredWith:     []string{"ticket_system"},
 		},
 
 		"ticket_system": {
-			Description:      "The ticket system authorising the assignment",
+			Description:      "The ticket system authorising the assignment.",
 			Type:             pluginsdk.TypeString,
 			Optional:         true,
-			RequiredWith:     []string{"ticket_number"},
 			ValidateDiagFunc: validation.ValidateDiag(validation.StringIsNotEmpty),
+			RequiredWith:     []string{"ticket_number"},
 		},
 	}
 }
@@ -130,7 +131,7 @@ func privilegedAccessGroupScheduleArguments() map[string]*pluginsdk.Schema {
 func privilegedAccessGroupScheduleAttributes() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"status": {
-			Description: "The status of the schedule",
+			Description: "The provisioning status of this request.",
 			Type:        pluginsdk.TypeString,
 			Computed:    true,
 		},
@@ -161,11 +162,11 @@ func buildScheduleRequest(model *PrivilegedAccessGroupScheduleModel, metadata *s
 		}
 
 		if model.StartDate != "" && expiryDate.Before(startDate.Add(5*time.Minute)) {
-			return nil, fmt.Errorf("`expiration_date` must be at least 5 minutes after `start_date`")
+			return nil, errors.New("`expiration_date` must be at least 5 minutes after `start_date`")
 		}
 
 		if metadata.ResourceData.HasChange("expiry_date") && expiryDate.Before(time.Now().Add(5*time.Minute)) {
-			return nil, fmt.Errorf("`expiration_date` must be at least 5 minutes in the future")
+			return nil, errors.New("`expiration_date` must be at least 5 minutes in the future")
 		}
 
 		schedule.Expiration.EndDateTime = nullable.Value(model.ExpirationDate)
@@ -179,7 +180,7 @@ func buildScheduleRequest(model *PrivilegedAccessGroupScheduleModel, metadata *s
 		schedule.Expiration.Type = pointer.To(stable.ExpirationPatternType_NoExpiration)
 
 	default:
-		return nil, fmt.Errorf("either `expiration_date` or `duration` must be set, or `permanent_assignment` must be true")
+		return nil, errors.New("either `expiration_date` or `duration` must be set, or `permanent_assignment` must be true")
 	}
 
 	return &schedule, nil

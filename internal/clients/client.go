@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package clients
@@ -6,6 +6,7 @@ package clients
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -18,7 +19,6 @@ import (
 	"github.com/hashicorp/go-azure-sdk/sdk/claims"
 	"github.com/hashicorp/go-azure-sdk/sdk/environments"
 	"github.com/hashicorp/terraform-provider-azuread/internal/common"
-
 	administrativeunits "github.com/hashicorp/terraform-provider-azuread/internal/services/administrativeunits/client"
 	applications "github.com/hashicorp/terraform-provider-azuread/internal/services/applications/client"
 	approleassignments "github.com/hashicorp/terraform-provider-azuread/internal/services/approleassignments/client"
@@ -71,60 +71,60 @@ func (client *Client) build(ctx context.Context, o *common.ClientOptions) error 
 	var err error
 
 	if client.AdministrativeUnits, err = administrativeunits.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for AdministrativeUnits: %v", err)
+		return fmt.Errorf("building clients for AdministrativeUnits: %+v", err)
 	}
 	if client.Applications, err = applications.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for Applications: %v", err)
+		return fmt.Errorf("building clients for Applications: %+v", err)
 	}
 	if client.AppRoleAssignments, err = approleassignments.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for AppRoleAssignments: %v", err)
+		return fmt.Errorf("building clients for AppRoleAssignments: %+v", err)
 	}
 	if client.ConditionalAccess, err = conditionalaccess.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for ConditionalAccess: %v", err)
+		return fmt.Errorf("building clients for ConditionalAccess: %+v", err)
 	}
 	if client.DirectoryObjects, err = directoryobjects.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for DirectoryObjects: %v", err)
+		return fmt.Errorf("building clients for DirectoryObjects: %+v", err)
 	}
 	if client.DirectoryRoles, err = directoryroles.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for DirectoryRoles: %v", err)
+		return fmt.Errorf("building clients for DirectoryRoles: %+v", err)
 	}
 	if client.Domains, err = domains.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for Domains: %v", err)
+		return fmt.Errorf("building clients for Domains: %+v", err)
 	}
 	if client.Groups, err = groups.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for Groups: %v", err)
+		return fmt.Errorf("building clients for Groups: %+v", err)
 	}
 	if client.IdentityGovernance, err = identitygovernance.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for IdentityGovernance: %v", err)
+		return fmt.Errorf("building clients for IdentityGovernance: %+v", err)
 	}
 	if client.Invitations, err = invitations.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for Invitations: %v", err)
+		return fmt.Errorf("building clients for Invitations: %+v", err)
 	}
 	if client.Policies, err = policies.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for Policies: %v", err)
+		return fmt.Errorf("building clients for Policies: %+v", err)
 	}
 	if client.ServicePrincipals, err = serviceprincipals.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for ServicePrincipals: %v", err)
+		return fmt.Errorf("building clients for ServicePrincipals: %+v", err)
 	}
 	if client.Synchronization, err = synchronization.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for Synchronization: %v", err)
+		return fmt.Errorf("building clients for Synchronization: %+v", err)
 	}
 	if client.UserFlows, err = userflows.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for UserFlows: %v", err)
+		return fmt.Errorf("building clients for UserFlows: %+v", err)
 	}
 	if client.Users, err = users.NewClient(o); err != nil {
-		return fmt.Errorf("building clients for Users: %v", err)
+		return fmt.Errorf("building clients for Users: %+v", err)
 	}
 
 	// Acquire an access token upfront, so we can decode the JWT and populate the claims
 	token, err := o.Authorizer.Token(ctx, &http.Request{})
 	if err != nil {
-		return fmt.Errorf("unable to obtain access token: %v", err)
+		return fmt.Errorf("unable to obtain access token: %+v", err)
 	}
 
 	client.Claims, err = claims.ParseClaims(token)
 	if err != nil {
-		return fmt.Errorf("unable to parse claims in access token: %v", err)
+		return fmt.Errorf("unable to parse claims in access token: %+v", err)
 	}
 
 	// Log the claims for debugging
@@ -149,12 +149,12 @@ func (client *Client) build(ctx context.Context, o *common.ClientOptions) error 
 			}
 
 			if resp.Model != nil {
-				return fmt.Errorf("attempting to discover object ID for authenticated user principal: response was nil")
+				return errors.New("attempting to discover object ID for authenticated user principal: response was nil")
 			}
 
 			id := resp.Model.Id
 			if id == nil {
-				return fmt.Errorf("attempting to discover object ID for authenticated user principal: returned object ID was nil")
+				return errors.New("attempting to discover object ID for authenticated user principal: returned object ID was nil")
 			}
 
 			client.ObjectID = *id
@@ -168,7 +168,7 @@ func (client *Client) build(ctx context.Context, o *common.ClientOptions) error 
 				return fmt.Errorf("attempting to discover object ID for authenticated service principal: %+v", err)
 			}
 
-			if resp.Model != nil && len(*resp.Model) != 1 {
+			if resp.Model == nil || len(*resp.Model) != 1 {
 				respLen := "nil"
 				if resp.Model != nil {
 					respLen = strconv.Itoa(len(*resp.Model))
@@ -178,7 +178,7 @@ func (client *Client) build(ctx context.Context, o *common.ClientOptions) error 
 
 			id := (*resp.Model)[0].Id
 			if id == nil {
-				return fmt.Errorf("attempting to discover object ID for authenticated service principal: returned object ID was nil")
+				return errors.New("attempting to discover object ID for authenticated service principal: returned object ID was nil")
 			}
 
 			client.ObjectID = *id
@@ -186,7 +186,7 @@ func (client *Client) build(ctx context.Context, o *common.ClientOptions) error 
 	}
 
 	if client.ObjectID == "" {
-		return fmt.Errorf("parsing claims in access token: oid claim is empty")
+		return errors.New("parsing claims in access token: oid claim is empty")
 	}
 
 	return nil

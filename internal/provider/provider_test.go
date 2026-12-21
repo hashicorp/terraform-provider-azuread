@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package provider
@@ -38,7 +38,7 @@ func TestAccProvider_cliAuth(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only Azure CLI authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -80,7 +80,7 @@ func TestAccProvider_clientCertificateAuth(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only client certificate authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -130,7 +130,7 @@ func TestAccProvider_clientCertificateInlineAuth(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only client certificate authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		var certData []byte
 		if encodedCert := d.Get("client_certificate").(string); encodedCert != "" {
 			var err error
@@ -205,7 +205,7 @@ func testAccProvider_clientSecretAuthFromEnvironment(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only client secret authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -270,7 +270,7 @@ func testAccProvider_clientSecretAuthFromFiles(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only client secret authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -336,7 +336,7 @@ func testAccProvider_genericOidcAuthFromEnvironment(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only oidc authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -397,7 +397,7 @@ func testAccProvider_genericOidcAuthFromFiles(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only oidc authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -457,7 +457,7 @@ func TestAccProvider_githubOidcAuth(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only oidc authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -516,7 +516,7 @@ func TestAccProvider_adoOidcAuth(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only oidc authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {

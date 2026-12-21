@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package invitations
@@ -8,15 +8,15 @@ import (
 	"github.com/hashicorp/go-azure-sdk/sdk/nullable"
 )
 
-func expandInvitedUserMessageInfo(in []interface{}) *stable.InvitedUserMessageInfo {
+func expandInvitedUserMessageInfo(in []any) *stable.InvitedUserMessageInfo {
 	if len(in) == 0 || in[0] == nil {
 		return nil
 	}
 
 	result := stable.InvitedUserMessageInfo{}
-	config := in[0].(map[string]interface{})
+	config := in[0].(map[string]any)
 
-	additionalRecipients := config["additional_recipients"].([]interface{})
+	additionalRecipients := config["additional_recipients"].([]any)
 	messageBody := config["body"].(string)
 	messageLanguage := config["language"].(string)
 
@@ -27,7 +27,7 @@ func expandInvitedUserMessageInfo(in []interface{}) *stable.InvitedUserMessageIn
 	return &result
 }
 
-func expandRecipients(in []interface{}) *[]stable.Recipient {
+func expandRecipients(in []any) *[]stable.Recipient {
 	if len(in) == 0 {
 		return nil
 	}

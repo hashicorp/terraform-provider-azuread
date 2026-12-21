@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package migrations
@@ -451,7 +451,7 @@ func ResourceApplicationInstanceResourceV0() *pluginsdk.Resource {
 	}
 }
 
-func ResourceApplicationInstanceStateUpgradeV0(_ context.Context, rawState map[string]interface{}, _ interface{}) (map[string]interface{}, error) {
+func ResourceApplicationInstanceStateUpgradeV0(_ context.Context, rawState map[string]any, _ any) (map[string]any, error) {
 	log.Println("[DEBUG] Migrating `group_membership_claims` from v0 to v1 format")
 	groupMembershipClaimsOld := rawState["group_membership_claims"].(string)
 	rawState["group_membership_claims"] = []string{groupMembershipClaimsOld}
@@ -1001,7 +1001,7 @@ func ResourceApplicationInstanceResourceV1() *pluginsdk.Resource {
 	}
 }
 
-func ResourceApplicationInstanceStateUpgradeV1(_ context.Context, rawState map[string]interface{}, _ interface{}) (map[string]interface{}, error) {
+func ResourceApplicationInstanceStateUpgradeV1(_ context.Context, rawState map[string]any, _ any) (map[string]any, error) {
 	log.Println("[DEBUG] Migrating ID from v1 to v2 format")
 	oldId := rawState["id"].(string)
 	if _, err := uuid.ParseUUID(oldId); err != nil {

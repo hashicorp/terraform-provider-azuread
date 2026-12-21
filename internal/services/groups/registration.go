@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package groups
@@ -39,8 +39,8 @@ func (r Registration) SupportedDataSources() map[string]*pluginsdk.Resource {
 func (r Registration) SupportedResources() map[string]*pluginsdk.Resource {
 	return map[string]*pluginsdk.Resource{
 		"azuread_group":                 groupResource(),
-		"azuread_group_without_members": groupWithoutMembersResource(),
 		"azuread_group_member":          groupMemberResource(),
+		"azuread_group_without_members": groupWithoutMembersResource(),
 	}
 }
 

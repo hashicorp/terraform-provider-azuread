@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package policies
@@ -28,6 +28,7 @@ import (
 
 func authenticationStrengthPolicyResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description:   "Manages an Authentication Strength Policy within Azure Active Directory.",
 		CreateContext: authenticationStrengthPolicyCreate,
 		ReadContext:   authenticationStrengthPolicyRead,
 		UpdateContext: authenticationStrengthPolicyUpdate,
@@ -42,11 +43,11 @@ func authenticationStrengthPolicyResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidatePolicyAuthenticationStrengthPolicyID(id, "id"); len(errs) > 0 {
-				out := ""
+				var out strings.Builder
 				for _, err := range errs {
-					out += err.Error()
+					out.WriteString(err.Error())
 				}
-				return errors.New(out)
+				return errors.New(out.String())
 			}
 			return nil
 		}),
@@ -56,37 +57,36 @@ func authenticationStrengthPolicyResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceAuthenticationStrengthPolicyInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceAuthenticationStrengthPolicyInstanceStateUpgradeV0,
-				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name": {
-				Description:  "The display name for the authentication strength policy",
+				Description:  "The friendly name for this authentication strength policy.",
 				Type:         pluginsdk.TypeString,
 				Required:     true,
 				ValidateFunc: validation.StringIsNotEmpty,
 			},
 
 			"description": {
-				Description: "The description for the authentication strength policy",
+				Description: "The description for this authentication strength policy.",
 				Type:        pluginsdk.TypeString,
 				Optional:    true,
 			},
 
 			"allowed_combinations": {
-				Description: "The allowed MFA methods for this policy",
+				Description: "List of allowed authentication methods for this authentication strength policy.",
 				Type:        pluginsdk.TypeSet,
 				Required:    true,
 				Elem: &pluginsdk.Schema{
 					Type: pluginsdk.TypeString,
-					ValidateFunc: func(in interface{}, k string) ([]string, []error) {
+					ValidateFunc: func(in any, k string) ([]string, []error) {
 						val, ok := in.(string)
 						if !ok {
 							return nil, []error{fmt.Errorf("expected a string value for %q", k)}
 						}
-						split := strings.Split(val, ",")
-						for _, s := range split {
+						split := strings.SplitSeq(val, ",")
+						for s := range split {
 							if !slices.Contains(stable.PossibleValuesForAuthenticationMethodModes(), strings.TrimSpace(s)) {
 								return nil, []error{fmt.Errorf("unrecognized authentication method %q in %q", s, k)}
 							}
@@ -95,11 +95,17 @@ func authenticationStrengthPolicyResource() *pluginsdk.Resource {
 					},
 				},
 			},
+
+			"object_id": {
+				Description: "The object ID of the authentication strength policy.",
+				Type:        pluginsdk.TypeString,
+				Computed:    true,
+			},
 		},
 	}
 }
 
-func authenticationStrengthPolicyCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) diag.Diagnostics {
+func authenticationStrengthPolicyCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*clients.Client).Policies.AuthenticationStrengthPolicyClient
 
 	allowedCombinations := make([]stable.AuthenticationMethodModes, 0)
@@ -135,7 +141,7 @@ func authenticationStrengthPolicyCreate(ctx context.Context, d *pluginsdk.Resour
 			if response.WasNotFound(resp.HttpResponse) {
 				return pointer.To(false), nil
 			}
-			return pointer.To(false), fmt.Errorf("retrieving authentication strength policy")
+			return pointer.To(false), errors.New("retrieving authentication strength policy")
 		}
 		return pointer.To(true), nil
 	}); err != nil {
@@ -147,7 +153,7 @@ func authenticationStrengthPolicyCreate(ctx context.Context, d *pluginsdk.Resour
 	return authenticationStrengthPolicyRead(ctx, d, meta)
 }
 
-func authenticationStrengthPolicyUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) diag.Diagnostics {
+func authenticationStrengthPolicyUpdate(ctx context.Context, d *pluginsdk.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*clients.Client).Policies.AuthenticationStrengthPolicyClient
 
 	id, err := stable.ParsePolicyAuthenticationStrengthPolicyID(d.Id())
@@ -182,7 +188,7 @@ func authenticationStrengthPolicyUpdate(ctx context.Context, d *pluginsdk.Resour
 	return authenticationStrengthPolicyRead(ctx, d, meta)
 }
 
-func authenticationStrengthPolicyRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) diag.Diagnostics {
+func authenticationStrengthPolicyRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*clients.Client).Policies.AuthenticationStrengthPolicyClient
 
 	id, err := stable.ParsePolicyAuthenticationStrengthPolicyID(d.Id())
@@ -205,6 +211,7 @@ func authenticationStrengthPolicyRead(ctx context.Context, d *pluginsdk.Resource
 
 	tf.Set(d, "display_name", pointer.From(authenticationStrengthPolicy.DisplayName))
 	tf.Set(d, "description", authenticationStrengthPolicy.Description.GetOrZero())
+	tf.Set(d, "object_id", pointer.From(authenticationStrengthPolicy.Id))
 
 	allowedCombinations := make([]string, 0)
 	for _, v := range pointer.From(authenticationStrengthPolicy.AllowedCombinations) {
@@ -215,7 +222,7 @@ func authenticationStrengthPolicyRead(ctx context.Context, d *pluginsdk.Resource
 	return nil
 }
 
-func authenticationStrengthPolicyDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) diag.Diagnostics {
+func authenticationStrengthPolicyDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) diag.Diagnostics {
 	client := meta.(*clients.Client).Policies.AuthenticationStrengthPolicyClient
 
 	id, err := stable.ParsePolicyAuthenticationStrengthPolicyID(d.Id())

@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package applications
@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/base64"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/response"
@@ -36,14 +37,19 @@ func (r ApplicationIdentifierUriResource) ResourceType() string {
 	return "azuread_application_identifier_uri"
 }
 
-func (r ApplicationIdentifierUriResource) ModelObject() interface{} {
+func (r ApplicationIdentifierUriResource) Description() string {
+	return "Manages a single Identifier URI for an application registration.\n\n" +
+		"This resource is analogous to the `identifier_uris` property in the `azuread_application` resource. When using these resources together, you should use the `ignore_changes` [lifecycle meta-argument](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle) (see example below)."
+}
+
+func (r ApplicationIdentifierUriResource) ModelObject() any {
 	return &ApplicationIdentifierUriModel{}
 }
 
 func (r ApplicationIdentifierUriResource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"application_id": {
-			Description:  "The resource ID of the application to which the identifier URI should be added",
+			Description:  "The resource ID of the application registration.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -51,7 +57,7 @@ func (r ApplicationIdentifierUriResource) Arguments() map[string]*pluginsdk.Sche
 		},
 
 		"identifier_uri": {
-			Description: "The user-defined URI or URI-like string that uniquely identifies an application within its Azure AD tenant, or within a verified custom domain if the application is multi-tenant",
+			Description: "The user-defined URI that uniquely identifies an application within its Azure AD tenant, or within a verified custom domain if the application is multi-tenant.",
 			Type:        pluginsdk.TypeString,
 			Required:    true,
 			ForceNew:    true,
@@ -105,10 +111,8 @@ func (r ApplicationIdentifierUriResource) Create() sdk.ResourceFunc {
 			}
 
 			// Check for existing identifier URI
-			for _, uri := range newIdentifierUris {
-				if uri == model.IdentifierUri {
-					return metadata.ResourceRequiresImport(r.ResourceType(), id)
-				}
+			if slices.Contains(newIdentifierUris, model.IdentifierUri) {
+				return metadata.ResourceRequiresImport(r.ResourceType(), id)
 			}
 
 			newIdentifierUris = append(newIdentifierUris, model.IdentifierUri)
@@ -140,7 +144,7 @@ func (r ApplicationIdentifierUriResource) Read() sdk.ResourceFunc {
 
 			uriFromIdSegment, err := base64.StdEncoding.DecodeString(id.IdentifierUri)
 			if err != nil {
-				return fmt.Errorf("failed to decode identifierUri from resource ID: %+v", err)
+				return fmt.Errorf("decoding identifierUri from resource ID: %+v", err)
 			}
 
 			applicationId := stable.NewApplicationID(id.ApplicationId)

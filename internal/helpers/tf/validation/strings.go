@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package validation
@@ -10,7 +10,7 @@ import (
 )
 
 // StringIsEmailAddress validates that the given string is a valid email address (foo@bar.com)
-func StringIsEmailAddress(i interface{}, k string) (warnings []string, errors []error) {
+func StringIsEmailAddress(i any, k string) (warnings []string, errors []error) {
 	v, ok := i.(string)
 	if !ok {
 		return nil, []error{fmt.Errorf("expected a string value for %q", k)}

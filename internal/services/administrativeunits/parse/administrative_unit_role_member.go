@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -17,18 +17,10 @@ type AdministrativeUnitRoleMemberId struct {
 	ScopedRoleMembershipId string
 }
 
-func NewAdministrativeUnitRoleMemberID(adminUnitID, roleMemberId string) AdministrativeUnitRoleMemberId {
-	return AdministrativeUnitRoleMemberId{
-		ObjectSubResourceId:    NewObjectSubResourceID(adminUnitID, "roleMember", roleMemberId),
-		AdministrativeUnitId:   adminUnitID,
-		ScopedRoleMembershipId: roleMemberId,
-	}
-}
-
 func AdministrativeUnitRoleMemberID(idString string) (*AdministrativeUnitRoleMemberId, error) {
 	id, err := AdministrativeUnitRoleMemberObjectSubResourceID(idString, "roleMember")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Member ID: %v", err)
+		return nil, fmt.Errorf("unable to parse Member ID: %+v", err)
 	}
 
 	return &AdministrativeUnitRoleMemberId{
@@ -51,7 +43,7 @@ func AdministrativeUnitRoleMemberObjectSubResourceID(idString, expectedType stri
 	}
 
 	if _, err := uuid.ParseUUID(id.objectId); err != nil {
-		return nil, fmt.Errorf("object ID isn't a valid UUID (%q): %+v", id.objectId, err)
+		return nil, fmt.Errorf("object ID is not a valid UUID (%q): %+v", id.objectId, err)
 	}
 
 	if id.Type == "" {
@@ -63,7 +55,7 @@ func AdministrativeUnitRoleMemberObjectSubResourceID(idString, expectedType stri
 	}
 
 	if id.subId == "" {
-		return nil, fmt.Errorf("SubId in {objectID}/{type}/{subID} should not be empty")
+		return nil, errors.New("SubId in {objectID}/{type}/{subID} should not be empty")
 	}
 
 	return &id, nil

@@ -1,18 +1,13 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package acceptance
 
 import (
-	"context"
 	"fmt"
 	"os"
 	"regexp"
 	"testing"
-
-	"github.com/hashicorp/go-azure-sdk/sdk/auth"
-	"github.com/hashicorp/go-azure-sdk/sdk/environments"
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func PreCheck(t *testing.T) {
@@ -27,59 +22,6 @@ func PreCheck(t *testing.T) {
 		if value == "" {
 			t.Fatalf("`%s` must be set for acceptance tests!", variable)
 		}
-	}
-}
-
-func EnvironmentName() string {
-	envName, exists := os.LookupEnv("ARM_ENVIRONMENT")
-	if !exists {
-		envName = "public"
-	}
-
-	return envName
-}
-
-func GetAuthConfig(t *testing.T) *auth.Credentials {
-	if os.Getenv(resource.EnvTfAcc) == "" {
-		t.Skipf("Acceptance test skipped unless env '%s' set", resource.EnvTfAcc)
-		return nil
-	}
-
-	var (
-		ctx = context.TODO()
-
-		env *environments.Environment
-		err error
-
-		envName      = EnvironmentName()
-		metadataHost = os.Getenv("ARM_METADATA_HOSTNAME")
-	)
-
-	if metadataHost != "" {
-		if env, err = environments.FromEndpoint(ctx, fmt.Sprintf("https://%s", metadataHost)); err != nil {
-			t.Fatalf("building test client: %+v", err)
-			return nil
-		}
-	} else if env, err = environments.FromName(envName); err != nil {
-		t.Fatalf("building test client: %+v", err)
-		return nil
-	}
-
-	return &auth.Credentials{
-		Environment: *env,
-		ClientID:    os.Getenv("ARM_CLIENT_ID"),
-		TenantID:    os.Getenv("ARM_TENANT_ID"),
-
-		ClientCertificatePath:     os.Getenv("ARM_CLIENT_CERTIFICATE_PATH"),
-		ClientCertificatePassword: os.Getenv("ARM_CLIENT_CERTIFICATE_PASSWORD"),
-		ClientSecret:              os.Getenv("ARM_CLIENT_SECRET"),
-
-		EnableAuthenticatingUsingClientCertificate: true,
-		EnableAuthenticatingUsingClientSecret:      true,
-		EnableAuthenticatingUsingAzureCLI:          false,
-		EnableAuthenticatingUsingManagedIdentity:   false,
-		EnableAuthenticationUsingOIDC:              false,
-		EnableAuthenticationUsingGitHubOIDC:        false,
 	}
 }
 

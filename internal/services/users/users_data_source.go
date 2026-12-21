@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package users
@@ -25,6 +25,7 @@ import (
 
 func usersData() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description: "Gets basic information for multiple Azure Active Directory users.",
 		ReadContext: usersDataSourceRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
@@ -33,7 +34,7 @@ func usersData() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"employee_ids": {
-				Description:  "The employee identifier assigned to the user by the organisation",
+				Description:  "The employee identifiers assigned to the users by the organisation.",
 				Type:         pluginsdk.TypeList,
 				Optional:     true,
 				Computed:     true,
@@ -45,7 +46,7 @@ func usersData() *pluginsdk.Resource {
 			},
 
 			"mail_nicknames": {
-				Description:  "The email aliases of the users",
+				Description:  "The email aliases of the users.",
 				Type:         pluginsdk.TypeList,
 				Optional:     true,
 				Computed:     true,
@@ -57,7 +58,7 @@ func usersData() *pluginsdk.Resource {
 			},
 
 			"mails": {
-				Description:  "The SMTP address of the users",
+				Description:  "The SMTP email addresses of the users.",
 				Type:         pluginsdk.TypeList,
 				Optional:     true,
 				Computed:     true,
@@ -69,7 +70,7 @@ func usersData() *pluginsdk.Resource {
 			},
 
 			"object_ids": {
-				Description:  "The object IDs of the users",
+				Description:  "The object IDs of the users.",
 				Type:         pluginsdk.TypeList,
 				Optional:     true,
 				Computed:     true,
@@ -81,7 +82,7 @@ func usersData() *pluginsdk.Resource {
 			},
 
 			"user_principal_names": {
-				Description:  "The user principal names (UPNs) of the users",
+				Description:  "The user principal names (UPNs) of the users.",
 				Type:         pluginsdk.TypeList,
 				Optional:     true,
 				Computed:     true,
@@ -93,7 +94,7 @@ func usersData() *pluginsdk.Resource {
 			},
 
 			"ignore_missing": {
-				Description:   "Ignore missing users and return users that were found. The data source will still fail if no users are found",
+				Description:   "Ignore missing users and return users that were found. The data source will still fail if no users are found.",
 				Type:          pluginsdk.TypeBool,
 				Optional:      true,
 				Default:       false,
@@ -101,7 +102,7 @@ func usersData() *pluginsdk.Resource {
 			},
 
 			"return_all": {
-				Description:   "Fetch all users with no filter and return all that were found. The data source will still fail if no users are found.",
+				Description:   "When `true`, the data source will return all users.",
 				Type:          pluginsdk.TypeBool,
 				Optional:      true,
 				Default:       false,
@@ -110,73 +111,73 @@ func usersData() *pluginsdk.Resource {
 			},
 
 			"users": {
-				Description: "A list of users",
+				Description: "A list of users.",
 				Type:        pluginsdk.TypeList,
 				Computed:    true,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"account_enabled": {
-							Description: "Whether or not the account is enabled",
+							Description: "Whether the account is enabled.",
 							Type:        pluginsdk.TypeBool,
 							Computed:    true,
 						},
 
 						"display_name": {
-							Description: "The display name of the user",
+							Description: "The display name of the user.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
 
 						"employee_id": {
-							Description: "The employee identifier assigned to the user by the organisation",
+							Description: "The employee identifier assigned to the user by the organisation.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
 
 						"mail": {
-							Description: "The primary email address of the user",
+							Description: "The primary email address of the user.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
 
 						"mail_nickname": {
-							Description: "The email alias of the user",
+							Description: "The email alias of the user.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
 
 						"object_id": {
-							Description: "The object ID of the user",
+							Description: "The object ID of the user.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
 
 						"onpremises_immutable_id": {
-							Description: "The value used to associate an on-premises Active Directory user account with their Azure AD user object",
+							Description: "The value used to associate an on-premises Active Directory user account with their Azure AD user object.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
 
 						"onpremises_sam_account_name": {
-							Description: "The on-premise SAM account name of the user",
+							Description: "The on-premise SAM account name of the user.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
 
 						"onpremises_user_principal_name": {
-							Description: "The on-premise user principal name of the user",
+							Description: "The on-premise user principal name of the user.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
 
 						"usage_location": {
-							Description: "The usage location of the user",
+							Description: "The usage location of the user.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
 
 						"user_principal_name": {
-							Description: "The user principal name (UPN) of the user",
+							Description: "The user principal name (UPN) of the user.",
 							Type:        pluginsdk.TypeString,
 							Computed:    true,
 						},
@@ -187,7 +188,7 @@ func usersData() *pluginsdk.Resource {
 	}
 }
 
-func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).Users.UserClient
 
 	foundUsers := make([]stable.User, 0)
@@ -224,7 +225,7 @@ func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 		}
 
 		foundUsers = append(foundUsers, *resp.Model...)
-	} else if upns, ok := d.Get("user_principal_names").([]interface{}); ok && len(upns) > 0 {
+	} else if upns, ok := d.Get("user_principal_names").([]any); ok && len(upns) > 0 {
 		expectedCount = len(upns)
 		for _, v := range upns {
 			options := user.ListUsersOperationOptions{
@@ -251,7 +252,7 @@ func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 			foundUsers = append(foundUsers, (*resp.Model)[0])
 		}
 	} else {
-		if objectIds, ok := d.Get("object_ids").([]interface{}); ok && len(objectIds) > 0 {
+		if objectIds, ok := d.Get("object_ids").([]any); ok && len(objectIds) > 0 {
 			expectedCount = len(objectIds)
 			for _, v := range objectIds {
 				resp, err := client.GetUser(ctx, stable.NewUserID(v.(string)), user.GetUserOperationOptions{Select: &fieldsToSelect})
@@ -270,7 +271,7 @@ func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 
 				foundUsers = append(foundUsers, *resp.Model)
 			}
-		} else if mailNicknames, ok := d.Get("mail_nicknames").([]interface{}); ok && len(mailNicknames) > 0 {
+		} else if mailNicknames, ok := d.Get("mail_nicknames").([]any); ok && len(mailNicknames) > 0 {
 			expectedCount = len(mailNicknames)
 			for _, v := range mailNicknames {
 				options := user.ListUsersOperationOptions{
@@ -293,7 +294,7 @@ func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 
 				foundUsers = append(foundUsers, *resp.Model...)
 			}
-		} else if mails, ok := d.Get("mails").([]interface{}); ok && len(mails) > 0 {
+		} else if mails, ok := d.Get("mails").([]any); ok && len(mails) > 0 {
 			expectedCount = len(mails)
 			for _, v := range mails {
 				options := user.ListUsersOperationOptions{
@@ -320,7 +321,7 @@ func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 
 				foundUsers = append(foundUsers, (*resp.Model)[0])
 			}
-		} else if employeeIds, ok := d.Get("employee_ids").([]interface{}); ok && len(employeeIds) > 0 {
+		} else if employeeIds, ok := d.Get("employee_ids").([]any); ok && len(employeeIds) > 0 {
 			expectedCount = len(employeeIds)
 			for _, v := range employeeIds {
 				options := user.ListUsersOperationOptions{
@@ -361,7 +362,7 @@ func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 	mailNicknames := make([]string, 0)
 	mails := make([]string, 0)
 	employeeIds := make([]string, 0)
-	userList := make([]map[string]interface{}, 0)
+	userList := make([]map[string]any, 0)
 
 	for _, u := range foundUsers {
 		if u.Id == nil || u.UserPrincipalName == nil {
@@ -380,7 +381,7 @@ func usersDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta in
 			employeeIds = append(employeeIds, u.EmployeeId.GetOrZero())
 		}
 
-		user := make(map[string]interface{})
+		user := make(map[string]any)
 		user["account_enabled"] = u.AccountEnabled.GetOrZero()
 		user["display_name"] = u.DisplayName.GetOrZero()
 		user["employee_id"] = u.EmployeeId.GetOrZero()

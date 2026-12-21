@@ -1,10 +1,11 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package clients
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/hashicorp/go-azure-sdk/sdk/auth"
@@ -28,7 +29,7 @@ func (b *ClientBuilder) Build(ctx context.Context) (*Client, error) {
 	}
 
 	if b.AuthConfig == nil {
-		return nil, fmt.Errorf("building client: AuthConfig is nil")
+		return nil, errors.New("building client: AuthConfig is nil")
 	}
 
 	authorizer, err := auth.NewAuthorizerFromCredentials(ctx, *b.AuthConfig, b.AuthConfig.Environment.MicrosoftGraph)
@@ -45,7 +46,7 @@ func (b *ClientBuilder) Build(ctx context.Context) (*Client, error) {
 	}
 	if cli, ok := realAuthorizer.(*auth.AzureCliAuthorizer); ok {
 		if cli.TenantID == "" {
-			return nil, fmt.Errorf("azure-cli could not determine tenant ID to use")
+			return nil, errors.New("azure-cli could not determine tenant ID to use")
 		}
 		client.TenantID = cli.TenantID
 		if clientId, ok := environments.PublishedApis["MicrosoftAzureCli"]; ok && clientId != "" {

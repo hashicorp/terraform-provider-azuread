@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package identitygovernance
@@ -22,6 +22,7 @@ import (
 
 func accessPackageCatalogRoleDataSource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		Description: "Gets information about an access package catalog role.",
 		ReadContext: accessPackageCatalogRoleDataSourceRead,
 
 		Timeouts: &pluginsdk.ResourceTimeout{
@@ -30,31 +31,31 @@ func accessPackageCatalogRoleDataSource() *pluginsdk.Resource {
 
 		Schema: map[string]*pluginsdk.Schema{
 			"display_name": {
-				Description:  "The display name of the catalog role",
+				Description:  "The display name of the role.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true,
-				ExactlyOneOf: []string{"display_name", "object_id"},
 				ValidateFunc: validation.StringIsNotEmpty,
+				ExactlyOneOf: []string{"display_name", "object_id"},
 			},
 
 			"object_id": {
-				Description:  "The object ID of the catalog role",
+				Description:  "The object ID of the role.",
 				Type:         pluginsdk.TypeString,
 				Optional:     true,
 				Computed:     true,
-				ExactlyOneOf: []string{"display_name", "object_id"},
 				ValidateFunc: validation.IsUUID,
+				ExactlyOneOf: []string{"display_name", "object_id"},
 			},
 
 			"description": {
-				Description: "The description of the catalog role",
+				Description: "The description of the role.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
 
 			"template_id": {
-				Description: "The object ID of the template associated with the catalog role",
+				Description: "The object ID of the role.",
 				Type:        pluginsdk.TypeString,
 				Computed:    true,
 			},
@@ -62,7 +63,7 @@ func accessPackageCatalogRoleDataSource() *pluginsdk.Resource {
 	}
 }
 
-func accessPackageCatalogRoleDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func accessPackageCatalogRoleDataSourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).IdentityGovernance.RoleDefinitionClient
 
 	var role *beta.UnifiedRoleDefinition

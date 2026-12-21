@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -11,18 +11,10 @@ type DirectoryRoleMemberId struct {
 	MemberId        string
 }
 
-func NewDirectoryRoleMemberID(groupId, memberId string) DirectoryRoleMemberId {
-	return DirectoryRoleMemberId{
-		ObjectSubResourceId: NewObjectSubResourceID(groupId, "member", memberId),
-		DirectoryRoleId:     groupId,
-		MemberId:            memberId,
-	}
-}
-
 func DirectoryRoleMemberID(idString string) (*DirectoryRoleMemberId, error) {
 	id, err := ObjectSubResourceID(idString, "member")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Member ID: %v", err)
+		return nil, fmt.Errorf("unable to parse Member ID: %+v", err)
 	}
 
 	return &DirectoryRoleMemberId{

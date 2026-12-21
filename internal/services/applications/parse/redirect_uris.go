@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -44,15 +44,14 @@ func ParseRedirectUrisID(input string) (*RedirectUrisId, error) {
 }
 
 // ValidateRedirectUrisID checks that 'input' can be parsed as an Application ID
-func ValidateRedirectUrisID(input interface{}, key string) (warnings []string, errors []error) {
+func ValidateRedirectUrisID(input any, key string) (warnings []string, errors []error) {
 	v, ok := input.(string)
 	if !ok {
 		errors = append(errors, fmt.Errorf("expected %q to be a string", key))
 		return
 	}
 
-	_, err := ParseRedirectUrisID(v)
-	if err != nil {
+	if _, err := ParseRedirectUrisID(v); err != nil {
 		errors = append(errors, err)
 		return
 	}

@@ -1,10 +1,11 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package identitygovernance
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -33,7 +34,11 @@ func (r PrivilegedAccessGroupAssignmentScheduleResource) ResourceType() string {
 	return "azuread_privileged_access_group_assignment_schedule"
 }
 
-func (r PrivilegedAccessGroupAssignmentScheduleResource) ModelObject() interface{} {
+func (r PrivilegedAccessGroupAssignmentScheduleResource) Description() string {
+	return "Manages an active assignment to a privileged access group."
+}
+
+func (r PrivilegedAccessGroupAssignmentScheduleResource) ModelObject() any {
 	return &PrivilegedAccessGroupScheduleModel{}
 }
 
@@ -80,19 +85,19 @@ func (r PrivilegedAccessGroupAssignmentScheduleResource) Create() sdk.ResourceFu
 
 			resp, err := client.CreatePrivilegedAccessGroupAssignmentScheduleRequest(ctx, properties, privilegedaccessgroupassignmentschedulerequest.DefaultCreatePrivilegedAccessGroupAssignmentScheduleRequestOperationOptions())
 			if err != nil {
-				return fmt.Errorf("creating assignment schedule request: %v", err)
+				return fmt.Errorf("creating assignment schedule request: %+v", err)
 			}
 
 			request := resp.Model
 			if request == nil {
-				return fmt.Errorf("creating assignment schedule request: model was nil")
+				return errors.New("creating assignment schedule request: model was nil")
 			}
 			if request.Id == nil || *request.Id == "" {
-				return fmt.Errorf("creating assignment schedule request: ID returned for request is nil/empty")
+				return errors.New("creating assignment schedule request: ID returned for request is nil/empty")
 			}
 
 			if pointer.From(request.Status) == PrivilegedAccessGroupScheduleRequestStatusFailed {
-				return fmt.Errorf("creating assignment schedule request: request is in a failed state")
+				return errors.New("creating assignment schedule request: request is in a failed state")
 			}
 
 			resourceId, err := parse.ParsePrivilegedAccessGroupScheduleID(request.TargetScheduleId.GetOrZero())
@@ -160,7 +165,7 @@ func (r PrivilegedAccessGroupAssignmentScheduleResource) Read() sdk.ResourceFunc
 			}
 			requestsResp, err := requestsClient.ListPrivilegedAccessGroupAssignmentScheduleRequests(ctx, options)
 			if err != nil {
-				return fmt.Errorf("listing requests: %v", err)
+				return fmt.Errorf("listing requests: %+v", err)
 			}
 
 			var request *stable.PrivilegedAccessGroupAssignmentScheduleRequest
@@ -259,19 +264,19 @@ func (r PrivilegedAccessGroupAssignmentScheduleResource) Update() sdk.ResourceFu
 
 			resp, err := client.CreatePrivilegedAccessGroupAssignmentScheduleRequest(ctx, properties, privilegedaccessgroupassignmentschedulerequest.DefaultCreatePrivilegedAccessGroupAssignmentScheduleRequestOperationOptions())
 			if err != nil {
-				return fmt.Errorf("creating updated assignment schedule request: %v", err)
+				return fmt.Errorf("creating updated assignment schedule request: %+v", err)
 			}
 
 			request := resp.Model
 			if request == nil {
-				return fmt.Errorf("creating updated assignment schedule request: model was nil")
+				return errors.New("creating updated assignment schedule request: model was nil")
 			}
 			if request.Id == nil || *request.Id == "" {
-				return fmt.Errorf("creating updated assignment schedule request: ID returned for request is nil/empty")
+				return errors.New("creating updated assignment schedule request: ID returned for request is nil/empty")
 			}
 
 			if pointer.From(request.Status) == PrivilegedAccessGroupScheduleRequestStatusFailed {
-				return fmt.Errorf("creating updated assignment schedule request: request is in a failed state")
+				return errors.New("creating updated assignment schedule request: request is in a failed state")
 			}
 
 			newResourceId, err := parse.ParsePrivilegedAccessGroupScheduleID(request.TargetScheduleId.GetOrZero())
@@ -344,7 +349,7 @@ func cancelAssignmentRequest(ctx context.Context, metadata sdk.ResourceMetaData,
 			return metadata.MarkAsGone(id)
 		}
 
-		return fmt.Errorf("canceling %s: %v", id, err)
+		return fmt.Errorf("canceling %s: %+v", id, err)
 	}
 
 	return nil
@@ -363,7 +368,7 @@ func revokeAssignmentRequest(ctx context.Context, metadata sdk.ResourceMetaData,
 			return metadata.MarkAsGone(&id)
 		}
 
-		return fmt.Errorf("creating schedule removal request: %v", err)
+		return fmt.Errorf("creating schedule removal request: %+v", err)
 	}
 
 	return nil

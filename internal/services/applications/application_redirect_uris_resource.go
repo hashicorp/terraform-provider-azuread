@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package applications
@@ -37,14 +37,20 @@ func (r ApplicationRedirectUrisResource) ResourceType() string {
 	return "azuread_application_redirect_uris"
 }
 
-func (r ApplicationRedirectUrisResource) ModelObject() interface{} {
+func (r ApplicationRedirectUrisResource) Description() string {
+	// TODO: Once an SDKv2 documentation metadata object exists, add notes to that instead of this description
+	return "Manages the redirect URIs for an application registration.\n\n" +
+		"~> This resource is incompatible with the `azuread_application` resource, instead use this with the `azuread_application_registration` resource."
+}
+
+func (r ApplicationRedirectUrisResource) ModelObject() any {
 	return &ApplicationRedirectUrisModel{}
 }
 
 func (r ApplicationRedirectUrisResource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
 		"application_id": {
-			Description:  "The resource ID of the application to which these redirect URIs belong",
+			Description:  "The resource ID of the application registration.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -52,7 +58,7 @@ func (r ApplicationRedirectUrisResource) Arguments() map[string]*pluginsdk.Schem
 		},
 
 		"type": {
-			Description:  "The type of redirect URIs to assign to the application",
+			Description:  "The type of redirect URIs to manage.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -60,7 +66,7 @@ func (r ApplicationRedirectUrisResource) Arguments() map[string]*pluginsdk.Schem
 		},
 
 		"redirect_uris": {
-			Description: "A set of redirect URIs",
+			Description: "A set of redirect URIs to assign to the application.",
 			Type:        pluginsdk.TypeSet,
 			Required:    true,
 			Elem: &pluginsdk.Schema{

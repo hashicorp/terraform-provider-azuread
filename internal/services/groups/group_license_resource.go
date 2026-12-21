@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package groups
@@ -25,7 +25,7 @@ import (
 )
 
 type GroupLicenseResourceModel struct {
-	GroupId       string   `tfschema:"group_id"`
+	GroupObjectId string   `tfschema:"group_object_id"`
 	SkuId         string   `tfschema:"sku_id"`
 	DisabledPlans []string `tfschema:"disabled_plans"`
 }
@@ -42,14 +42,21 @@ func (r GroupLicenseResource) ResourceType() string {
 	return "azuread_group_license"
 }
 
-func (r GroupLicenseResource) ModelObject() interface{} {
+func (r GroupLicenseResource) Description() string {
+	// TODO: Once an SDKv2 documentation metadata object exists, add notes to that instead of this description
+	return "Manages a single license assignment for a group (group-based licensing).\n\n" +
+		"~> **License availability** The SKU being assigned must be available in your tenant. You can find the available SKUs and their service plans in the [Microsoft 365 admin center](https://learn.microsoft.com/azure/active-directory/enterprise-users/licensing-service-plan-reference), or by inspecting the `subscribedSkus` in Microsoft Graph.\n\n" +
+		"-> **Group-based licensing** Licenses assigned to a group are inherited by all members of that group. Assignment to individual members happens asynchronously after the license is assigned to the group, and is managed by Microsoft Entra ID rather than by this resource. This resource only manages the license assignment on the group object itself."
+}
+
+func (r GroupLicenseResource) ModelObject() any {
 	return &GroupLicenseResourceModel{}
 }
 
 func (r GroupLicenseResource) Arguments() map[string]*pluginsdk.Schema {
 	return map[string]*pluginsdk.Schema{
-		"group_id": {
-			Description:  "The object ID of the group to which the license should be assigned",
+		"group_object_id": {
+			Description:  "The object ID of the group to which the license should be assigned.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -57,7 +64,7 @@ func (r GroupLicenseResource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"sku_id": {
-			Description:  "The unique identifier (GUID) for the SKU (license) to assign to the group",
+			Description:  "The unique identifier (GUID) for the SKU (license) to assign to the group.",
 			Type:         pluginsdk.TypeString,
 			Required:     true,
 			ForceNew:     true,
@@ -65,7 +72,7 @@ func (r GroupLicenseResource) Arguments() map[string]*pluginsdk.Schema {
 		},
 
 		"disabled_plans": {
-			Description: "A set of unique identifiers (GUIDs) for the service plans to disable for this license",
+			Description: "A set of unique identifiers (GUIDs) for the service plans to disable for this license.",
 			Type:        pluginsdk.TypeSet,
 			Optional:    true,
 			ForceNew:    true,
@@ -92,11 +99,11 @@ func (r GroupLicenseResource) Create() sdk.ResourceFunc {
 				return fmt.Errorf("decoding: %+v", err)
 			}
 
-			groupId := beta.NewGroupID(model.GroupId)
-			id := parse.NewGroupLicenseID(model.GroupId, model.SkuId)
+			groupId := beta.NewGroupID(model.GroupObjectId)
+			id := parse.NewGroupLicenseID(model.GroupObjectId, model.SkuId)
 
-			tf.LockByName(groupResourceName, model.GroupId)
-			defer tf.UnlockByName(groupResourceName, model.GroupId)
+			tf.LockByName(groupResourceName, model.GroupObjectId)
+			defer tf.UnlockByName(groupResourceName, model.GroupObjectId)
 
 			resp, err := client.GetGroup(ctx, groupId, group.GetGroupOperationOptions{
 				Select: &[]string{"id", "assignedLicenses"},
@@ -194,7 +201,7 @@ func (r GroupLicenseResource) Read() sdk.ResourceFunc {
 			}
 
 			state := GroupLicenseResourceModel{
-				GroupId:       id.GroupId,
+				GroupObjectId: id.GroupId,
 				SkuId:         id.SkuId,
 				DisabledPlans: pointer.From(assignment.DisabledPlans),
 			}
@@ -258,8 +265,7 @@ func findGroupLicense(g *beta.Group, skuId string) *beta.AssignedLicense {
 		// SKU IDs are UUIDs and therefore case-insensitive; Microsoft Graph returns them lowercased but a
 		// user may supply an uppercase GUID, so compare case-insensitively to avoid spurious diffs.
 		if strings.EqualFold(license.SkuId.GetOrZero(), skuId) {
-			assignedLicense := license
-			return &assignedLicense
+			return pointer.To(license)
 		}
 	}
 

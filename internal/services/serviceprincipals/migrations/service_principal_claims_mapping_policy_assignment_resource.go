@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package migrations
@@ -49,7 +49,7 @@ func ResourceServicePrincipalClaimsMappingPolicyAssignmentInstanceResourceV0() *
 	}
 }
 
-func ResourceServicePrincipalClaimsMappingPolicyAssignmentInstanceStateUpgradeV0(_ context.Context, rawState map[string]interface{}, _ interface{}) (map[string]interface{}, error) {
+func ResourceServicePrincipalClaimsMappingPolicyAssignmentInstanceStateUpgradeV0(_ context.Context, rawState map[string]any, _ any) (map[string]any, error) {
 	log.Println("[DEBUG] Migrating ID from v0 to v1 format")
 	oldId, err := parse.ClaimsMappingPolicyAssignmentID(rawState["id"].(string))
 	if err != nil {

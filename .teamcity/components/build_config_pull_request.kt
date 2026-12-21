@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: MPL-2.0
  */
 
-import jetbrains.buildServer.configs.kotlin.*
+import jetbrains.buildServer.configs.kotlin.AbsoluteId
+import jetbrains.buildServer.configs.kotlin.BuildType
 
 class pullRequest(displayName: String, environment: String, vcsRootId : String) {
     val displayName = displayName
@@ -23,13 +24,12 @@ class pullRequest(displayName: String, environment: String, vcsRootId : String) 
             }
 
             steps {
-                var packageName = "\"%SERVICES%\""
-
                 SetBuildStartTime()
                 ConfigureGoEnv()
                 DownloadTerraformBinary()
-                RunAcceptanceTestsForPullRequest(packageName)
-                PostTestResultsToGitHubPullRequest()
+                DownloadTerraformProviders()
+                PrepareGoCache()
+                RunAcceptanceTestsForPullRequest()
             }
 
             failureConditions {
@@ -41,19 +41,23 @@ class pullRequest(displayName: String, environment: String, vcsRootId : String) 
             }
 
             params {
-                TerraformAcceptanceTestParameters(defaultParallelism, "TestAcc", "12")
+                TerraformAcceptanceTestParameters(defaultParallelism, "TestAcc", defaultTimeout)
                 TerraformAcceptanceTestsFlag()
                 TerraformShouldPanicForSchemaErrors()
                 TerraformCoreBinaryTesting()
+                TerraformProviderMirror()
                 ReadOnlySettings()
+                GoCache()
                 BuildStartTime()
 
                 text("SERVICES", "portal")
+                WorkingDirectory("%SERVICES%")
+                text("env.SCHEDULE_MATCHES", "true")
             }
         }
     }
 
     fun uniqueID(provider : String) : String {
-        return "%s_PR_%s".format(provider.toUpperCase(), environment.toUpperCase())
+        return "%s_PR_%s".format(provider.uppercase(), environment.uppercase())
     }
 }

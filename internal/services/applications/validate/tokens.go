@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package validate
@@ -12,8 +12,8 @@ import (
 )
 
 // RoleScopeClaimValue checks whether a value is valid for use in a `role` or `scp` claim, as used in App Roles and OAuth 2.0 Permission Scopes in Applications.
-// See https://docs.microsoft.com/en-us/graph/api/resources/approle?view=graph-rest-beta and https://docs.microsoft.com/en-us/graph/api/resources/permissionscope?view=graph-rest-beta
-func RoleScopeClaimValue(i interface{}, path cty.Path) (ret pluginsdk.Diagnostics) {
+// See https://learn.microsoft.com/graph/api/resources/approle?view=graph-rest-beta and https://learn.microsoft.com/graph/api/resources/permissionscope?view=graph-rest-beta
+func RoleScopeClaimValue(i any, path cty.Path) (ret pluginsdk.Diagnostics) {
 	v, ok := i.(string)
 	if !ok {
 		ret = append(ret, diag.Diagnostic{
@@ -48,5 +48,5 @@ func RoleScopeClaimValue(i interface{}, path cty.Path) (ret pluginsdk.Diagnostic
 		})
 	}
 
-	return // nolint:nakedret
+	return //nolint:nakedret
 }

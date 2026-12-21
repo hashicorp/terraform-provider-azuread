@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2023, 2026
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package administrativeunits
@@ -6,8 +6,8 @@ package administrativeunits
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
@@ -25,6 +25,9 @@ import (
 
 func administrativeUnitMemberResource() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
+		// TODO: Once an SDKv2 documentation metadata object exists, add notes to that instead of this description
+		Description: "Manages a single administrative unit membership within Azure Active Directory.\n\n" +
+			"~> **Warning** Do not use this resource at the same time as the `members` property of the `azuread_administrative_unit` resource for the same administrative unit. Doing so will cause a conflict and administrative unit members will be removed.",
 		CreateContext: administrativeUnitMemberResourceCreate,
 		ReadContext:   administrativeUnitMemberResourceRead,
 		DeleteContext: administrativeUnitMemberResourceDelete,
@@ -37,11 +40,11 @@ func administrativeUnitMemberResource() *pluginsdk.Resource {
 
 		Importer: pluginsdk.ImporterValidatingResourceId(func(id string) error {
 			if _, errs := stable.ValidateDirectoryAdministrativeUnitIdMemberID(id, "id"); len(errs) > 0 {
-				out := ""
+				var out strings.Builder
 				for _, err := range errs {
-					out += err.Error()
+					out.WriteString(err.Error())
 				}
-				return errors.New(out)
+				return errors.New(out.String())
 			}
 			return nil
 		}),
@@ -51,13 +54,12 @@ func administrativeUnitMemberResource() *pluginsdk.Resource {
 			{
 				Type:    migrations.ResourceAdministrativeUnitMemberInstanceResourceV0().CoreConfigSchema().ImpliedType(),
 				Upgrade: migrations.ResourceAdministrativeUnitMemberInstanceStateUpgradeV0,
-				Version: 0,
 			},
 		},
 
 		Schema: map[string]*pluginsdk.Schema{
 			"administrative_unit_object_id": {
-				Description:      "The object ID of the administrative unit",
+				Description:      "The object ID of the administrative unit you want to add the member to.",
 				Type:             pluginsdk.TypeString,
 				Optional:         true,
 				ForceNew:         true,
@@ -65,7 +67,7 @@ func administrativeUnitMemberResource() *pluginsdk.Resource {
 			},
 
 			"member_object_id": {
-				Description:      "The object ID of the member",
+				Description:      "The object ID of the user or group you want to add as a member of the administrative unit.",
 				Type:             pluginsdk.TypeString,
 				Optional:         true,
 				ForceNew:         true,
@@ -75,7 +77,7 @@ func administrativeUnitMemberResource() *pluginsdk.Resource {
 	}
 }
 
-func administrativeUnitMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitMemberResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	client := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitClient
 	memberClient := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitMemberClient
 
@@ -111,7 +113,7 @@ func administrativeUnitMemberResourceCreate(ctx context.Context, d *pluginsdk.Re
 	// Wait for membership to reflect
 	if err = consistency.WaitForUpdate(ctx, func(ctx context.Context) (*bool, error) {
 		if member, err := administrativeUnitGetMember(ctx, memberClient, id); err != nil {
-			return nil, fmt.Errorf("retrieving member")
+			return nil, errors.New("retrieving member")
 		} else if member == nil {
 			return pointer.To(false), nil
 		}
@@ -125,7 +127,7 @@ func administrativeUnitMemberResourceCreate(ctx context.Context, d *pluginsdk.Re
 	return administrativeUnitMemberResourceRead(ctx, d, meta)
 }
 
-func administrativeUnitMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitMemberResourceRead(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	memberClient := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitMemberClient
 
 	id, err := stable.ParseDirectoryAdministrativeUnitIdMemberID(d.Id())
@@ -147,7 +149,7 @@ func administrativeUnitMemberResourceRead(ctx context.Context, d *pluginsdk.Reso
 	return nil
 }
 
-func administrativeUnitMemberResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta interface{}) pluginsdk.Diagnostics {
+func administrativeUnitMemberResourceDelete(ctx context.Context, d *pluginsdk.ResourceData, meta any) pluginsdk.Diagnostics {
 	memberClient := meta.(*clients.Client).AdministrativeUnits.AdministrativeUnitMemberClient
 
 	id, err := stable.ParseDirectoryAdministrativeUnitIdMemberID(d.Id())
