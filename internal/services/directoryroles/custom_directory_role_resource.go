@@ -92,7 +92,8 @@ func customDirectoryRoleResource() *pluginsdk.Resource {
 			"version": {
 				Description:  "The version of the role definition.",
 				Type:         pluginsdk.TypeString,
-				Required:     true,
+				Optional:     true,
+				Computed:     true,
 				ValidateFunc: validation.StringLenBetween(1, 128),
 			},
 
@@ -127,14 +128,7 @@ func customDirectoryRoleResourceCreate(ctx context.Context, d *pluginsdk.Resourc
 
 	displayName := d.Get("display_name").(string)
 
-	properties := stable.UnifiedRoleDefinition{
-		Description:     nullable.NoZero(d.Get("description").(string)),
-		DisplayName:     nullable.Value(displayName),
-		IsEnabled:       nullable.Value(d.Get("enabled").(bool)),
-		RolePermissions: expandCustomRolePermissions(d.Get("permissions").(*pluginsdk.Set).List()),
-		TemplateId:      nullable.Value(d.Get("template_id").(string)),
-		Version:         nullable.Value(d.Get("version").(string)),
-	}
+	properties := expandCustomDirectoryRole(d)
 
 	resp, err := client.CreateDirectoryRoleDefinition(ctx, properties, directoryroledefinition.DefaultCreateDirectoryRoleDefinitionOperationOptions())
 	if err != nil {
@@ -166,14 +160,7 @@ func customDirectoryRoleResourceUpdate(ctx context.Context, d *pluginsdk.Resourc
 
 	displayName := d.Get("display_name").(string)
 
-	properties := stable.UnifiedRoleDefinition{
-		Description:     nullable.NoZero(d.Get("description").(string)),
-		DisplayName:     nullable.Value(displayName),
-		IsEnabled:       nullable.Value(d.Get("enabled").(bool)),
-		RolePermissions: expandCustomRolePermissions(d.Get("permissions").(*pluginsdk.Set).List()),
-		TemplateId:      nullable.Value(d.Get("template_id").(string)),
-		Version:         nullable.Value(d.Get("version").(string)),
-	}
+	properties := expandCustomDirectoryRole(d)
 
 	if _, err = client.UpdateDirectoryRoleDefinition(ctx, *id, properties, directoryroledefinition.DefaultUpdateDirectoryRoleDefinitionOperationOptions()); err != nil {
 		return tf.ErrorDiagF(err, "Updating custom directory role %q", displayName)
@@ -237,4 +224,15 @@ func customDirectoryRoleResourceDelete(ctx context.Context, d *pluginsdk.Resourc
 	}
 
 	return nil
+}
+
+func expandCustomDirectoryRole(d *pluginsdk.ResourceData) stable.UnifiedRoleDefinition {
+	return stable.UnifiedRoleDefinition{
+		Description:     nullable.NoZero(d.Get("description").(string)),
+		DisplayName:     nullable.Value(d.Get("display_name").(string)),
+		IsEnabled:       nullable.Value(d.Get("enabled").(bool)),
+		RolePermissions: expandCustomRolePermissions(d.Get("permissions").(*pluginsdk.Set).List()),
+		TemplateId:      nullable.Value(d.Get("template_id").(string)),
+		Version:         nullable.NoZero(d.Get("version").(string)),
+	}
 }

@@ -56,12 +56,12 @@ The following arguments are supported:
 * `display_name` - (Required) The display name of the custom directory role. Value must not be empty.
 * `enabled` - (Required) Whether the role is enabled for assignment.
 * `permissions` - (Required) List of permissions that are included in the custom directory role. (see [nested schema](#schema-6e6573746564-696e707574-7065726d697373696f6e73))
-* `version` - (Required) The version of the role definition. String length must be between `1` and `128` characters inclusive.
 
 ---
 
 * `description` - (Optional) The description of the custom directory role.
 * `template_id` - (Optional) Custom template identifier that is typically used if one needs an identifier to be the same across different directories. Changing this value forces a new resource to be created.
+* `version` - (Optional) The version of the role definition. String length must be between `1` and `128` characters inclusive.
 
 ---
 
