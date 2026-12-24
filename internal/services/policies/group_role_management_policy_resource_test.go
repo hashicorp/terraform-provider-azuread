@@ -5,8 +5,10 @@ package policies_test
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"testing"
+	"time"
 
 	"github.com/hashicorp/go-azure-helpers/lang/pointer"
 	"github.com/hashicorp/go-azure-sdk/microsoft-graph/common-types/stable"
@@ -15,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-provider-azuread/internal/acceptance"
 	"github.com/hashicorp/terraform-provider-azuread/internal/acceptance/check"
+	"github.com/hashicorp/terraform-provider-azuread/internal/acceptance/testclient"
 	"github.com/hashicorp/terraform-provider-azuread/internal/clients"
 	"github.com/hashicorp/terraform-provider-azuread/internal/services/policies/parse"
 )
@@ -31,6 +34,7 @@ func TestAccGroupRoleManagementPolicy_activationRules(t *testing.T) {
 			Config: r.activationRules(data),
 			Check: acceptance.ComposeTestCheckFunc(
 				check.That(data.ResourceName).ExistsInAzure(r),
+				r.activationMustExpire(data),
 			),
 		},
 		data.ImportStep(),
@@ -73,7 +77,44 @@ func TestAccGroupRoleManagementPolicy_owner(t *testing.T) {
 	})
 }
 
-func (GroupRoleManagementPolicyResource) Exists(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) (*bool, error) {
+func (r GroupRoleManagementPolicyResource) Exists(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) (*bool, error) {
+	if _, err := r.policy(ctx, clients, state); err != nil {
+		return nil, err
+	}
+
+	return pointer.To(true), nil
+}
+
+// activationMustExpire checks isExpirationRequired in the policy itself, as the resource doesn't expose it
+func (r GroupRoleManagementPolicyResource) activationMustExpire(data acceptance.TestData) acceptance.TestCheckFunc {
+	return func(s *terraform.State) error {
+		client, err := testclient.Build(data.TenantID)
+		if err != nil {
+			return fmt.Errorf("building client: %+v", err)
+		}
+
+		ctx, cancel := context.WithTimeout(client.StopContext, 5*time.Minute)
+		defer cancel()
+
+		policy, err := r.policy(ctx, client, s.RootModule().Resources[data.ResourceName].Primary)
+		if err != nil {
+			return err
+		}
+
+		for _, rule := range pointer.From(policy.Rules) {
+			if expiration, ok := rule.(stable.UnifiedRoleManagementPolicyExpirationRule); ok && pointer.From(expiration.Id) == "Expiration_EndUser_Assignment" {
+				if !expiration.IsExpirationRequired.GetOrZero() {
+					return fmt.Errorf("expected isExpirationRequired to be true for %q", pointer.From(expiration.Id))
+				}
+				return nil
+			}
+		}
+
+		return errors.New("no Expiration_EndUser_Assignment rule in the policy")
+	}
+}
+
+func (GroupRoleManagementPolicyResource) policy(ctx context.Context, clients *clients.Client, state *terraform.InstanceState) (*stable.UnifiedRoleManagementPolicy, error) {
 	client := clients.Policies.RoleManagementPolicyClient
 	policyId, err := parse.ParseRoleManagementPolicyID(state.ID)
 	if err != nil {
@@ -98,7 +139,7 @@ func (GroupRoleManagementPolicyResource) Exists(ctx context.Context, clients *cl
 		return nil, fmt.Errorf("retrieving %s: API error, model was nil", id)
 	}
 
-	return pointer.To(true), nil
+	return policy, nil
 }
 
 func (GroupRoleManagementPolicyResource) activationRules(data acceptance.TestData) string {
