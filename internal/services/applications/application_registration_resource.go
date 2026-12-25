@@ -287,18 +287,19 @@ func (r ApplicationRegistrationResource) Read() sdk.ResourceFunc {
 			}
 
 			state := ApplicationRegistrationModel{
-				ClientId:                   app.AppId.GetOrZero(),
-				Description:                app.Description.GetOrZero(),
-				DisplayName:                app.DisplayName.GetOrZero(),
-				GroupMembershipClaims:      tf.ExpandStringSlice(flattenApplicationGroupMembershipClaims(app.GroupMembershipClaims)),
-				Notes:                      app.Notes.GetOrZero(),
-				ObjectId:                   pointer.From(app.Id),
-				PublisherDomain:            app.PublisherDomain.GetOrZero(),
-				ServiceManagementReference: app.ServiceManagementReference.GetOrZero(),
-				SignInAudience:             app.SignInAudience.GetOrZero(),
+				ClientId:                    app.AppId.GetOrZero(),
+				Description:                 app.Description.GetOrZero(),
+				DisplayName:                 app.DisplayName.GetOrZero(),
+				GroupMembershipClaims:       tf.ExpandStringSlice(flattenApplicationGroupMembershipClaims(app.GroupMembershipClaims)),
+				Notes:                       app.Notes.GetOrZero(),
+				ObjectId:                    pointer.From(app.Id),
+				PublisherDomain:             app.PublisherDomain.GetOrZero(),
+				RequestedAccessTokenVersion: 1,
+				ServiceManagementReference:  app.ServiceManagementReference.GetOrZero(),
+				SignInAudience:              app.SignInAudience.GetOrZero(),
 			}
 
-			if api := app.Api; api != nil {
+			if api := app.Api; api != nil && !api.RequestedAccessTokenVersion.IsNull() && api.RequestedAccessTokenVersion.IsSet() {
 				state.RequestedAccessTokenVersion = api.RequestedAccessTokenVersion.GetOrZero()
 			}
 
