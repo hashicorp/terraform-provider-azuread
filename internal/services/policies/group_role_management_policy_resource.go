@@ -755,8 +755,9 @@ func buildPolicyForUpdate(metadata *sdk.ResourceMetaData, policy *stable.Unified
 
 	if metadata.ResourceData.HasChange("activation_rules.0.maximum_duration") {
 		rule := stable.UnifiedRoleManagementPolicyExpirationRule{
-			Id:              pointer.To("Expiration_EndUser_Assignment"),
-			MaximumDuration: nullable.Value(model.ActivationRules[0].MaximumDuration),
+			Id:                   pointer.To("Expiration_EndUser_Assignment"),
+			IsExpirationRequired: nullable.Value(true),
+			MaximumDuration:      nullable.Value(model.ActivationRules[0].MaximumDuration),
 		}
 
 		if existingRule, ok := policyRules["Expiration_EndUser_Assignment"].(stable.UnifiedRoleManagementPolicyExpirationRule); ok {
