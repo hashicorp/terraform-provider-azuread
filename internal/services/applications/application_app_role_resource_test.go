@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package applications_test
@@ -154,7 +154,7 @@ func (r ApplicationAppRoleResource) Exists(ctx context.Context, clients *clients
 	}
 
 	for _, role := range *app.AppRoles {
-		if strings.EqualFold(*role.Id, id.RoleID) {
+		if strings.EqualFold(pointer.From(role.Id), id.RoleID) {
 			return pointer.To(true), nil
 		}
 	}

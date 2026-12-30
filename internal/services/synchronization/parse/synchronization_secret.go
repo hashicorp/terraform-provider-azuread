@@ -1,9 +1,10 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -14,20 +15,10 @@ type SynchronizationSecretId struct {
 	ServicePrincipalId string
 }
 
-func NewSynchronizationSecretID(servicePrincipalId string) SynchronizationSecretId {
-	return SynchronizationSecretId{
-		ServicePrincipalId: servicePrincipalId,
-	}
-}
-
-func (id SynchronizationSecretId) String() string {
-	return id.ServicePrincipalId + "/secrets"
-}
-
 func SynchronizationSecretID(idString string) (*SynchronizationSecretId, error) {
 	parts := strings.Split(idString, "/")
 	if len(parts) != 2 {
-		return nil, fmt.Errorf("Object Resource ID should be in the format {servicePrincipalId}/{type} - but got %q", idString)
+		return nil, fmt.Errorf("object Resource ID should be in the format {servicePrincipalId}/{type} - but got %q", idString)
 	}
 
 	id := SynchronizationSecretId{
@@ -35,11 +26,11 @@ func SynchronizationSecretID(idString string) (*SynchronizationSecretId, error) 
 	}
 
 	if _, err := uuid.ParseUUID(id.ServicePrincipalId); err != nil {
-		return nil, fmt.Errorf("ServicePrincipalId isn't a valid UUID (%q): %+v", id.ServicePrincipalId, err)
+		return nil, fmt.Errorf("servicePrincipalId is not a valid UUID (%q): %+v", id.ServicePrincipalId, err)
 	}
 
 	if parts[1] == "" {
-		return nil, fmt.Errorf("Type in {servicePrincipalId}/{type} should not be empty")
+		return nil, errors.New("type in {servicePrincipalId}/{type} should not be empty")
 	}
 
 	return &id, nil

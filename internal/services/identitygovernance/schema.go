@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package identitygovernance
@@ -13,26 +13,26 @@ func schemaLocalizedContent() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Schema: map[string]*pluginsdk.Schema{
 			"default_text": {
-				Description: "The default text of this question",
+				Description: "The default text of this question.",
 				Type:        pluginsdk.TypeString,
 				Required:    true,
 			},
 
 			"localized_text": {
-				Description: "The localized text of this question",
+				Description: "The localized text of this question.",
 				Type:        pluginsdk.TypeList,
 				Optional:    true,
 				Elem: &pluginsdk.Resource{
 					Schema: map[string]*pluginsdk.Schema{
 						"language_code": {
-							Description:  "The language code of this question content",
+							Description:  "The language code of this question content.",
 							Type:         pluginsdk.TypeString,
 							Required:     true,
 							ValidateFunc: validation.ISO639Language,
 						},
 
 						"content": {
-							Description: "The localized content of this question",
+							Description: "The localized content of this question.",
 							Type:        pluginsdk.TypeString,
 							Required:    true,
 						},
@@ -47,10 +47,9 @@ func schemaUserSet() *pluginsdk.Resource {
 	return &pluginsdk.Resource{
 		Schema: map[string]*pluginsdk.Schema{
 			"subject_type": {
-				Description:      "Type of users",
-				Type:             pluginsdk.TypeString,
-				Required:         true,
-				DiffSuppressFunc: suppress.CaseDifference,
+				Description: "Type of users.",
+				Type:        pluginsdk.TypeString,
+				Required:    true,
 				ValidateFunc: validation.StringInSlice([]string{
 					"ConnectedOrganizationMembers",
 					"ExternalSponsors",
@@ -60,16 +59,17 @@ func schemaUserSet() *pluginsdk.Resource {
 					"SingleUser",
 					"TargetUserSponsors",
 				}, true),
+				DiffSuppressFunc: suppress.CaseDifference,
 			},
 
 			"backup": {
-				Description: "For a user in an approval stage, this property indicates whether the user is a backup fallback approver",
+				Description: "For a user in an approval stage, this property indicates whether the user is a backup fallback approver.",
 				Type:        pluginsdk.TypeBool,
 				Optional:    true,
 			},
 
 			"object_id": {
-				Description: "The object ID of the subject",
+				Description: "The object ID of the subject.",
 				Type:        pluginsdk.TypeString,
 				Optional:    true,
 			},

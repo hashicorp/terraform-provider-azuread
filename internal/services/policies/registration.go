@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package policies
@@ -43,6 +43,7 @@ func (r Registration) SupportedResources() map[string]*pluginsdk.Resource {
 // DataSources returns the typed DataSources supported by this service
 func (r Registration) DataSources() []sdk.DataSource {
 	return []sdk.DataSource{
+		AuthenticationStrengthPolicyDataSource{},
 		GroupRoleManagementPolicyDataSource{},
 	}
 }
@@ -50,6 +51,8 @@ func (r Registration) DataSources() []sdk.DataSource {
 // Resources returns the typed Resources supported by this service
 func (r Registration) Resources() []sdk.Resource {
 	return []sdk.Resource{
+		AuthenticationStrengthPolicyFido2CombinationConfigurationResource{},
+		AuthenticationStrengthPolicyX509CombinationConfigurationResource{},
 		GroupRoleManagementPolicyResource{},
 	}
 }

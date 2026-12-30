@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package applications_test
@@ -206,7 +206,7 @@ func (r ApplicationPermissionScopeResource) Exists(ctx context.Context, clients 
 	}
 
 	for _, scope := range *app.Api.OAuth2PermissionScopes {
-		if strings.EqualFold(*scope.Id, id.ScopeID) {
+		if strings.EqualFold(pointer.From(scope.Id), id.ScopeID) {
 			return pointer.To(true), nil
 		}
 	}

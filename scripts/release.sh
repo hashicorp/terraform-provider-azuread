@@ -1,15 +1,14 @@
 #!/bin/bash
-# Copyright (c) HashiCorp, Inc.
+# Copyright IBM Corp. 2019, 2026
 # SPDX-License-Identifier: MPL-2.0
-
 
 REPO_DIR="$(cd "$(dirname "$0")"/.. && pwd)"
 cd "${REPO_DIR}"
 
 TRUNK="main"
 
-# Uncomment to print commands instead of executing them
-#debug="echo "
+# set debug="echo " to print the release commands instead of running them
+debug="${debug:-}"
 
 usage() {
   echo "Usage: $0 -y [-C] [-f]" >&2
@@ -52,7 +51,9 @@ if [[ "${GOTIME}" != "1" ]]; then
   exit 1
 fi
 
-if [[ "$(uname)" == "Darwin" ]]; then
+os_name="$(uname)"
+
+if [[ "${os_name}" == "Darwin" ]]; then
   echo "(Using BSD sed)"
   SED="sed -E"
 else
@@ -73,7 +74,9 @@ if [[ "${BRANCH}" != "${TRUNK}" ]]; then
   fi
 fi
 
-if [[ "$(git status --short)" != "" ]]; then
+tree_changes="$(git status --short)"
+
+if [[ "${tree_changes}" != "" ]]; then
   echo "Error: working tree is dirty" >&2
   exit 4
 fi
@@ -84,7 +87,10 @@ if [[ "${NOTEST}" == "1" ]]; then
   echo "Warning: Skipping tests"
 else
   echo "Running tests..."
-  ( set -x; TF_ACC= scripts/run-test.sh )
+  (
+    set -x
+    TF_ACC='' scripts/checks/test.sh
+  )
 fi
 
 echo "Preparing changelog for release..."
@@ -102,14 +108,27 @@ if [[ "${RELEASE}" == "" ]]; then
 fi
 
 # Ensure latest changes are checked out
-( set -x; ${debug}git pull --rebase origin "${TRUNK}" )
+# shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
+(
+  set -x
+  ${debug}git pull --rebase origin "${TRUNK}"
+)
 
 # Replace [GH-nnnn] references with issue links
-( set -x; ${debug}$SED -i.bak "s/\[GH-([0-9]+)\]/\(\[#\1\]\(${PROVIDER_URL}\/\1\)\)/g" CHANGELOG.md )
+# shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
+(
+  set -x
+  ${debug}$SED -i.bak "s/\[GH-([0-9]+)\]/\(\[#\1\]\(${PROVIDER_URL}\/\1\)\)/g" CHANGELOG.md
+)
 
 # Set the date for the latest release
-( set -x; ${debug}$SED -i.bak "s/^(## v?[0-9.]+) \(Unreleased\)/\1 (${DATE})/i" CHANGELOG.md )
+# shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
+(
+  set -x
+  ${debug}$SED -i.bak "s/^(## v?[0-9.]+) \(Unreleased\)/\1 (${DATE})/i" CHANGELOG.md
+)
 
+# shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
 ${debug}rm CHANGELOG.md.bak
 
 if [[ "${NOTAG}" == "1" ]]; then
@@ -120,15 +139,18 @@ fi
 echo "Committing changelog..."
 (
   set -x
+  # shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
   ${debug}git commit CHANGELOG.md -m v"${RELEASE}"
+  # shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
   ${debug}git push origin "${BRANCH}"
 )
-
 
 echo "Releasing v${RELEASE}..."
 
 (
   set -x
+  # shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
   ${debug}git tag v"${RELEASE}"
+  # shellcheck disable=SC2086 # debug is intentionally unquoted for command prefix pattern
   ${debug}git push origin v"${RELEASE}"
 )

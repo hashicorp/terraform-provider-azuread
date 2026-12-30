@@ -1,0 +1,66 @@
+name: Remove specified label from issue
+
+# Reusable (workflow_call): removes the given label from the triggering issue/PR
+# if present, or from the one named by issue-number when the triggering event has
+# none (workflow_run). Building block for the waiting-response machinery (see README.md in
+# this directory).
+
+permissions: {}
+
+on:
+  # This file is reused, and called from other workflows
+  workflow_call:
+    inputs:
+      label-name:
+        required: true
+        type: string
+      issue-number:
+        required: false
+        type: string
+
+
+jobs:
+  remove-label:
+    name: remove-label
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write # removes the label from an issue
+      pull-requests: write # removes the label from a PR
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          REMOVE_LABEL: ${{ inputs.label-name }}
+          ISSUE_NUMBER: ${{ inputs.issue-number }}
+        with:
+          script: |
+            const { REMOVE_LABEL } = process.env
+            const issueNumber = parseInt(process.env.ISSUE_NUMBER, 10) || context.issue.number
+            console.log(`Attempting to remove label "${REMOVE_LABEL}"`)
+
+            const { data } = await github.rest.issues.listLabelsOnIssue({
+              issue_number: issueNumber,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+            })
+
+            // Return early if there are no labels
+            if (data.length == 0){
+              console.log(`Issue has no labels; not attempting to remove label "${REMOVE_LABEL}"`)
+              return
+            }
+
+            // Check if REMOVE_LABEL is present
+            const filteredData = data.filter(label => label.name == REMOVE_LABEL)
+
+            // Return early if filtering didn't identify the label as present
+            if (filteredData.length == 0){
+              console.log(`Label "${REMOVE_LABEL}" not found on issue; not attempting to remove it.`)
+              return
+            }
+            console.log(`Label "${REMOVE_LABEL}" found! Now deleting it from the issue...`)
+            await github.rest.issues.removeLabel({
+              issue_number: issueNumber,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              name: REMOVE_LABEL
+            })

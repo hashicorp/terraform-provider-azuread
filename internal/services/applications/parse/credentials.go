@@ -1,4 +1,4 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package parse
@@ -31,7 +31,7 @@ func (id CredentialId) String() string {
 func CertificateID(idString string) (*CredentialId, error) {
 	id, err := ObjectSubResourceID(idString, "certificate")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Certificate ID: %v", err)
+		return nil, fmt.Errorf("unable to parse Certificate ID: %+v", err)
 	}
 
 	return &CredentialId{
@@ -44,7 +44,7 @@ func CertificateID(idString string) (*CredentialId, error) {
 func FederatedIdentityCredentialID(idString string) (*CredentialId, error) {
 	id, err := ObjectSubResourceID(idString, "federatedIdentityCredential")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Federated Identity Credential ID: %v", err)
+		return nil, fmt.Errorf("unable to parse Federated Identity Credential ID: %+v", err)
 	}
 
 	return &CredentialId{
@@ -57,7 +57,7 @@ func FederatedIdentityCredentialID(idString string) (*CredentialId, error) {
 func PasswordID(idString string) (*CredentialId, error) {
 	id, err := ObjectSubResourceID(idString, "password")
 	if err != nil {
-		return nil, fmt.Errorf("unable to parse Password ID: %v", err)
+		return nil, fmt.Errorf("unable to parse Password ID: %+v", err)
 	}
 
 	return &CredentialId{
@@ -70,7 +70,7 @@ func PasswordID(idString string) (*CredentialId, error) {
 func OldPasswordID(id string) (*CredentialId, error) {
 	parts := strings.Split(id, "/")
 	if len(parts) != 2 {
-		return nil, fmt.Errorf("Password ID expected to be in the format {objectId}/{keyId} - but got %q", id)
+		return nil, fmt.Errorf("password ID expected to be in the format {objectId}/{keyId} - but got %q", id)
 	}
 
 	newId := parts[0] + "/password/" + parts[1]

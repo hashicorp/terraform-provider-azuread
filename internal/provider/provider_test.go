@@ -1,11 +1,11 @@
-// Copyright IBM Corp. 2014, 2025
+// Copyright IBM Corp. 2019, 2026
 // SPDX-License-Identifier: MPL-2.0
 
 package provider
 
 import (
 	"context"
-	"fmt"
+	"errors"
 	"os"
 	"testing"
 
@@ -24,7 +24,7 @@ func TestProvider(t *testing.T) {
 }
 
 func TestProvider_impl(t *testing.T) {
-	var _ = AzureADProvider()
+	_ = AzureADProvider()
 }
 
 func TestAccProvider_cliAuth(t *testing.T) {
@@ -38,7 +38,7 @@ func TestAccProvider_cliAuth(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only Azure CLI authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -80,7 +80,7 @@ func TestAccProvider_clientCertificateAuth(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only client certificate authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -130,7 +130,7 @@ func TestAccProvider_clientCertificateInlineAuth(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only client certificate authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		var certData []byte
 		if encodedCert := d.Get("client_certificate").(string); encodedCert != "" {
 			var err error
@@ -205,7 +205,7 @@ func testAccProvider_clientSecretAuthFromEnvironment(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only client secret authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -270,7 +270,7 @@ func testAccProvider_clientSecretAuthFromFiles(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only client secret authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -336,7 +336,7 @@ func testAccProvider_genericOidcAuthFromEnvironment(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only oidc authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -397,7 +397,7 @@ func testAccProvider_genericOidcAuthFromFiles(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only oidc authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -457,7 +457,7 @@ func TestAccProvider_githubOidcAuth(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only oidc authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -516,7 +516,7 @@ func TestAccProvider_adoOidcAuth(t *testing.T) {
 	ctx := context.Background()
 
 	// Support only oidc authentication
-	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (interface{}, pluginsdk.Diagnostics) {
+	provider.ConfigureContextFunc = func(ctx context.Context, d *pluginsdk.ResourceData) (any, pluginsdk.Diagnostics) {
 		envName := d.Get("environment").(string)
 		env, err := environments.FromName(envName)
 		if err != nil {
@@ -562,27 +562,27 @@ func testCheckProvider(provider *schema.Provider) (errs []error) {
 	client := provider.Meta().(*clients.Client)
 
 	if endpoint, ok := client.Environment.MicrosoftGraph.Endpoint(); !ok || *endpoint == "" {
-		errs = append(errs, fmt.Errorf("MsGraphEndpoint was empty in client.Environment"))
+		errs = append(errs, errors.New("the MsGraphEndpoint was empty in client.Environment"))
 	}
 
 	if client.ClientID == "" {
-		errs = append(errs, fmt.Errorf("client.ClientID was empty"))
+		errs = append(errs, errors.New("client.ClientID was empty"))
 	}
 
 	if client.TenantID == "" {
-		errs = append(errs, fmt.Errorf("client.TenantID was empty"))
+		errs = append(errs, errors.New("client.TenantID was empty"))
 	}
 
 	if client.ObjectID == "" {
-		errs = append(errs, fmt.Errorf("client.ObjectID was empty"))
+		errs = append(errs, errors.New("client.ObjectID was empty"))
 	}
 
 	if client.Claims.TenantId == "" {
-		errs = append(errs, fmt.Errorf("TenantId was not populated in client.Claims"))
+		errs = append(errs, errors.New("TenantId was not populated in client.Claims"))
 	}
 
 	if client.Claims.ObjectId == "" {
-		errs = append(errs, fmt.Errorf("ObjectId was not populated in client.Claims"))
+		errs = append(errs, errors.New("objectId was not populated in client.Claims"))
 	}
 
 	return //nolint:nakedret
