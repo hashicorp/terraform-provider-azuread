@@ -277,6 +277,13 @@ func applicationResource() *pluginsdk.Resource {
 				ValidateFunc: validation.StringLenBetween(0, 1024),
 			},
 
+			"disabled": {
+				Description: "Whether the application is disabled",
+				Type:        pluginsdk.TypeBool,
+				Optional:    true,
+				Default:     false,
+			},
+
 			"device_only_auth_enabled": {
 				Description: "Whether this application supports device authentication without a user.",
 				Type:        pluginsdk.TypeBool,
@@ -1278,6 +1285,12 @@ func applicationResourceCreate(ctx context.Context, d *pluginsdk.ResourceData, m
 		}
 	}
 
+	if d.Get("disabled").(bool) {
+		if err := applicationClients.UpdateApplicationDisabled(ctx, betaId, true); err != nil {
+			return tf.ErrorDiagF(err, "Failed to set `disabled` for %s", id)
+		}
+	}
+
 	// API bug: cannot set `acceptMappedClaims` when holding the Application.ReadWrite.OwnedBy role
 	// See https://github.com/hashicorp/terraform-provider-azuread/issues/914
 	if !acceptMappedClaims.IsNull() && acceptMappedClaims.IsSet() {
@@ -1558,6 +1571,12 @@ func applicationResourceUpdate(ctx context.Context, d *pluginsdk.ResourceData, m
 		}
 	}
 
+	if d.HasChange("disabled") {
+		if err := applicationClients.UpdateApplicationDisabled(ctx, betaId, d.Get("disabled").(bool)); err != nil {
+			return tf.ErrorDiagF(err, "Failed to set `disabled` for %s", id)
+		}
+	}
+
 	if d.HasChange("owners") {
 		resp, err := ownerClient.ListOwners(ctx, *id, owner.DefaultListOwnersOperationOptions())
 		if err != nil {
@@ -1691,21 +1710,18 @@ func applicationResourceRead(ctx context.Context, d *pluginsdk.ResourceData, met
 		tf.Set(d, "password", passwordToSave)
 	}
 
-	// API bug: the v1.0 API does not return the `oauth2RequiredPostResponse` field, so retrieve it using the beta API
+	// The v1.0 API does not return these properties, so retrieve them using the beta API.
 	// See https://github.com/microsoftgraph/msgraph-metadata/issues/273
-	respBeta, err := clientBeta.GetApplication(ctx, beta.ApplicationId(*id), applicationBeta.GetApplicationOperationOptions{
-		Select: pointer.To([]string{"oauth2RequirePostResponse"}),
-	})
+	additionalProperties, err := applicationClients.GetApplicationAdditionalProperties(ctx, beta.ApplicationId(*id))
 	if err != nil {
 		return tf.ErrorDiagF(err, "Retrieving additional properties for %s", id)
 	}
-
-	appBeta := respBeta.Model
-	if appBeta == nil {
+	if additionalProperties == nil {
 		return tf.ErrorDiagF(errors.New("model was nil"), "Retrieving %s", id)
 	}
 
-	tf.Set(d, "oauth2_post_response_required", pointer.From(appBeta.OAuth2RequirePostResponse))
+	tf.Set(d, "disabled", pointer.From(additionalProperties.IsDisabled))
+	tf.Set(d, "oauth2_post_response_required", pointer.From(additionalProperties.OAuth2RequirePostResponse))
 
 	logoImage := ""
 	if v := d.Get("logo_image").(string); v != "" {
