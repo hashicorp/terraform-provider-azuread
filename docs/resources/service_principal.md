@@ -209,5 +209,5 @@ The `timeouts` block allows you to specify [timeouts](https://developer.hashicor
 This resource can be imported using its resource ID, e.g.
 
 ```shell
-terraform import azuread_service_principal.example 00000000-0000-0000-0000-000000000000
+terraform import azuread_service_principal.example /servicePrincipals/00000000-0000-0000-0000-000000000000
 ```
